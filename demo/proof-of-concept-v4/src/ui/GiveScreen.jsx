@@ -1,24 +1,25 @@
 // The giver's screen: full screen, no room. The game deals you OFFER (4)
 // materials, each from a different category (see dealOffer in state/game.js);
 // you choose PICKS of them FOR the other hall, for one room of the house (you
-// know which), and they dress the house with it. You never see the house while you choose; after they've
-// placed it, you see what they did (ui/Interlude.jsx).
+// know which), and they dress the house with it. You never see the house while
+// you choose; after they've placed it, you see what they did (ui/Interlude.jsx).
+// Little text: one small line, one title, the cards.
 //
 //   material phase → choose PICKS, then "Send to hall X"
 //   place phase    → "Your material is on its way", while they design
 //
 // Built for the full screen (1920 × 1080, or a 4K TV: the sizes are in rem and
-// the root size follows the screen, see index.css). Four rows, only the grid
-// scrolls: a header as tall as the presence tile (top right), the offer as
+// the root size follows the screen, see index.css). Three rows: a header as
+// tall as the presence tile (top right), the offer as
 // four large cards over the full width, and a bar with what you picked and the
 // send button.
 
 import { useEffect, useState } from 'react'
 import { MATERIALS_BY_ID } from '../config/materials'
+import { OUTSIDE_ID } from '../config/room'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { useGame } from '../state/GameState'
 import { dealOffer, hallName, materialsWord, picksFor, turnRoom } from '../state/game'
-import { LastMove, PresenceText, RoomProgress } from './PlayerBits'
 import { fitsLabel, swatchStyle } from './swatch'
 
 export function GiveScreen() {
@@ -27,31 +28,8 @@ export function GiveScreen() {
   return <div className={picking ? 'give' : 'give give--sent'}>{picking ? <Picker /> : <Sent />}</div>
 }
 
-// The top line: which hall you are, where the house is at, the other hall,
-// and the quiet testing bits (restart, how the windows are connected).
-function Meta() {
-  const { game, player, otherOnline, net, reset } = useGame()
-  return (
-    <div className="give__meta">
-      <strong>{hallName(player)}</strong>
-      <span>
-        <RoomProgress game={game} />
-      </span>
-      <span className="presence" data-online={otherOnline}>
-        <PresenceText />
-      </span>
-      <span className="give__meta-end">
-        <button type="button" className="link" onClick={reset}>
-          Restart game
-        </button>
-        <span>{net === 'network' ? 'Over the network' : 'On this Mac'}</span>
-      </span>
-    </div>
-  )
-}
-
 function Picker() {
-  const { game, opponent, computer, sendMaterials, preview } = useGame()
+  const { game, opponent, sendMaterials, preview } = useGame()
   const needed = picksFor(game)
   // Local until they're sent: the other hall only sees the final choice.
   // Tied to the round, so a new turn starts without a choice.
@@ -78,26 +56,18 @@ function Picker() {
     preview({ round: game.round, materialId: shownId })
   }, [preview, game.round, shownId])
 
-  const them = hallName(opponent) + (computer ? ' (computer)' : '')
-  const room = turnRoom(game).label.toLowerCase()
+  // "a living room", but "the outside"
+  const area = turnRoom(game)
+  const room = area.id === OUTSIDE_ID ? 'the outside' : `a ${area.label.toLowerCase()}`
+  const what = single ? 'a material' : `${needed} materials`
 
   return (
     <>
       <header className="give__head">
-        <Meta />
-        <span className="give__eyebrow">
-          Your turn · {single ? 'A material' : 'Materials'} for {them}
-        </span>
-        <h2 className="give__title">It’s your turn to choose {single ? 'a material' : 'materials'}</h2>
-        <div className="give__sub">
-          <p className="give__lead">
-            {hallName(opponent)} is designing the {room} right now.{' '}
-            {single
-              ? 'Choose a material they can use there.'
-              : `Choose ${needed} materials they can use there; they dress the house with one of them.`}
-          </p>
-          <LastMove inline />
-        </div>
+        <span className="give__eyebrow">It’s your turn to choose {what}</span>
+        <h2 className="give__title">
+          Choose {what} for {room}.
+        </h2>
       </header>
 
       <div className="give__grid give__grid--offer">
@@ -133,7 +103,7 @@ function Picker() {
         <div className="give__picked" aria-live="polite">
           {chosen.length === 0 ? (
             <span className="give__hint">
-              Pick {materialsWord(needed)} for the {room}. Tap a card to choose.
+              Pick {materialsWord(needed)} for {room}. Tap a card to choose.
             </span>
           ) : (
             chosen.map((id) => (
@@ -152,7 +122,7 @@ function Picker() {
             </span>
           )}
         </div>
-        <button type="button" className="primary give__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
+        <button type="button" className="primary primary--action give__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
           {full ? `Send to ${hallName(opponent)}` : `Choose ${materialsWord(needed)} to send`}
         </button>
       </footer>
@@ -171,9 +141,6 @@ function Sent() {
   const one = game.materialIds.length === 1
   return (
     <>
-      <header className="give__head give__head--short">
-        <Meta />
-      </header>
       <div className="give__body">
         <div className="sent" role="status">
           <div className="sent__swatches">

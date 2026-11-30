@@ -125,7 +125,7 @@ function PlayerScreen({ player }) {
           active={!giving}
           config={house.config}
           glazing={house.glazing}
-          selectedId={selectedId}
+          selectedId={step === 'reveal' ? game.lastMove.surfaceId : selectedId}
           focusId={focusId}
           onSelect={placing && live ? selection.chooseSurface : undefined}
           canSelect={canSelect}
@@ -135,9 +135,6 @@ function PlayerScreen({ player }) {
         <div className="contents" inert={!live}>
           {giving ? <GiveScreen /> : <PlacePanel selection={selection} />}
         </div>
-      )}
-      {!giving && !step && (
-        <p className="hint">Drag or pinch-drag to rotate · Scroll to zoom · Click or pinch to select a part</p>
       )}
       <Interlude step={step} />
       <Notices placing={placing} />

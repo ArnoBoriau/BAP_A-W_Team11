@@ -166,7 +166,8 @@ function limb(g, a, b, width) {
 }
 
 // Keep the canvas sharp on retina screens; returns its 2D context.
-function fit(canvas) {
+// (Also used by computerFace.js.)
+export function fit(canvas) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const w = Math.round(canvas.clientWidth * dpr)
   const h = Math.round(canvas.clientHeight * dpr)

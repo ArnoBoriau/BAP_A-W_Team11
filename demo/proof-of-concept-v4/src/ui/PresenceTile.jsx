@@ -1,42 +1,42 @@
-// FaceTime-style tile, top right: the other player, abstracted.
+// FaceTime-style tile, top right: the other player, abstracted. 16:9, like
+// the camera feed. No text: the figures say it all (an empty hall is an
+// empty, idling screen).
 //
-//   big canvas   → the other player as a soft figure (from their 17 points)
+//   big canvas   → the other player as a soft figure (from their 17 points);
+//                  the computer, when it plays the other hall: a breathing
+//                  field of blue dots (presence/computerFace.js). The two
+//                  cross-fade when the computer takes over or steps aside.
 //   small inset  → yourself, drawn the same way: exactly what they see of you
-//   "Hide me"    → stop sending your pose; the camera keeps running locally
 //
-// Everything moves in a requestAnimationFrame loop outside React. React only
-// re-renders when the caption changes (someone steps in or out of view).
+// Everything moves in a requestAnimationFrame loop outside React; React
+// renders the tile once.
 //
 // The same poses also feed the presence detector (the pulse mechanism): is
 // this player really standing here? That goes to GameState, which pauses the
 // game until both players are.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useGame } from '../state/GameState'
 import { COLORS, hallName, other } from '../state/game'
 import { startTracking } from '../presence/tracking'
 import { createPoseLink } from '../presence/poseLink'
 import { createFigure } from '../presence/figure'
 import { createPresence } from '../presence/presence'
+import { drawComputer } from '../presence/computerFace'
 
 const BACKGROUND = '#1d1d1b'
 const STALE_MS = 1000 // no pose for this long = nobody there
+const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
-  const { player, opponent, otherOnline, computer, setSeen, meter } = useGame()
-  const [camera, setCamera] = useState('starting') // starting | loading | tracking | blocked
-  const [hidden, setHidden] = useState(false)
-  const [remote, setRemote] = useState('away') // here | away | hidden
-  const [selfInView, setSelfInView] = useState(false)
+  const { player, opponent, computer, setSeen, meter } = useGame()
   const remoteCanvas = useRef(null)
   const selfCanvas = useRef(null)
-  const hiddenRef = useRef(hidden)
   const computerRef = useRef(computer)
 
   useEffect(() => {
-    hiddenRef.current = hidden
     computerRef.current = computer
-  }, [hidden, computer])
+  }, [computer])
 
   useEffect(() => {
     const link = createPoseLink(player)
@@ -47,14 +47,13 @@ export function PresenceTile() {
 
     const stop = startTracking({
       onStatus: (status) => {
-        setCamera(status)
         // No camera, no way to tell: don't lock this player out of the game.
         if (status === 'blocked') setSeen(true)
       },
       onPose: (points, aspect) => {
         mine.points = points
         mine.aspect = aspect
-        link.send(points, aspect, hiddenRef.current)
+        link.send(points, aspect, false)
         presence.update(points)
         meter.progress = presence.progress()
         setSeen(presence.state.present) // React skips it when nothing changed
@@ -63,6 +62,7 @@ export function PresenceTile() {
 
     let raf
     let last = performance.now()
+    let cpu = computerRef.current ? 1 : 0 // how much of the computer shows (0…1)
     const loop = (now) => {
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
@@ -82,13 +82,13 @@ export function PresenceTile() {
           idle: 1 - them.presence(),
           time: t,
         })
+        cpu += ((computerRef.current ? 1 : 0) - cpu) * (1 - Math.exp(-dt * CROSSFADE))
+        drawComputer(remoteCanvas.current, { time: t, amount: cpu })
       }
       if (selfCanvas.current) {
         me.draw(selfCanvas.current, { color: COLORS[player], background: BACKGROUND })
       }
 
-      setRemote(fresh && r.hidden ? 'hidden' : points ? 'here' : 'away')
-      setSelfInView(!!mine.points)
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
@@ -101,35 +101,10 @@ export function PresenceTile() {
     }
   }, [player, setSeen, meter])
 
-  let caption = null
-  if (computer) caption = `${hallName(opponent)} · computer`
-  else if (!otherOnline) caption = `${hallName(opponent)} · empty`
-  else if (remote === 'hidden') caption = `${hallName(opponent)} is hidden`
-  else if (remote === 'away') caption = `Nobody in view in ${hallName(opponent)}`
-
-  let selfNote = { starting: 'Camera…', loading: 'Loading…', blocked: 'No camera' }[camera]
-  if (hidden) selfNote = 'Hidden'
-  else if (camera === 'tracking' && !selfInView) selfNote = 'Not in view'
-
   return (
     <section className="tile" aria-label={`${hallName(opponent)}, abstracted`}>
-      <div className="tile__screen">
-        <canvas ref={remoteCanvas} className="tile__remote" />
-        {caption && <p className="tile__caption">{caption}</p>}
-        <span className="tile__name">{hallName(opponent)}</span>
-
-        <div className="tile__self" data-hidden={hidden} title="What the other hall sees of you">
-          <canvas ref={selfCanvas} />
-          {selfNote && <span>{selfNote}</span>}
-        </div>
-      </div>
-
-      <div className="tile__bar">
-        <span>Only body points are shared, never video.</span>
-        <button type="button" className="link" aria-pressed={hidden} onClick={() => setHidden((h) => !h)}>
-          {hidden ? 'Show me' : 'Hide me'}
-        </button>
-      </div>
+      <canvas ref={remoteCanvas} className="tile__remote" />
+      <canvas ref={selfCanvas} className="tile__self" title="What the other hall sees of you" />
     </section>
   )
 }

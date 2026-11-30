@@ -215,8 +215,9 @@ face, skin, clothing or background to send.
 - `src/presence/poseLink.js`: sends and receives those points between windows.
 - `src/presence/figure.js`: smooths the points and draws the abstract figure.
 
-**Hide me** stops sending your points (the other side sees "Player X is hidden"). Both windows on
-one laptop share the same webcam, so for a real test use one camera per screen.
+The tile (top right) is 16:9 like the camera feed and has no text: the other player big, yourself
+small in the corner. Both windows on one laptop share the same webcam, so for a real test use one
+camera per screen.
 
 - `src/net/transport.js`: one small interface over both transports, the `BroadcastChannel`
   (this Mac) and a WebSocket (two MacBooks). The mode comes from `?net=network` on the URL; a page

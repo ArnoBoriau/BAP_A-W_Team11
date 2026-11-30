@@ -83,87 +83,155 @@ button {
   inset: 0;
 }
 
-/* --- panel ---------------------------------------------------------------- */
+/* --- placer: the screen over the room (ui/PlacePanel.jsx) ------------------ */
+/* As in the wireframes: the title top centre, the material on the right, the
+   action bottom centre, the controls bottom left. The house fills the rest. */
 
-.panel {
+.place__head {
   position: absolute;
-  top: 1rem;
-  left: 1rem;
-  width: 20rem;
-  max-height: calc(100% - 2rem);
-  overflow-y: auto;
-  padding: 1.125rem;
-  background: var(--panel);
-  backdrop-filter: blur(0.75rem);
-  border: 1px solid var(--line);
+  top: 1.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 46rem); /* clear of the presence tile (and its mirror on the left) */
   display: flex;
   flex-direction: column;
-  gap: 1.125rem;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  pointer-events: none;
 }
 
-.panel h1 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.panel__head p {
-  margin: 2px 0 0;
-  color: var(--muted);
-}
-
-.panel h2 {
-  margin: 0 0 0.5rem;
-  font-size: 0.6875rem;
+.place__eyebrow {
+  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
 }
 
-/* Element list: quiet rows, the selected one gets an outline. */
-.elements {
-  list-style: none;
+.place__title {
   margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
+  font-size: 3.25rem;
+  font-weight: 700;
+  line-height: 1.02;
+  text-transform: uppercase;
 }
 
-.element {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1.375rem 1fr auto;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.4375rem 0.5rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: none;
+/* The material that arrived: a card on the right, halfway down. */
+.place__materials {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.place__card {
+  width: 12rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--panel);
+  backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--line);
+  color: inherit;
   text-align: left;
 }
 
-.element:hover,
-.element[data-hand-hover] {
-  background: var(--surface-2);
+button.place__card {
+  cursor: pointer;
 }
 
-.element[aria-pressed='true'] {
+.place__card[data-chosen='true'] {
   border-color: var(--accent);
-  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-.element__swatch {
-  width: 1.375rem;
-  height: 1.375rem;
+.place__swatch {
+  aspect-ratio: 1;
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-.element__value {
-  color: var(--muted);
-  font-size: 0.75rem;
+.place__material {
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Bottom centre: Confirm, or the dark bar while the material is on its way. */
+.place__action {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.place__waiting {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: 0 1.75rem;
+  background: var(--panel);
+  backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.place__waiting .waiting__dots {
+  --me: var(--muted);
+  height: auto;
+}
+
+/* Bottom left: how to move around. A key, then what it does. */
+.controls {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  margin: 0;
+  padding: 0.625rem;
+  display: grid;
+  gap: 0.375rem;
+  background: var(--panel);
+  backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.controls div {
+  display: grid;
+  grid-template-columns: 9rem auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.controls dt {
+  padding: 0.375rem 0.75rem;
+  background: var(--surface-3);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.controls dd {
+  margin: 0;
+  padding-right: 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
 }
 
 /* Finish grid */
@@ -209,16 +277,6 @@ button {
   font-weight: 600;
 }
 
-.panel__foot {
-  border-top: 1px solid var(--line);
-  padding-top: 0.75rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
 .link {
   padding: 0;
   border: none;
@@ -239,37 +297,20 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-.hint {
-  position: absolute;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 0.5rem 1rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  color: var(--text-soft);
-  font-size: 0.9375rem;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
 /* --- small screens: panel becomes a bottom sheet -------------------------- */
 
 @media (max-width: 640px) {
-  .panel {
-    top: auto;
-    bottom: 1rem;
-    left: 1rem;
-    right: 1rem;
-    width: auto;
-    max-height: 48%;
-    gap: 0.875rem;
+  .controls {
+    display: none;
   }
 
-  .panel__head p,
-  .hint {
-    display: none;
+  .place__head {
+    width: calc(100% - 2rem);
+    top: 13rem;
+  }
+
+  .place__card {
+    width: 7rem;
   }
 
   .finishes {
@@ -281,104 +322,11 @@ a:focus-visible {
   }
 }
 
-/* --- proof of concept: turn-taking ---------------------------------------- */
-
-.panel__title {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.round {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.presence {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.75rem;
-}
-
-.presence::before {
-  content: '';
-  width: 0.4375rem;
-  height: 0.4375rem;
-  background: var(--line-strong);
-}
-
-.presence[data-online='true']::before {
-  background: var(--accent-text);
-}
-
-/* What's happening now: the one thing the player has to read. */
-.status {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.875rem;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--line-strong);
-}
-
-.status[data-active='true'] {
-  border-left-color: var(--accent);
-}
-
-.status > * {
-  align-self: stretch;
-}
-
-/* Role label. On your turn it's a solid badge, like A@W's country label:
-   the slanted ends, blue behind white caps. */
-.status .status__role {
-  align-self: flex-start;
-  font-family: var(--font-display);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.status[data-active='true'] .status__role {
-  padding: 2px 0.75rem;
-  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-}
-
-.status p {
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.35;
-}
-
-.hint-inline {
-  margin: 0.5rem 0 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
 /* Current finish of the surface: quiet ring, not the accent (that's for actions). */
 .finish[aria-current='true'] .finish__swatch {
   box-shadow:
     0 0 0 2px var(--bg),
     0 0 0 0.1875rem var(--muted);
-}
-
-.last-move p {
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1.375rem 1fr;
-  gap: 0.625rem;
-  align-items: center;
-  color: var(--muted);
 }
 
 /* --- presence tile: the other player, abstracted -------------------------- */
@@ -387,21 +335,11 @@ a:focus-visible {
   position: absolute;
   top: 1rem;
   right: 1rem;
-  width: 16.75rem;
-  padding: 0.375rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  background: var(--panel);
-  backdrop-filter: blur(0.75rem);
-  border: 1px solid var(--line);
-}
-
-.tile__screen {
-  position: relative;
-  aspect-ratio: 4 / 3;
+  width: 20rem;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .tile__remote {
@@ -410,88 +348,19 @@ a:focus-visible {
   height: 100%;
 }
 
-.tile__caption {
-  position: absolute;
-  top: 30%;
-  left: 0.75rem;
-  right: 0.75rem;
-  transform: translateY(-50%);
-  margin: 0;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.75rem;
-  pointer-events: none;
-}
-
-.tile__name {
-  position: absolute;
-  left: 0.625rem;
-  bottom: 0.5rem;
-  color: rgba(255, 255, 255, 0.85);
-  font-family: var(--font-display);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
-/* Yourself, as the other player sees you. */
+/* Yourself, small, bottom right: the same 16:9 as the feed. */
 .tile__self {
   position: absolute;
   right: 0.5rem;
   bottom: 0.5rem;
-  width: 27%;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
+  width: 28%;
+  aspect-ratio: 16 / 9;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
-}
-
-.tile__self canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transition: opacity 0.2s;
-}
-
-.tile__self[data-hidden='true'] canvas {
-  opacity: 0.25;
-}
-
-.tile__self span {
-  position: absolute;
-  inset: auto 0 0.375rem;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.625rem;
-}
-
-.tile__bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0 0.25rem 2px;
-  color: var(--muted);
-  font-size: 0.6875rem;
-}
-
-.tile__bar .link {
-  font-size: 0.6875rem;
-  white-space: nowrap;
 }
 
 @media (max-width: 640px) {
   .tile {
-    width: 9.875rem;
-  }
-
-  .tile__bar span {
-    display: none;
-  }
-
-  .tile__bar {
-    justify-content: flex-end;
+    width: 11rem;
   }
 }
 
@@ -727,7 +596,7 @@ kbd {
 
 .waiting__card {
   position: relative;
-  max-width: 23.75rem;
+  max-width: 40rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -735,29 +604,12 @@ kbd {
   text-align: center;
 }
 
-.waiting__eyebrow {
-  margin-top: 0.875rem;
-  color: var(--accent-text);
-  font-family: var(--font-display);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .waiting h2 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 2.75rem;
   font-weight: 700;
   line-height: 1.15;
   text-transform: uppercase;
-}
-
-.waiting__card p {
-  margin: 0.25rem 0 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.5;
 }
 
 /* "We see you, hold still": fills while the presence timer runs. */
@@ -819,17 +671,6 @@ kbd {
   }
 }
 
-.waiting__foot {
-  position: absolute;
-  bottom: 1rem;
-  left: 1rem;
-  right: 1rem;
-  margin: 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .waiting__pulse::before {
     animation-duration: 4.8s;
@@ -872,95 +713,31 @@ kbd {
   cursor: default;
 }
 
-.element:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.element:disabled:hover,
-.element:disabled[data-hand-hover] {
-  background: none;
-}
-
-/* Placer: the material they received, the one thing to look at. */
-.received__body {
-  display: grid;
-  grid-template-columns: 2.75rem 1fr;
-  gap: 0.75rem;
-  align-items: center;
-  margin-top: 0.5rem;
-}
-
-.received__body p {
-  margin: 0;
-}
-
-.received__swatch {
-  width: 2.75rem;
-  height: 2.75rem;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
-/* Giver: the full screen, no room (ui/GiveScreen.jsx). Four rows, only the
-   grid scrolls: a header as tall as the presence tile (top right), the
-   category tabs, the materials over the full width, and a bar with what you
-   picked and the send button. Sized for 1920 × 1080 (and 4K: see html). */
+/* Giver: the full screen, no room (ui/GiveScreen.jsx). Three rows: a header
+   as tall as the presence tile (top right), the offer over the full width,
+   and a bar with what you picked and the send button. Sized for 1920 × 1080
+   (and 4K: see html). */
 .give {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   background: var(--bg);
 }
 
 .give--sent {
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 /* As tall as the presence tile, and clear of it on the right, so the rows
-   below can run edge to edge. */
+   below can run edge to edge. The small line and the title sit low. */
 .give__head {
-  min-height: 17rem;
-  padding: 1.75rem 21rem 1.5rem 3rem;
+  min-height: 12.25rem;
+  padding: 1.75rem 24rem 1.5rem 3rem;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 0.5rem;
-}
-
-.give__head--short {
-  min-height: 0;
-}
-
-/* Hall · room · other hall … restart, on top; the title block sits low. */
-.give__meta {
-  margin-bottom: auto;
-  padding-bottom: 1.5rem;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.give__meta strong {
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.give__meta .presence {
-  font-size: inherit;
-}
-
-.give__meta-end {
-  margin-left: auto;
-  display: flex;
-  gap: 1.25rem;
-  font-size: 0.75rem;
 }
 
 .give__eyebrow {
@@ -980,72 +757,12 @@ kbd {
   text-transform: uppercase;
 }
 
-.give__sub {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 3rem;
-  flex-wrap: wrap;
-}
-
 .give__lead {
   margin: 0.25rem 0 0;
   max-width: 60ch;
   color: var(--text-soft);
   font-size: 1.0625rem;
   line-height: 1.5;
-}
-
-.last-move--inline {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-/* Category filter: quiet text tabs, the chosen one underlined. A way to
-   browse, not the thing to look at. One row: on a narrow screen it scrolls
-   sideways instead of wrapping. */
-.categories {
-  margin: 0 3rem;
-  display: flex;
-  gap: 1.75rem;
-  border-bottom: 1px solid var(--line);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.categories::-webkit-scrollbar {
-  display: none;
-}
-
-.categories button {
-  flex: none;
-  white-space: nowrap;
-  margin-bottom: -1px;
-  padding: 0.75rem 0;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--muted);
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.categories button:hover,
-.categories button[data-hand-hover] {
-  color: var(--text);
-}
-
-.categories button[aria-selected='true'] {
-  color: var(--text);
-  border-bottom-color: var(--text);
 }
 
 /* The materials: the full width, as many columns as fit (about nine on a
@@ -1238,8 +955,15 @@ kbd {
 
 .give__send {
   flex: none;
-  padding: 1.125rem 2.75rem;
-  font-size: 1rem;
+}
+
+/* The one action on a player's screen (the giver's Send, the placer's
+   Confirm): the same size on both, big enough to find at a glance. */
+.primary--action {
+  min-width: 20rem;
+  min-height: 4rem;
+  padding: 1.25rem 3rem;
+  font-size: 1.125rem;
 }
 
 /* Sent: the material, big, in the middle, while the other hall designs. */
@@ -1282,10 +1006,6 @@ kbd {
 
   .give__title {
     font-size: 1.75rem;
-  }
-
-  .categories {
-    margin: 0 1rem;
   }
 
   .give__grid {
@@ -1335,6 +1055,14 @@ kbd {
 
 .steps .launcher__particles {
   margin-bottom: 0.5rem;
+}
+
+/* Restart: set apart at the bottom, below a line, so it isn't pressed by accident. */
+.launcher__restart {
+  display: grid;
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
 }
 
 .steps li > .note {
@@ -1439,11 +1167,6 @@ kbd {
   text-transform: uppercase;
 }
 
-.notice span {
-  color: var(--text-soft);
-  font-size: 1.0625rem;
-}
-
 @keyframes notice {
   from {
     opacity: 0;
@@ -1457,8 +1180,8 @@ kbd {
   pointer-events: none;
 }
 
-/* What the other hall did with your materials: the room, with a caption
-   above and "next up" below. */
+/* What the other hall did with your material: the room, with the title
+   above and a bar below that runs out. */
 .interlude--reveal {
   display: flex;
   flex-direction: column;
@@ -1466,23 +1189,21 @@ kbd {
   padding: 2.125rem 19.75rem 2.125rem 2.125rem;
 }
 
-.interlude__top .give__eyebrow {
-  font-size: 0.875rem;
+/* The material, next to the line that says where it went. */
+.interlude__swatch {
+  flex: none;
+  width: 6rem;
+  height: 6rem;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 .interlude__top h2 {
-  margin: 0.5rem 0 0;
-  max-width: 22ch;
-  font-size: 2.5rem;
+  margin: 0;
+  max-width: 28ch;
+  font-size: 2.75rem;
   font-weight: 700;
   line-height: 1.1;
   text-transform: uppercase;
-}
-
-.interlude__top p {
-  margin: 0.75rem 0 0;
-  color: var(--text-soft);
-  font-size: 1.125rem;
 }
 
 /* The caption sits on the room: a soft shade behind it keeps it readable. */
@@ -1495,29 +1216,16 @@ kbd {
   pointer-events: none;
 }
 
-.interlude__top,
-.interlude__next {
+.interlude__top {
   position: relative;
-}
-
-.interlude__next {
-  align-self: center;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.875rem;
-  padding: 1rem 1.75rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  gap: 1.5rem;
 }
 
 .interlude__bar {
+  position: relative;
+  align-self: center;
   width: 18rem;
   height: 4px;
   background: var(--line-strong);
@@ -1552,26 +1260,12 @@ kbd {
   gap: 0.625rem;
 }
 
-.interlude--switch .waiting__eyebrow {
-  font-size: 0.875rem;
-}
-
 .interlude--switch h2 {
   margin: 0;
   font-size: 3rem;
   font-weight: 700;
   line-height: 1.05;
   text-transform: uppercase;
-}
-
-.interlude--switch .waiting__card p {
-  font-size: 1.1875rem;
-  color: var(--text-soft);
-}
-
-.interlude__changing {
-  margin-top: 1.25rem !important;
-  font-size: 0.9375rem !important;
 }
 
 @keyframes notice-fade {

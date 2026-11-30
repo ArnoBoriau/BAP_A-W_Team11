@@ -1,8 +1,9 @@
 // Short messages in the middle of the screen that don't stop the game:
 //
-//   the other hall left            → "Hall B left · The computer takes over"
-//   someone stepped up over there  → "A real person joined · Hall B takes over from the computer"
-//   the materials arrived (placer) → "Materials have arrived · 3 materials from hall A"
+//   the other hall left            → "The computer takes over"
+//   someone stepped up over there  → "Hall B has joined!"
+//   the materials arrived (placer) → "A material has arrived"
+// Just the one line.
 //
 // The first two come from GameState (`notice`), the last one from this turn.
 
@@ -29,23 +30,15 @@ export function Notices({ placing }) {
   }, [arrived])
 
   const them = hallName(opponent)
-  let title, text
-  if (notice === 'left') {
-    title = `${them} left`
-    text = 'The computer takes over'
-  } else if (notice === 'joined') {
-    title = 'A real person joined'
-    text = `${them} takes over from the computer`
-  } else if (arrived && placing) {
-    const n = game.materialIds.length
-    title = n === 1 ? 'A material has arrived' : 'Materials have arrived'
-    text = `${n === 1 ? 'From' : `${n} materials from`} ${them}`
-  } else return null
+  let title
+  if (notice === 'left') title = 'The computer takes over'
+  else if (notice === 'joined') title = `${them} has joined!`
+  else if (arrived && placing) title = game.materialIds.length === 1 ? 'A material has arrived' : 'Materials have arrived'
+  else return null
 
   return (
     <div className="notice" role="status" key={title}>
       <strong>{title}</strong>
-      <span>{text}</span>
     </div>
   )
 }

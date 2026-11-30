@@ -28,14 +28,18 @@
 // so the real other window knows it has been replaced: it shows "Jump in!" and
 // keeps its player's presence going, which is what hands the game back.
 //
+// Restarting is done from the launcher (ui/Launcher.jsx), never from a
+// player's screen: it sends `reset` with a seed, and both player windows
+// start a new house with it (the same seed, so the same first offer).
+//
 // Joining shows a short brief (who joined, how a round works) before the game
 // is playable: `brief`. A handover in the middle of a game doesn't: a short
 // `notice` says what happened and the game carries on.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { GAME_CHANNEL, initialGame, reducer, activePlayer, other, newSeed } from './game'
+import { GAME_CHANNEL, initialGame, reducer, activePlayer, other } from './game'
 import { computerMove, THINK_MS } from './computer'
-import { createTransport, netMode } from '../net/transport'
+import { createTransport } from '../net/transport'
 
 const STALE_MS = 3000
 const FALLBACK_MS = 6000 // alone this long, the computer joins
@@ -137,6 +141,7 @@ export function GameProvider({ player, children }) {
         // Anyone else (a particles screen) only listens: give it the state,
         // but it isn't the other player, so it doesn't count for presence.
         if (msg.from !== other(player)) {
+          if (msg.type === 'reset') dispatch({ type: 'reset', seed: msg.seed })
           if (msg.type === 'hello') {
             say('state', { game: gameRef.current })
             say('preview', { preview: previewRef.current })
@@ -217,9 +222,7 @@ export function GameProvider({ player, children }) {
       otherOnline: opponentOnline,
       otherHere: opponentHere,
       link,
-      net: netMode(),
       here,
-      faked,
       computer, // the opponent is the computer (in this window)
       replaced, // the other window plays this player with the computer
       together, // both players are here (or the computer)
@@ -236,9 +239,8 @@ export function GameProvider({ player, children }) {
       role: game.giver === player ? 'giver' : 'placer',
       sendMaterials: (materialIds) => dispatch({ type: 'sendMaterials', player, materialIds }),
       placeMaterial: (materialId, surfaceId) => dispatch({ type: 'placeMaterial', player, materialId, surfaceId }),
-      reset: () => dispatch({ type: 'reset', seed: newSeed() }),
     }),
-    [game, player, opponent, opponentOnline, opponentHere, link, here, faked, computer, replaced, together, playing, brief, notice, meter, toggleFake, preview],
+    [game, player, opponent, opponentOnline, opponentHere, link, here, computer, replaced, together, playing, brief, notice, meter, toggleFake, preview],
   )
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>

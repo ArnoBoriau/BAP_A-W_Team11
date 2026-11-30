@@ -3,9 +3,11 @@
 //   Two MacBooks  → player A here, player B on the other MacBook, WebSocket relay
 // Either way, add particles screens: one more window each, for hall A or hall B,
 // showing what that player's choices do (as many as there are screens to fill).
+// Restarting the game happens here too, never on a player's screen.
 
 import { useState } from 'react'
-import { PLAYERS } from '../state/game'
+import { GAME_CHANNEL, PLAYERS, newSeed } from '../state/game'
+import { createTransport } from '../net/transport'
 
 /* global __LAN_ADDRESSES__, __LAN_MODE__ */
 const LAN_ADDRESSES = __LAN_ADDRESSES__
@@ -51,7 +53,39 @@ export function Launcher() {
       </div>
 
       {mode === 'local' ? <LocalSetup /> : <NetworkSetup />}
+
+      <RestartGame mode={mode} />
     </main>
+  )
+}
+
+// Restart the game in the player windows: a `reset` on the game channel, with
+// the seed for the new game so both windows deal the same (state/GameState.jsx).
+// The channel opens for the click and closes again once it's sent.
+function RestartGame({ mode }) {
+  const [done, setDone] = useState(false)
+  const restart = () => {
+    const ch = createTransport(
+      GAME_CHANNEL,
+      {
+        onMessage: () => {},
+        onStatus: (status) => {
+          if (status !== 'open') return
+          ch.send({ from: 'launcher', type: 'reset', seed: newSeed() })
+          setTimeout(() => ch.close(), 500)
+          setDone(true)
+          setTimeout(() => setDone(false), 2000)
+        },
+      },
+      mode,
+    )
+  }
+  return (
+    <div className="launcher__restart">
+      <button type="button" className="secondary" onClick={restart}>
+        {done ? 'Restarted' : 'Restart game'}
+      </button>
+    </div>
   )
 }
 
