@@ -1,11 +1,29 @@
 // Turns 17 joint positions into an abstract, faceless figure: a round head,
 // a soft torso and rounded limbs, drawn solid and then blurred into a glow.
 // You can read posture, nodding, waving, leaning in — not who it is.
+// With the hand tracker's 21 points (src/hands/), the hand at the end of the
+// arm gets a palm and five fingers, so a wave, a point or a pinch shows too.
+// Both trackers read the same webcam, mirrored the same way, so the hand
+// lands on the wrist. The hand stands out from the soft blue body: crisp
+// instead of blurred, bright white (HAND_COLOR) with a halo, and a bit larger
+// than life (HAND_SCALE, grown from the wrist so it stays attached).
 
 import { KEYPOINTS } from './tracking'
 
 const MIN_CONF = 0.3
 const FOLLOW = 12 // how fast the drawn figure catches up with the tracked one (1/s)
+const HAND_POINTS = 21
+// MediaPipe's hand: thumb 1-4, index 5-8, middle 9-12, ring 13-16, pinky 17-20.
+const FINGERS = [
+  [0, 1, 2, 3, 4],
+  [5, 6, 7, 8],
+  [9, 10, 11, 12],
+  [13, 14, 15, 16],
+  [17, 18, 19, 20],
+]
+const PALM = [0, 1, 5, 9, 13, 17]
+const HAND_COLOR = '#ffffff'
+const HAND_SCALE = 1.3
 const FADE = 4 // how fast joints fade in/out (1/s)
 
 const NOSE = 0
@@ -18,10 +36,13 @@ export function createFigure() {
   let seen = false
   let aspect = 4 / 3
   const layer = document.createElement('canvas')
+  const handLayer = document.createElement('canvas')
+  const hand = new Float32Array(HAND_POINTS * 2) // x, y per point (0…1, mirrored)
+  let handConf = 0
 
   // Ease the drawn figure towards the latest pose: hides tracking jitter
-  // and the 20 fps of the link.
-  function update(points, pointsAspect, dt) {
+  // and the 20 fps of the link. `handPoints`: [x, y] × 21 (flat), or null.
+  function update(points, pointsAspect, dt, handPoints = null) {
     if (pointsAspect) aspect = pointsAspect
     const follow = 1 - Math.exp(-dt * FOLLOW)
     const fade = 1 - Math.exp(-dt * FADE)
@@ -38,6 +59,12 @@ export function createFigure() {
       conf[i] += ((points && c >= MIN_CONF ? 1 : 0) - conf[i]) * fade
     }
     if (points) seen = true
+
+    if (handPoints) {
+      const jump = handConf < 0.05
+      for (let i = 0; i < HAND_POINTS * 2; i++) hand[i] = jump ? handPoints[i] : hand[i] + (handPoints[i] - hand[i]) * follow
+    }
+    handConf += ((handPoints ? 1 : 0) - handConf) * fade
   }
 
   // How much of a person is visible right now (0…1), used for the fade.
@@ -88,6 +115,29 @@ export function createFigure() {
     ctx.globalAlpha = alpha
     ctx.filter = `blur(${unit * 0.09 + 1}px)`
     ctx.drawImage(layer, 0, 0)
+
+    // 3. the hand on top, on its own: a white halo, then crisp
+    if (handConf > 0.5) {
+      const at = (i) => [w / 2 + (hand[i * 2] - 0.5) * aspect * s, h / 2 + (hand[i * 2 + 1] - 0.5) * s]
+      const wrist = at(0)
+      const H = (i) => {
+        const [x, y] = at(i)
+        return [wrist[0] + (x - wrist[0]) * HAND_SCALE, wrist[1] + (y - wrist[1]) * HAND_SCALE]
+      }
+      handLayer.width = w
+      handLayer.height = h
+      const hg = handLayer.getContext('2d')
+      hg.fillStyle = hg.strokeStyle = HAND_COLOR
+      hg.lineCap = hg.lineJoin = 'round'
+      shapeHand(hg, H)
+      const size = dist(H(0), H(9))
+      ctx.globalAlpha = alpha * 0.6
+      ctx.filter = `blur(${size * 0.35}px)`
+      ctx.drawImage(handLayer, 0, 0)
+      ctx.globalAlpha = alpha
+      ctx.filter = 'blur(0.5px)'
+      ctx.drawImage(handLayer, 0, 0)
+    }
     ctx.filter = 'none'
     ctx.globalAlpha = 1
   }
@@ -154,6 +204,24 @@ function shapeBody(g, P, ok, unit) {
     g.beginPath()
     g.arc(...P(wrist), unit * 0.13, 0, Math.PI * 2)
     g.fill()
+  }
+}
+
+// A palm and five rounded fingers, sized by the hand itself (wrist to the
+// middle finger's knuckle), so it fits however close the person stands.
+function shapeHand(g, H) {
+  const size = dist(H(0), H(9))
+  g.lineWidth = size * 0.3
+  g.beginPath()
+  PALM.forEach((i, n) => (n ? g.lineTo(...H(i)) : g.moveTo(...H(i))))
+  g.closePath()
+  g.fill()
+  g.stroke() // rounds the palm's corners
+  g.lineWidth = size * 0.22
+  for (const finger of FINGERS) {
+    g.beginPath()
+    finger.forEach((i, n) => (n ? g.lineTo(...H(i)) : g.moveTo(...H(i))))
+    g.stroke()
   }
 }
 
