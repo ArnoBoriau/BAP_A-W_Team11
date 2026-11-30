@@ -28,9 +28,9 @@ export function GiveScreen() {
 }
 
 // The top line: which hall you are, where the house is at, the other hall,
-// and the quiet testing bits (restart, how the windows are connected).
+// and how the windows are connected.
 function Meta() {
-  const { game, player, otherOnline, net, reset } = useGame()
+  const { game, player, otherOnline, net } = useGame()
   return (
     <div className="give__meta">
       <strong>{hallName(player)}</strong>
@@ -41,9 +41,6 @@ function Meta() {
         <PresenceText />
       </span>
       <span className="give__meta-end">
-        <button type="button" className="link" onClick={reset}>
-          Restart game
-        </button>
         <span>{net === 'network' ? 'Over the network' : 'On this Mac'}</span>
       </span>
     </div>

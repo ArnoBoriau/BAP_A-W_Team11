@@ -1211,6 +1211,14 @@ kbd {
   margin-bottom: 0.5rem;
 }
 
+/* Restart: set apart at the bottom, below a line, so it isn't pressed by accident. */
+.launcher__restart {
+  display: grid;
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
 .steps li > .note {
   display: block;
   margin-bottom: 0.375rem;

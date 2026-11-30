@@ -27,14 +27,10 @@ export function PlacePanel({ selection }) {
 }
 
 function Finished() {
-  const { reset } = useGame()
   return (
     <section className="status" data-active="true">
       <span className="status__role">Finished</span>
       <p>Every room and the outside are filled in. This is the house you made together.</p>
-      <button type="button" className="primary" onClick={reset}>
-        Start a new house
-      </button>
     </section>
   )
 }

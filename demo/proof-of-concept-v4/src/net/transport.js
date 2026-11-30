@@ -6,6 +6,7 @@
 //
 // The mode comes from the URL (?net=local | ?net=network), chosen on the
 // launcher. Opened from another machine (not localhost), it's always network.
+// The launcher itself passes the mode it has chosen (its restart button).
 //
 //   const t = createTransport('poc2-room-game', { onMessage, onStatus })
 //   t.send(msg)   // plain JSON-able object; dropped while not connected
@@ -20,8 +21,8 @@ export function netMode() {
   return new URLSearchParams(location.search).get('net') === 'network' ? 'network' : 'local'
 }
 
-export function createTransport(channel, handlers) {
-  return netMode() === 'network' ? socketTransport(channel, handlers) : localTransport(channel, handlers)
+export function createTransport(channel, handlers, mode = netMode()) {
+  return mode === 'network' ? socketTransport(channel, handlers) : localTransport(channel, handlers)
 }
 
 function localTransport(channel, { onMessage, onStatus }) {

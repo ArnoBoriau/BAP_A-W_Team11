@@ -41,12 +41,9 @@ export function RoomProgress({ game }) {
 }
 
 export function PlayerFoot() {
-  const { net, reset } = useGame()
+  const { net } = useGame()
   return (
     <footer className="panel__foot">
-      <button type="button" className="link" onClick={reset}>
-        Restart game
-      </button>
       <span>{net === 'network' ? 'Over the network' : 'On this Mac'}</span>
     </footer>
   )
