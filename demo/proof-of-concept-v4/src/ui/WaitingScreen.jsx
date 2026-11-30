@@ -1,27 +1,26 @@
 // Covers the room until both halls are playing, and again whenever one of
-// them walks away (the game pauses, nothing is lost). The copy follows the
-// designer's wireframes:
+// them walks away (the game pauses, nothing is lost). One title, nothing else,
+// with the ring or the dots when it waits on something:
 //
-//   the other hall plays with the computer → "Jump in! Hall A is playing alone" (pulse)
-//   nobody here, the other hall is         → PULSE: come closer, they're waiting
-//   nobody here                            → step in front of the screen
-//   you're here, the other hall is empty   → "Waiting for the other person"
+//   the other hall plays with the computer → "Jump in! Hall A is playing alone" (pulse + ring)
+//   nobody here, the other hall is         → "Come closer" (pulse + ring)
+//   nobody here                            → "Step in front of the screen" (ring)
+//   you're here, the other hall is empty   → "Waiting for the other person" (dots)
 //                                            (the computer joins after a while)
 //   both here (or the computer joined)     → the brief: "Hall B has joined!" /
-//                                            "The computer has joined!" and how a
-//                                            round works, then it fades out
+//                                            "The computer has joined!", then it fades out
 //
 // The pulse (from tests/pulse-presence) breathes in the other hall's colour:
 // an invitation to come closer, because someone is waiting on the other side.
+// The ring fills while the camera makes sure you're really there.
+// (P still pretends someone is here, for testing: see App.jsx.)
 
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../state/GameState'
-import { COLORS, HOW_IT_WORKS, hallName } from '../state/game'
-
-const HOW = HOW_IT_WORKS
+import { COLORS, hallName } from '../state/game'
 
 export function WaitingScreen() {
-  const { player, opponent, link, here, otherHere, faked, computer, replaced, together, meter } = useGame()
+  const { player, opponent, link, here, otherHere, computer, replaced, together, meter } = useGame()
   // The brief that was on last: it stays while the screen fades out, so the
   // text doesn't jump to "Waiting…" on the way out.
   const live = useGame().brief
@@ -44,44 +43,26 @@ export function WaitingScreen() {
 
   const them = hallName(opponent)
   const open = !together || !!live
-  let eyebrow = them
-  let title, text
+  let title
   let showRing = false
   let pulsing = false
 
-  if (brief === 'computer') {
-    eyebrow = `${them} · computer`
-    title = 'The computer has joined!'
-    text = `Nobody in ${them}, the computer will help you. ${HOW}`
-  } else if (brief === 'arrived') {
-    title = 'You’re in!'
-    text = `You take over from the computer and build with ${them}. ${HOW}`
-  } else if (brief) {
-    title = `${them} has joined!`
-    text = HOW
-  } else if (replaced) {
+  if (brief === 'computer') title = 'The computer has joined!'
+  else if (brief === 'arrived') title = 'You’re in!'
+  else if (brief) title = `${them} has joined!`
+  else if (replaced) {
     title = `Jump in! ${them} is playing alone`
-    text = `${them} is building a house with the computer. Step up and help.`
     showRing = !here
     pulsing = !here
-  } else if (!computer && link !== 'open' && here) {
-    title = "Can't reach the other hall"
-    text = 'Retrying… Are both MacBooks on the same Wi-Fi?'
-  } else if (!here && otherHere && !computer) {
+  } else if (!computer && link !== 'open' && here) title = 'Can’t reach the other hall'
+  else if (!here && otherHere && !computer) {
     title = 'Come closer'
-    text = `${them} is waiting for you. Stand in front of this screen, facing it.`
     showRing = true
     pulsing = true
   } else if (!here) {
-    eyebrow = hallName(player)
     title = 'Step in front of the screen'
-    text = 'Stand still, facing the screen, and the game starts.'
     showRing = true
-  } else {
-    eyebrow = `${them} · empty`
-    title = 'Waiting for the other person'
-    text = `${them} is empty right now. The game starts as soon as someone steps up.`
-  }
+  } else title = 'Waiting for the other person'
 
   return (
     <div
@@ -109,14 +90,8 @@ export function WaitingScreen() {
             </span>
           )
         )}
-        <span className="waiting__eyebrow">{eyebrow}</span>
         <h2>{title}</h2>
-        {text && <p>{text}</p>}
       </div>
-      <p className="waiting__foot">
-        {faked ? 'Pretending someone is here · ' : ''}
-        <kbd>P</kbd> {faked ? 'stop pretending' : 'pretend someone is here (testing)'}
-      </p>
     </div>
   )
 }

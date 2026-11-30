@@ -45,12 +45,6 @@ export const hallName = (player) => `Hall ${player}`
 // "a material" / "3 materials", for the copy that depends on PICKS.
 export const materialsWord = (n) => (n === 1 ? 'a material' : `${n} materials`)
 
-// How a round works, on the brief when a hall joins.
-export const HOW_IT_WORKS =
-  PICKS === 1
-    ? 'Each round one hall picks a material and the other hall dresses the house with it. Then you swap.'
-    : `Each round one hall picks ${PICKS} materials and the other hall dresses the house with one of them. Then you swap.`
-
 // true: giver and placer swap every turn, so both players get to do both.
 // false: player A always gives, player B always places in their room.
 export const SWAP_ROLES = true

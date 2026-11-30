@@ -638,7 +638,7 @@ kbd {
 
 .waiting__card {
   position: relative;
-  max-width: 23.75rem;
+  max-width: 40rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -646,29 +646,12 @@ kbd {
   text-align: center;
 }
 
-.waiting__eyebrow {
-  margin-top: 0.875rem;
-  color: var(--accent-text);
-  font-family: var(--font-display);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .waiting h2 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 2.75rem;
   font-weight: 700;
   line-height: 1.15;
   text-transform: uppercase;
-}
-
-.waiting__card p {
-  margin: 0.25rem 0 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.5;
 }
 
 /* "We see you, hold still": fills while the presence timer runs. */
@@ -728,17 +711,6 @@ kbd {
     opacity: 1;
     transform: scale(1);
   }
-}
-
-.waiting__foot {
-  position: absolute;
-  bottom: 1rem;
-  left: 1rem;
-  right: 1rem;
-  margin: 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1259,11 +1231,6 @@ kbd {
   text-transform: uppercase;
 }
 
-.notice span {
-  color: var(--text-soft);
-  font-size: 1.0625rem;
-}
-
 @keyframes notice {
   from {
     opacity: 0;
@@ -1277,17 +1244,13 @@ kbd {
   pointer-events: none;
 }
 
-/* What the other hall did with your materials: the room, with a caption
-   above and "next up" below. */
+/* What the other hall did with your material: the room, with the title
+   above and a bar below that runs out. */
 .interlude--reveal {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 2.125rem 19.75rem 2.125rem 2.125rem;
-}
-
-.interlude__top .give__eyebrow {
-  font-size: 0.875rem;
 }
 
 .interlude__top h2 {
@@ -1297,12 +1260,6 @@ kbd {
   font-weight: 700;
   line-height: 1.1;
   text-transform: uppercase;
-}
-
-.interlude__top p {
-  margin: 0.75rem 0 0;
-  color: var(--text-soft);
-  font-size: 1.125rem;
 }
 
 /* The caption sits on the room: a soft shade behind it keeps it readable. */
@@ -1315,29 +1272,13 @@ kbd {
   pointer-events: none;
 }
 
-.interlude__top,
-.interlude__next {
+.interlude__top {
   position: relative;
 }
 
-.interlude__next {
-  align-self: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.875rem;
-  padding: 1rem 1.75rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .interlude__bar {
+  position: relative;
+  align-self: center;
   width: 18rem;
   height: 4px;
   background: var(--line-strong);
@@ -1372,26 +1313,12 @@ kbd {
   gap: 0.625rem;
 }
 
-.interlude--switch .waiting__eyebrow {
-  font-size: 0.875rem;
-}
-
 .interlude--switch h2 {
   margin: 0;
   font-size: 3rem;
   font-weight: 700;
   line-height: 1.05;
   text-transform: uppercase;
-}
-
-.interlude--switch .waiting__card p {
-  font-size: 1.1875rem;
-  color: var(--text-soft);
-}
-
-.interlude__changing {
-  margin-top: 1.25rem !important;
-  font-size: 0.9375rem !important;
 }
 
 @keyframes notice-fade {

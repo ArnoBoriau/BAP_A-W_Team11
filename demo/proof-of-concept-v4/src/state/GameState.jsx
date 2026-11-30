@@ -223,7 +223,6 @@ export function GameProvider({ player, children }) {
       otherHere: opponentHere,
       link,
       here,
-      faked,
       computer, // the opponent is the computer (in this window)
       replaced, // the other window plays this player with the computer
       together, // both players are here (or the computer)
@@ -241,7 +240,7 @@ export function GameProvider({ player, children }) {
       sendMaterials: (materialIds) => dispatch({ type: 'sendMaterials', player, materialIds }),
       placeMaterial: (materialId, surfaceId) => dispatch({ type: 'placeMaterial', player, materialId, surfaceId }),
     }),
-    [game, player, opponent, opponentOnline, opponentHere, link, here, faked, computer, replaced, together, playing, brief, notice, meter, toggleFake, preview],
+    [game, player, opponent, opponentOnline, opponentHere, link, here, computer, replaced, together, playing, brief, notice, meter, toggleFake, preview],
   )
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>
