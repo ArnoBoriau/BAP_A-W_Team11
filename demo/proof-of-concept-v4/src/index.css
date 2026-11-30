@@ -825,46 +825,18 @@ kbd {
 }
 
 .give--sent {
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 /* As tall as the presence tile, and clear of it on the right, so the rows
-   below can run edge to edge. */
+   below can run edge to edge. The small line and the title sit low. */
 .give__head {
   min-height: 12.25rem;
   padding: 1.75rem 24rem 1.5rem 3rem;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 0.5rem;
-}
-
-.give__head--short {
-  min-height: 0;
-}
-
-/* Hall · room · other hall … restart, on top; the title block sits low. */
-.give__meta {
-  margin-bottom: auto;
-  padding-bottom: 1.5rem;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.give__meta strong {
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.give__meta .presence {
-  font-size: inherit;
 }
 
 .give__eyebrow {
@@ -884,29 +856,12 @@ kbd {
   text-transform: uppercase;
 }
 
-.give__sub {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 3rem;
-  flex-wrap: wrap;
-}
-
 .give__lead {
   margin: 0.25rem 0 0;
   max-width: 60ch;
   color: var(--text-soft);
   font-size: 1.0625rem;
   line-height: 1.5;
-}
-
-.last-move--inline {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  color: var(--muted);
-  font-size: 0.875rem;
 }
 
 /* The materials: the full width, as many columns as fit (about nine on a

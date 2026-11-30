@@ -41,8 +41,7 @@ export function RoomProgress({ game }) {
 }
 
 // Told from this hall's side: "Hall B used your oak planks on the floor."
-// `inline`: one quiet line ("Last turn: …"), for the giver's header.
-export function LastMove({ inline = false }) {
+export function LastMove() {
   const { game, player } = useGame()
   const move = game.lastMove
   if (!move) return null
@@ -53,14 +52,6 @@ export function LastMove({ inline = false }) {
     move.giver === player
       ? `${hallName(move.placer)} used your ${name} on ${place}.`
       : `You used ${hallName(move.giver)}’s ${name} on ${place}.`
-  if (inline) {
-    return (
-      <p className="last-move last-move--inline">
-        <span className="element__swatch" style={swatchStyle(material)} />
-        <span>Last turn: {text}</span>
-      </p>
-    )
-  }
   return (
     <section className="last-move">
       <h2>Last turn</h2>
