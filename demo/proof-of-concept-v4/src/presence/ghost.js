@@ -9,8 +9,11 @@
 //                 → grain on the figure only
 // Consecutive images are eased into each other, so the figure moves smoothly
 // at ~15 images a second and never flickers.
+// `quiet`: places (the hands) that stay body blue, however light they are,
+// so only the active hand (drawn bright on top by figure.js) lights up.
 
 import { fit } from './figure'
+import { addGrain } from './grain'
 
 const EASE = 10 // how fast the drawn image follows a new one (1/s)
 const FADE = 3 // fade in / out when a person appears or goes (1/s)
@@ -34,26 +37,11 @@ function gradient(t) {
   }
   return STOPS.at(-1)[1]
 }
+const QUIET = 0.38 // the body's blue on the lightness scale (0…1)
+
 const smooth = (e0, e1, x) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)))
   return t * t * (3 - 2 * t)
-}
-
-// Film grain: one noise tile, shifted every frame.
-let grainTile = null
-function grain() {
-  if (grainTile) return grainTile
-  grainTile = document.createElement('canvas')
-  grainTile.width = grainTile.height = 128
-  const g = grainTile.getContext('2d')
-  const img = g.createImageData(128, 128)
-  for (let i = 0; i < img.data.length; i += 4) {
-    const v = Math.random() < 0.5 ? 0 : 255
-    img.data[i] = img.data[i + 1] = img.data[i + 2] = v
-    img.data[i + 3] = Math.random() * 55
-  }
-  g.putImageData(img, 0, 0)
-  return grainTile
 }
 
 export function createGhost() {
@@ -88,7 +76,7 @@ export function createGhost() {
   }
 
   // Draws over what's on the canvas (the background); `aspect`: the camera's.
-  function draw(canvas, { aspect = 4 / 3, amount = 1 }) {
+  function draw(canvas, { aspect = 4 / 3, amount = 1, quiet = [] }) {
     const alpha = shown * amount
     if (!person || alpha < 0.02) return
     const ctx = fit(canvas)
@@ -111,7 +99,13 @@ export function createGhost() {
       const fade = 1 - 0.85 * smooth(0.55, 1, r / rows) // the body fades out downwards
       for (let c = 0; c < cols; c++) {
         const i = r * cols + c
-        const [R, G, B] = gradient(Math.min(1, Math.max(0, (light[i] - lo) / range)))
+        let t = Math.min(1, Math.max(0, (light[i] - lo) / range))
+        for (const q of quiet) {
+          const d = Math.hypot(((c + 0.5) / cols - q.x) * aspect, (r + 0.5) / rows - q.y)
+          const k = 1 - smooth(q.r * 0.6, q.r, d)
+          if (k > 0 && t > QUIET) t += (QUIET - t) * k
+        }
+        const [R, G, B] = gradient(t)
         img.data[i * 4] = R
         img.data[i * 4 + 1] = G
         img.data[i * 4 + 2] = B
@@ -136,13 +130,7 @@ export function createGhost() {
     g.filter = `blur(${w * 0.022}px)`
     g.drawImage(small, dx, dy, dw, dh)
     g.filter = 'none'
-    g.globalCompositeOperation = 'source-atop'
-    const tile = grain()
-    const ox = -Math.random() * tile.width
-    const oy = -Math.random() * tile.height
-    g.fillStyle = g.createPattern(tile, 'repeat')
-    g.translate(ox, oy)
-    g.fillRect(-ox, -oy, w, h)
+    addGrain(g, w, h)
 
     // onto the tile: a wide glow, then the figure
     ctx.globalAlpha = alpha * 0.55

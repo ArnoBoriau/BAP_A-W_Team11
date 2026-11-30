@@ -105,7 +105,7 @@ export function PresenceTile() {
           idle: 1 - Math.max(them.presence(), themGhost.presence()),
           time: t,
           body: themGhost.presence() < 0.05,
-          under: () => themGhost.draw(remoteCanvas.current, { aspect: r.aspect }),
+          under: () => themGhost.draw(remoteCanvas.current, { aspect: r.aspect, quiet: them.handRegions() }),
         })
         cpu += ((computerRef.current ? 1 : 0) - cpu) * (1 - Math.exp(-dt * CROSSFADE))
         drawComputer(remoteCanvas.current, { time: t, amount: cpu })
@@ -115,7 +115,7 @@ export function PresenceTile() {
           color: COLORS[player],
           background: BACKGROUND,
           body: meGhost.presence() < 0.05,
-          under: () => meGhost.draw(selfCanvas.current, { aspect: mine.aspect }),
+          under: () => meGhost.draw(selfCanvas.current, { aspect: mine.aspect, quiet: me.handRegions() }),
         })
       }
 
