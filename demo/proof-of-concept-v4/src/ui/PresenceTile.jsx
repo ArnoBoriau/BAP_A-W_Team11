@@ -7,6 +7,8 @@
 //                  field of blue dots (presence/computerFace.js). The two
 //                  cross-fade when the computer takes over or steps aside.
 //   small inset  → yourself, drawn the same way: exactly what they see of you
+// Both figures get real hands with fingers from the hand tracker
+// (src/hands/handTracker.js), sent along with the pose.
 //
 // Everything moves in a requestAnimationFrame loop outside React; React
 // renders the tile once.
@@ -23,9 +25,13 @@ import { createPoseLink } from '../presence/poseLink'
 import { createFigure } from '../presence/figure'
 import { createPresence } from '../presence/presence'
 import { drawComputer } from '../presence/computerFace'
+import { handInput } from '../hands/handTracker'
 
 const BACKGROUND = '#1d1d1b'
 const STALE_MS = 1000 // no pose for this long = nobody there
+
+// This player's hand from the hand tracker, flat [x, y] × 21, or null.
+const myHand = () => (handInput.present && handInput.hand ? handInput.hand.flatMap((p) => [p.x, p.y]) : null)
 const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
@@ -53,7 +59,7 @@ export function PresenceTile() {
       onPose: (points, aspect) => {
         mine.points = points
         mine.aspect = aspect
-        link.send(points, aspect, false)
+        link.send(points, aspect, false, myHand())
         presence.update(points)
         meter.progress = presence.progress()
         setSeen(presence.state.present) // React skips it when nothing changed
@@ -71,8 +77,8 @@ export function PresenceTile() {
       const fresh = now - r.at < STALE_MS && !computerRef.current
       const points = fresh && !r.hidden ? r.points : null
 
-      them.update(points, r.aspect, dt)
-      me.update(mine.points, mine.aspect, dt)
+      them.update(points, r.aspect, dt, points ? r.hand : null)
+      me.update(mine.points, mine.aspect, dt, mine.points ? myHand() : null)
 
       const t = now / 1000
       if (remoteCanvas.current) {
