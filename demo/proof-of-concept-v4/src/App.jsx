@@ -136,9 +136,6 @@ function PlayerScreen({ player }) {
           {giving ? <GiveScreen /> : <PlacePanel selection={selection} />}
         </div>
       )}
-      {!giving && !step && (
-        <p className="hint">Drag or pinch-drag to rotate · Scroll to zoom · Click or pinch to select a part</p>
-      )}
       <Interlude step={step} />
       <Notices placing={placing} />
       <WaitingScreen />

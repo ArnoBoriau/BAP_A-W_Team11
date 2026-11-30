@@ -1,137 +1,122 @@
-// The placer's panel, next to the room: "It's your turn to design".
-//   material phase → the house is yours to look around; waiting for the
-//                    materials the other hall is choosing for you
-//   place phase    → the materials have arrived: pick one, pick a part of this
-//                    turn's room (here or in the house), see it previewed,
-//                    "Apply my selection"
-//   finished       → the whole house is filled in (both halls see this)
+// The placer's screen, laid over the room (the designers' wireframes, "It's
+// your turn to design"). The house fills the screen; around it, only what
+// matters:
+//
+//   top, centred     → the small line and the title: the room you design
+//   right, centred   → the material you got (several: choose one)
+//   bottom, centred  → Confirm; while the material is on its way, a dark bar
+//                      "Waiting for a material" instead
+//   bottom left      → how to move around: drag, scroll, click / pinch
+//
+// You pick the part by clicking (or pinching) it in the house; the room
+// previews the material there, and Confirm places it.
 // The selection is owned by the screen (App.jsx) so the room can preview it.
 
-import { MATERIALS_BY_ID, materialOf } from '../config/materials'
-import { SURFACES } from '../config/room'
+import { MATERIALS_BY_ID } from '../config/materials'
+import { OUTSIDE_ID, SURFACES_BY_ID } from '../config/room'
 import { useGame } from '../state/GameState'
-import { PICKS, fits, hallName, isFinished, shownMaterialId, turnRoom } from '../state/game'
-import { LastMove, PlayerHead } from './PlayerBits'
-import { fitsLabel, swatchStyle } from './swatch'
+import { isFinished, turnRoom } from '../state/game'
+import { swatchStyle } from './swatch'
+
+const CONTROLS = [
+  ['Drag', 'Rotate'],
+  ['Scroll', 'Zoom in / out'],
+  ['Click or pinch', 'Select a part'],
+]
 
 export function PlacePanel({ selection }) {
   const { game } = useGame()
+  if (isFinished(game)) {
+    return (
+      <header className="place__head">
+        <h1 className="place__title">The house is finished</h1>
+      </header>
+    )
+  }
+
+  const area = turnRoom(game)
+  const room = area.id === OUTSIDE_ID ? 'the outside' : `the ${area.label.toLowerCase()}`
+  const placing = game.phase === 'place'
   return (
-    <aside className="panel">
-      <PlayerHead />
-      {isFinished(game) ? <Finished /> : game.phase === 'material' ? <Waiting /> : <Place selection={selection} />}
-      <LastMove />
-    </aside>
+    <>
+      <header className="place__head">
+        <span className="place__eyebrow">It’s your turn to design</span>
+        <h1 className="place__title">Design {room}.</h1>
+      </header>
+      {placing && <Materials selection={selection} />}
+      <div className="place__action">{placing ? <Confirm selection={selection} /> : <Waiting />}</div>
+      <dl className="controls" aria-label="How to move around">
+        {CONTROLS.map(([how, what]) => (
+          <div key={how}>
+            <dt>{how}</dt>
+            <dd>{what}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
   )
 }
 
-function Finished() {
+// On the right: the material(s) that arrived. One: just shown. Several: tap one.
+function Materials({ selection }) {
+  const { game } = useGame()
+  const several = game.materialIds.length > 1 // one: nothing to choose, App.jsx picks it
   return (
-    <section className="status" data-active="true">
-      <span className="status__role">Finished</span>
-      <p>Every room and the outside are filled in. This is the house you made together.</p>
-    </section>
+    <div className="place__materials">
+      {game.materialIds.map((id) => {
+        const m = MATERIALS_BY_ID[id]
+        const body = (
+          <>
+            <span className="place__swatch" style={swatchStyle(m)} />
+            <span className="place__material">{m.label}</span>
+          </>
+        )
+        return several ? (
+          <button
+            key={id}
+            type="button"
+            className="place__card"
+            aria-pressed={id === selection.materialId}
+            data-chosen={id === selection.materialId}
+            onClick={() => selection.chooseMaterial(id)}
+          >
+            {body}
+          </button>
+        ) : (
+          <div key={id} className="place__card" data-chosen="true">
+            {body}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function Confirm({ selection }) {
+  const { placeMaterial } = useGame()
+  const material = selection.materialId ? MATERIALS_BY_ID[selection.materialId] : null
+  const surface = selection.surfaceId ? SURFACES_BY_ID[selection.surfaceId] : null
+  return (
+    <button
+      type="button"
+      className="primary primary--action"
+      disabled={!material || !surface}
+      onClick={() => placeMaterial(material.id, surface.id)}
+    >
+      Confirm
+    </button>
   )
 }
 
 function Waiting() {
-  const { game, opponent, computer } = useGame()
   return (
-    <section className="status" data-active="false">
-      <span className="status__role">It’s your turn to design</span>
-      <p>
-        Waiting for {PICKS === 1 ? 'a material' : 'materials'} from {hallName(opponent)}
-        {computer ? ' (computer)' : ''}… They’re choosing {PICKS === 1 ? 'it' : 'them'} for the{' '}
-        {turnRoom(game).label.toLowerCase()}. Look around the house meanwhile.
-      </p>
-    </section>
-  )
-}
-
-function Place({ selection }) {
-  const { game, opponent, placeMaterial } = useGame()
-  const room = turnRoom(game)
-  const material = selection.materialId ? MATERIALS_BY_ID[selection.materialId] : null
-  const surfaces = SURFACES.filter((s) => s.roomId === room.id)
-  const selected = surfaces.find((s) => s.id === selection.surfaceId)
-  const single = game.materialIds.length === 1 // nothing to choose: App.jsx picks it
-
-  return (
-    <>
-      <section className="status" data-active="true">
-        <span className="status__role">It’s your turn to design</span>
-        {single ? (
-          <div className="received__body">
-            <span className="received__swatch" style={swatchStyle(material)} />
-            <p>
-              {hallName(opponent)} sent you <strong>{material.label.toLowerCase()}</strong> for the{' '}
-              {room.label.toLowerCase()}. Where does it go?
-            </p>
-          </div>
-        ) : (
-          <p>
-            {game.materialIds.length} materials from {hallName(opponent)} for the {room.label.toLowerCase()}. Use one
-            of them.
-          </p>
-        )}
-      </section>
-
-      <section hidden={single}>
-        <h2>Materials</h2>
-        <ul className="elements">
-          {game.materialIds.map((id) => {
-            const m = MATERIALS_BY_ID[id]
-            return (
-              <li key={id}>
-                <button
-                  type="button"
-                  className="element"
-                  aria-pressed={id === selection.materialId}
-                  onClick={() => selection.chooseMaterial(id)}
-                >
-                  <span className="element__swatch" style={swatchStyle(m)} />
-                  <span className="element__label">{m.label}</span>
-                  <span className="element__value">{fitsLabel(m) ?? ''}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-
-      <section>
-        <h2>Parts · {room.label}</h2>
-        <ul className="elements">
-          {surfaces.map((surface) => {
-            const current = materialOf(shownMaterialId(game, surface.id))
-            return (
-              <li key={surface.id}>
-                <button
-                  type="button"
-                  className="element"
-                  aria-pressed={surface.id === selection.surfaceId}
-                  disabled={!material || !fits(game, material, surface)}
-                  onClick={() => selection.chooseSurface(surface.id)}
-                >
-                  <span className="element__swatch" style={swatchStyle(current)} />
-                  <span className="element__label">{surface.label}</span>
-                  <span className="element__value">{current.label}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-        <p className="hint-inline">{material ? 'Or click a part in the house.' : 'Pick a material first.'}</p>
-      </section>
-
-      <button
-        type="button"
-        className="primary"
-        disabled={!material || !selected}
-        onClick={() => placeMaterial(material.id, selected.id)}
-      >
-        Apply my selection
-      </button>
-    </>
+    <p className="place__waiting" role="status">
+      Waiting for a material
+      <span className="waiting__dots" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+    </p>
   )
 }

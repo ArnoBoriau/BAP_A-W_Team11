@@ -122,7 +122,7 @@ function Picker() {
             </span>
           )}
         </div>
-        <button type="button" className="primary give__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
+        <button type="button" className="primary primary--action give__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
           {full ? `Send to ${hallName(opponent)}` : `Choose ${materialsWord(needed)} to send`}
         </button>
       </footer>

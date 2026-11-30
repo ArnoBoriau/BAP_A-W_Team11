@@ -83,87 +83,155 @@ button {
   inset: 0;
 }
 
-/* --- panel ---------------------------------------------------------------- */
+/* --- placer: the screen over the room (ui/PlacePanel.jsx) ------------------ */
+/* As in the wireframes: the title top centre, the material on the right, the
+   action bottom centre, the controls bottom left. The house fills the rest. */
 
-.panel {
+.place__head {
   position: absolute;
-  top: 1rem;
-  left: 1rem;
-  width: 20rem;
-  max-height: calc(100% - 2rem);
-  overflow-y: auto;
-  padding: 1.125rem;
-  background: var(--panel);
-  backdrop-filter: blur(0.75rem);
-  border: 1px solid var(--line);
+  top: 1.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 46rem); /* clear of the presence tile (and its mirror on the left) */
   display: flex;
   flex-direction: column;
-  gap: 1.125rem;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  pointer-events: none;
 }
 
-.panel h1 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.panel__head p {
-  margin: 2px 0 0;
-  color: var(--muted);
-}
-
-.panel h2 {
-  margin: 0 0 0.5rem;
-  font-size: 0.6875rem;
+.place__eyebrow {
+  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
 }
 
-/* Element list: quiet rows, the selected one gets an outline. */
-.elements {
-  list-style: none;
+.place__title {
   margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
+  font-size: 3.25rem;
+  font-weight: 700;
+  line-height: 1.02;
+  text-transform: uppercase;
 }
 
-.element {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1.375rem 1fr auto;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.4375rem 0.5rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: none;
+/* The material that arrived: a card on the right, halfway down. */
+.place__materials {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.place__card {
+  width: 12rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--panel);
+  backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--line);
+  color: inherit;
   text-align: left;
 }
 
-.element:hover,
-.element[data-hand-hover] {
-  background: var(--surface-2);
+button.place__card {
+  cursor: pointer;
 }
 
-.element[aria-pressed='true'] {
+.place__card[data-chosen='true'] {
   border-color: var(--accent);
-  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-.element__swatch {
-  width: 1.375rem;
-  height: 1.375rem;
+.place__swatch {
+  aspect-ratio: 1;
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-.element__value {
-  color: var(--muted);
-  font-size: 0.75rem;
+.place__material {
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Bottom centre: Confirm, or the dark bar while the material is on its way. */
+.place__action {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.place__waiting {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: 0 1.75rem;
+  background: var(--panel);
+  backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.place__waiting .waiting__dots {
+  --me: var(--muted);
+  height: auto;
+}
+
+/* Bottom left: how to move around. A key, then what it does. */
+.controls {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  margin: 0;
+  padding: 0.625rem;
+  display: grid;
+  gap: 0.375rem;
+  background: var(--panel);
+  backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.controls div {
+  display: grid;
+  grid-template-columns: 9rem auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.controls dt {
+  padding: 0.375rem 0.75rem;
+  background: var(--surface-3);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.controls dd {
+  margin: 0;
+  padding-right: 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
 }
 
 /* Finish grid */
@@ -229,37 +297,20 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-.hint {
-  position: absolute;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 0.5rem 1rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  color: var(--text-soft);
-  font-size: 0.9375rem;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
 /* --- small screens: panel becomes a bottom sheet -------------------------- */
 
 @media (max-width: 640px) {
-  .panel {
-    top: auto;
-    bottom: 1rem;
-    left: 1rem;
-    right: 1rem;
-    width: auto;
-    max-height: 48%;
-    gap: 0.875rem;
+  .controls {
+    display: none;
   }
 
-  .panel__head p,
-  .hint {
-    display: none;
+  .place__head {
+    width: calc(100% - 2rem);
+    top: 13rem;
+  }
+
+  .place__card {
+    width: 7rem;
   }
 
   .finishes {
@@ -271,104 +322,11 @@ a:focus-visible {
   }
 }
 
-/* --- proof of concept: turn-taking ---------------------------------------- */
-
-.panel__title {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.round {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.presence {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.75rem;
-}
-
-.presence::before {
-  content: '';
-  width: 0.4375rem;
-  height: 0.4375rem;
-  background: var(--line-strong);
-}
-
-.presence[data-online='true']::before {
-  background: var(--accent-text);
-}
-
-/* What's happening now: the one thing the player has to read. */
-.status {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.875rem;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--line-strong);
-}
-
-.status[data-active='true'] {
-  border-left-color: var(--accent);
-}
-
-.status > * {
-  align-self: stretch;
-}
-
-/* Role label. On your turn it's a solid badge, like A@W's country label:
-   the slanted ends, blue behind white caps. */
-.status .status__role {
-  align-self: flex-start;
-  font-family: var(--font-display);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.status[data-active='true'] .status__role {
-  padding: 2px 0.75rem;
-  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-}
-
-.status p {
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.35;
-}
-
-.hint-inline {
-  margin: 0.5rem 0 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
 /* Current finish of the surface: quiet ring, not the accent (that's for actions). */
 .finish[aria-current='true'] .finish__swatch {
   box-shadow:
     0 0 0 2px var(--bg),
     0 0 0 0.1875rem var(--muted);
-}
-
-.last-move p {
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1.375rem 1fr;
-  gap: 0.625rem;
-  align-items: center;
-  color: var(--muted);
 }
 
 /* --- presence tile: the other player, abstracted -------------------------- */
@@ -755,35 +713,6 @@ kbd {
   cursor: default;
 }
 
-.element:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.element:disabled:hover,
-.element:disabled[data-hand-hover] {
-  background: none;
-}
-
-/* Placer: the material they received, the one thing to look at. */
-.received__body {
-  display: grid;
-  grid-template-columns: 2.75rem 1fr;
-  gap: 0.75rem;
-  align-items: center;
-  margin-top: 0.5rem;
-}
-
-.received__body p {
-  margin: 0;
-}
-
-.received__swatch {
-  width: 2.75rem;
-  height: 2.75rem;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
 /* Giver: the full screen, no room (ui/GiveScreen.jsx). Three rows: a header
    as tall as the presence tile (top right), the offer over the full width,
    and a bar with what you picked and the send button. Sized for 1920 × 1080
@@ -1026,8 +955,15 @@ kbd {
 
 .give__send {
   flex: none;
-  padding: 1.125rem 2.75rem;
-  font-size: 1rem;
+}
+
+/* The one action on a player's screen (the giver's Send, the placer's
+   Confirm): the same size on both, big enough to find at a glance. */
+.primary--action {
+  min-width: 20rem;
+  min-height: 4rem;
+  padding: 1.25rem 3rem;
+  font-size: 1.125rem;
 }
 
 /* Sent: the material, big, in the middle, while the other hall designs. */
