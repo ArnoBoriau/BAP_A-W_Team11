@@ -2,7 +2,12 @@
 // the camera feed. No text: the figures say it all (an empty hall is an
 // empty, idling screen).
 //
-//   big canvas   → the other player as a soft figure (from their 17 points);
+//   big canvas   → the other player as a soft, glowing figure: their real
+//                  silhouette, shrunk to 48 × 36 before it leaves their
+//                  window, blurred, blue, grainy (presence/silhouette.js,
+//                  presence/ghost.js; the designers' "Abstract camera").
+//                  Without a silhouette (model not loaded yet): the figure
+//                  from their 17 points, as before;
 //                  the computer, when it plays the other hall: a breathing
 //                  field of blue dots (presence/computerFace.js). The two
 //                  cross-fade when the computer takes over or steps aside.
@@ -25,6 +30,7 @@ import { createPoseLink } from '../presence/poseLink'
 import { createFigure } from '../presence/figure'
 import { createPresence } from '../presence/presence'
 import { drawComputer } from '../presence/computerFace'
+import { createGhost } from '../presence/ghost'
 import { handInput } from '../hands/handTracker'
 
 const BACKGROUND = '#1d1d1b'
@@ -46,9 +52,11 @@ export function PresenceTile() {
 
   useEffect(() => {
     const link = createPoseLink(player)
-    const mine = { points: null, aspect: 4 / 3 }
+    const mine = { points: null, aspect: 4 / 3, image: null, imageAt: 0 }
     const them = createFigure()
     const me = createFigure()
+    const themGhost = createGhost()
+    const meGhost = createGhost()
     const presence = createPresence()
 
     const stop = startTracking({
@@ -63,6 +71,12 @@ export function PresenceTile() {
         presence.update(points)
         meter.progress = presence.progress()
         setSeen(presence.state.present) // React skips it when nothing changed
+      },
+      onImage: (image, aspect) => {
+        mine.image = image
+        mine.imageAt = performance.now()
+        mine.aspect = aspect
+        link.sendImage(image)
       },
     })
 
@@ -79,20 +93,30 @@ export function PresenceTile() {
 
       them.update(points, r.aspect, dt, points ? r.hand : null)
       me.update(mine.points, mine.aspect, dt, mine.points ? myHand() : null)
+      const theirImage = !computerRef.current && now - r.imageAt < STALE_MS ? r.image : null
+      themGhost.update(theirImage, dt)
+      meGhost.update(now - mine.imageAt < STALE_MS ? mine.image : null, dt)
 
       const t = now / 1000
       if (remoteCanvas.current) {
         them.draw(remoteCanvas.current, {
           color: COLORS[other(player)],
           background: BACKGROUND,
-          idle: 1 - them.presence(),
+          idle: 1 - Math.max(them.presence(), themGhost.presence()),
           time: t,
+          body: themGhost.presence() < 0.05,
+          under: () => themGhost.draw(remoteCanvas.current, { aspect: r.aspect }),
         })
         cpu += ((computerRef.current ? 1 : 0) - cpu) * (1 - Math.exp(-dt * CROSSFADE))
         drawComputer(remoteCanvas.current, { time: t, amount: cpu })
       }
       if (selfCanvas.current) {
-        me.draw(selfCanvas.current, { color: COLORS[player], background: BACKGROUND })
+        me.draw(selfCanvas.current, {
+          color: COLORS[player],
+          background: BACKGROUND,
+          body: meGhost.presence() < 0.05,
+          under: () => meGhost.draw(selfCanvas.current, { aspect: mine.aspect }),
+        })
       }
 
       raf = requestAnimationFrame(loop)

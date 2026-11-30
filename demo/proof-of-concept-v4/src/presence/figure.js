@@ -72,7 +72,9 @@ export function createFigure() {
     return Math.max(conf[LS], conf[RS], conf[NOSE])
   }
 
-  function draw(canvas, { color, background, idle = 0, time = 0 }) {
+  // body: false → no body shapes (the silhouette from presence/ghost.js takes
+  // their place); under(ctx): drawn over the background, under the hand.
+  function draw(canvas, { color, background, idle = 0, time = 0, body = true, under = null }) {
     const ctx = fit(canvas)
     const { width: w, height: h } = canvas
     ctx.globalAlpha = 1
@@ -89,7 +91,10 @@ export function createFigure() {
       ctx.beginPath()
       ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2)
       ctx.fill()
+      ctx.filter = 'none'
+      ctx.globalAlpha = 1
     }
+    under?.(ctx)
 
     const alpha = presence()
     if (alpha < 0.02) return
@@ -100,21 +105,23 @@ export function createFigure() {
     const ok = (i) => conf[i] > 0.5
     const unit = bodyUnit(P, ok, h)
 
-    // 1. the body as solid shapes on a separate layer (overlaps don't add up)
-    layer.width = w
-    layer.height = h
-    const g = layer.getContext('2d')
-    g.fillStyle = g.strokeStyle = color
-    g.lineCap = g.lineJoin = 'round'
-    shapeBody(g, P, ok, unit)
+    if (body) {
+      // 1. the body as solid shapes on a separate layer (overlaps don't add up)
+      layer.width = w
+      layer.height = h
+      const g = layer.getContext('2d')
+      g.fillStyle = g.strokeStyle = color
+      g.lineCap = g.lineJoin = 'round'
+      shapeBody(g, P, ok, unit)
 
-    // 2. that layer onto the tile twice: a wide glow, then a softened core.
-    ctx.globalAlpha = alpha * 0.55
-    ctx.filter = `blur(${unit * 0.35}px)`
-    ctx.drawImage(layer, 0, 0)
-    ctx.globalAlpha = alpha
-    ctx.filter = `blur(${unit * 0.09 + 1}px)`
-    ctx.drawImage(layer, 0, 0)
+      // 2. that layer onto the tile twice: a wide glow, then a softened core.
+      ctx.globalAlpha = alpha * 0.55
+      ctx.filter = `blur(${unit * 0.35}px)`
+      ctx.drawImage(layer, 0, 0)
+      ctx.globalAlpha = alpha
+      ctx.filter = `blur(${unit * 0.09 + 1}px)`
+      ctx.drawImage(layer, 0, 0)
+    }
 
     // 3. the hand on top, on its own: a white halo, then crisp
     if (handConf > 0.5) {
