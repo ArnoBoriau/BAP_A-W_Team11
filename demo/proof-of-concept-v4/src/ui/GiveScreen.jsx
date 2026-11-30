@@ -27,10 +27,9 @@ export function GiveScreen() {
   return <div className={picking ? 'give' : 'give give--sent'}>{picking ? <Picker /> : <Sent />}</div>
 }
 
-// The top line: which hall you are, where the house is at, the other hall,
-// and how the windows are connected.
+// The top line: which hall you are, where the house is at, the other hall.
 function Meta() {
-  const { game, player, otherOnline, net } = useGame()
+  const { game, player, otherOnline } = useGame()
   return (
     <div className="give__meta">
       <strong>{hallName(player)}</strong>
@@ -39,9 +38,6 @@ function Meta() {
       </span>
       <span className="presence" data-online={otherOnline}>
         <PresenceText />
-      </span>
-      <span className="give__meta-end">
-        <span>{net === 'network' ? 'Over the network' : 'On this Mac'}</span>
       </span>
     </div>
   )

@@ -11,7 +11,7 @@ import { MATERIALS_BY_ID, materialOf } from '../config/materials'
 import { SURFACES } from '../config/room'
 import { useGame } from '../state/GameState'
 import { PICKS, fits, hallName, isFinished, shownMaterialId, turnRoom } from '../state/game'
-import { LastMove, PlayerFoot, PlayerHead } from './PlayerBits'
+import { LastMove, PlayerHead } from './PlayerBits'
 import { fitsLabel, swatchStyle } from './swatch'
 
 export function PlacePanel({ selection }) {
@@ -21,7 +21,6 @@ export function PlacePanel({ selection }) {
       <PlayerHead />
       {isFinished(game) ? <Finished /> : game.phase === 'material' ? <Waiting /> : <Place selection={selection} />}
       <LastMove />
-      <PlayerFoot />
     </aside>
   )
 }

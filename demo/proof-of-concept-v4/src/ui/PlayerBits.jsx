@@ -40,15 +40,6 @@ export function RoomProgress({ game }) {
   return `${room.label} · ${blanksIn(game, room.id).length} to fill in`
 }
 
-export function PlayerFoot() {
-  const { net } = useGame()
-  return (
-    <footer className="panel__foot">
-      <span>{net === 'network' ? 'Over the network' : 'On this Mac'}</span>
-    </footer>
-  )
-}
-
 // Told from this hall's side: "Hall B used your oak planks on the floor."
 // `inline`: one quiet line ("Last turn: …"), for the giver's header.
 export function LastMove({ inline = false }) {

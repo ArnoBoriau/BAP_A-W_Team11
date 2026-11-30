@@ -39,7 +39,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { GAME_CHANNEL, initialGame, reducer, activePlayer, other } from './game'
 import { computerMove, THINK_MS } from './computer'
-import { createTransport, netMode } from '../net/transport'
+import { createTransport } from '../net/transport'
 
 const STALE_MS = 3000
 const FALLBACK_MS = 6000 // alone this long, the computer joins
@@ -222,7 +222,6 @@ export function GameProvider({ player, children }) {
       otherOnline: opponentOnline,
       otherHere: opponentHere,
       link,
-      net: netMode(),
       here,
       faked,
       computer, // the opponent is the computer (in this window)

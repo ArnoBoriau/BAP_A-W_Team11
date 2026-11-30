@@ -209,16 +209,6 @@ button {
   font-weight: 600;
 }
 
-.panel__foot {
-  border-top: 1px solid var(--line);
-  padding-top: 0.75rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
 .link {
   padding: 0;
   border: none;
@@ -875,13 +865,6 @@ kbd {
 
 .give__meta .presence {
   font-size: inherit;
-}
-
-.give__meta-end {
-  margin-left: auto;
-  display: flex;
-  gap: 1.25rem;
-  font-size: 0.75rem;
 }
 
 .give__eyebrow {
