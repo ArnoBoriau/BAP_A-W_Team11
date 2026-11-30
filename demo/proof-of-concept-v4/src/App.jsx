@@ -125,7 +125,7 @@ function PlayerScreen({ player }) {
           active={!giving}
           config={house.config}
           glazing={house.glazing}
-          selectedId={selectedId}
+          selectedId={step === 'reveal' ? game.lastMove.surfaceId : selectedId}
           focusId={focusId}
           onSelect={placing && live ? selection.chooseSurface : undefined}
           canSelect={canSelect}

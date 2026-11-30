@@ -1189,10 +1189,18 @@ kbd {
   padding: 2.125rem 19.75rem 2.125rem 2.125rem;
 }
 
+/* The material, next to the line that says where it went. */
+.interlude__swatch {
+  flex: none;
+  width: 6rem;
+  height: 6rem;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
 .interlude__top h2 {
-  margin: 0.5rem 0 0;
-  max-width: 22ch;
-  font-size: 2.5rem;
+  margin: 0;
+  max-width: 28ch;
+  font-size: 2.75rem;
   font-weight: 700;
   line-height: 1.1;
   text-transform: uppercase;
@@ -1210,6 +1218,9 @@ kbd {
 
 .interlude__top {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
 }
 
 .interlude__bar {

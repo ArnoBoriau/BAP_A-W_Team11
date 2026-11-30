@@ -1,30 +1,42 @@
 // Between two turns, on each screen, before the roles swap. One title each:
 //
-//   the giver   → 'reveal': the room, where the other hall put your material
-//                 ("This is what Hall B changed with your material"), with a
-//                 bar that runs out; then straight on: they already see the
-//                 house they design in
+//   the giver   → 'reveal': the room, where the other hall put your material:
+//                 who and where, short ("The computer chose the floor"), next
+//                 to the material's swatch; the part is
+//                 outlined in the house (App.jsx) and the camera turns to it.
+//                 A bar runs out; then straight on: they already see the house
+//                 they design in
 //   the placer  → 'switch': "It's your turn to choose a material", with the
 //                 dots while the screen changes (from the house to the picker)
 //
 // Only local timing (ui/useInterlude.js): the game itself has already moved
 // on, so if the other hall is quick, their materials are simply there when it ends.
 
+import { MATERIALS_BY_ID } from '../config/materials'
+import { SURFACES_BY_ID } from '../config/room'
 import { useGame } from '../state/GameState'
 import { PICKS, hallName } from '../state/game'
+import { swatchStyle } from './swatch'
 import { REVEAL_MS } from './useInterlude'
 
 export function Interlude({ step }) {
-  const { game, role } = useGame()
+  const { game, role, computer } = useGame()
   if (!step) return null
   const next = role === 'placer' ? 'design' : PICKS === 1 ? 'choose a material' : 'choose materials'
 
   if (step === 'reveal') {
     const move = game.lastMove
+    const material = MATERIALS_BY_ID[move.materialId]
+    const who = computer ? 'The computer' : hallName(move.placer)
+    // "north wall", "floor", "north façade" (without the rooms behind it: the outline shows which)
+    const part = SURFACES_BY_ID[move.surfaceId].label.replace(/ \(.*\)$/, '').toLowerCase()
     return (
       <div className="interlude interlude--reveal" role="status">
         <header className="interlude__top">
-          <h2>This is what {hallName(move.placer)} changed with your {move.materialIds.length === 1 ? 'material' : 'materials'}</h2>
+          <span className="interlude__swatch" style={swatchStyle(material)} />
+          <h2>
+            {who} chose the {part}.
+          </h2>
         </header>
         <span className="interlude__bar" style={{ '--duration': `${REVEAL_MS}ms` }} />
       </div>
