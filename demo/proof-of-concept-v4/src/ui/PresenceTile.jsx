@@ -2,7 +2,10 @@
 // the camera feed. No text: the figures say it all (an empty hall is an
 // empty, idling screen).
 //
-//   big canvas   → the other player as a soft figure (from their 17 points)
+//   big canvas   → the other player as a soft figure (from their 17 points);
+//                  the computer, when it plays the other hall: a breathing
+//                  field of blue dots (presence/computerFace.js). The two
+//                  cross-fade when the computer takes over or steps aside.
 //   small inset  → yourself, drawn the same way: exactly what they see of you
 //
 // Everything moves in a requestAnimationFrame loop outside React; React
@@ -19,9 +22,11 @@ import { startTracking } from '../presence/tracking'
 import { createPoseLink } from '../presence/poseLink'
 import { createFigure } from '../presence/figure'
 import { createPresence } from '../presence/presence'
+import { drawComputer } from '../presence/computerFace'
 
 const BACKGROUND = '#1d1d1b'
 const STALE_MS = 1000 // no pose for this long = nobody there
+const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
   const { player, opponent, computer, setSeen, meter } = useGame()
@@ -57,6 +62,7 @@ export function PresenceTile() {
 
     let raf
     let last = performance.now()
+    let cpu = computerRef.current ? 1 : 0 // how much of the computer shows (0…1)
     const loop = (now) => {
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
@@ -76,6 +82,8 @@ export function PresenceTile() {
           idle: 1 - them.presence(),
           time: t,
         })
+        cpu += ((computerRef.current ? 1 : 0) - cpu) * (1 - Math.exp(-dt * CROSSFADE))
+        drawComputer(remoteCanvas.current, { time: t, amount: cpu })
       }
       if (selfCanvas.current) {
         me.draw(selfCanvas.current, { color: COLORS[player], background: BACKGROUND })
