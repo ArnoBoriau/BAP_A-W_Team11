@@ -4,11 +4,16 @@
 // With the hand tracker's 21 points (src/hands/), the hand at the end of the
 // arm gets a palm and five fingers, so a wave, a point or a pinch shows too.
 // Both trackers read the same webcam, mirrored the same way, so the hand
-// lands on the wrist. The hand stands out from the soft blue body: crisp
-// instead of blurred, bright white (HAND_COLOR) with a halo, and a bit larger
-// than life (HAND_SCALE, grown from the wrist so it stays attached).
+// lands on the wrist. Only that hand, the one that plays (pinches, drags),
+// lights up: soft and grainy like the silhouette (presence/ghost.js), but
+// bright (HAND_COLOR) with a strong glow, so you see at a glance which hand
+// is active. The other hand stays body blue: the silhouette is calmed down
+// around both wrists (handRegions → ghost.draw's `quiet`), so the bright one
+// is the only light hand. A bit larger than life (HAND_SCALE, grown from the
+// wrist so it stays attached).
 
 import { KEYPOINTS } from './tracking'
+import { addGrain } from './grain'
 
 const MIN_CONF = 0.3
 const FOLLOW = 12 // how fast the drawn figure catches up with the tracked one (1/s)
@@ -22,7 +27,7 @@ const FINGERS = [
   [17, 18, 19, 20],
 ]
 const PALM = [0, 1, 5, 9, 13, 17]
-const HAND_COLOR = '#ffffff'
+const HAND_COLOR = '#e2edff'
 const HAND_SCALE = 1.3
 const FADE = 4 // how fast joints fade in/out (1/s)
 
@@ -72,7 +77,9 @@ export function createFigure() {
     return Math.max(conf[LS], conf[RS], conf[NOSE])
   }
 
-  function draw(canvas, { color, background, idle = 0, time = 0 }) {
+  // body: false → no body shapes (the silhouette from presence/ghost.js takes
+  // their place); under(ctx): drawn over the background, under the hand.
+  function draw(canvas, { color, background, idle = 0, time = 0, body = true, under = null }) {
     const ctx = fit(canvas)
     const { width: w, height: h } = canvas
     ctx.globalAlpha = 1
@@ -89,7 +96,10 @@ export function createFigure() {
       ctx.beginPath()
       ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2)
       ctx.fill()
+      ctx.filter = 'none'
+      ctx.globalAlpha = 1
     }
+    under?.(ctx)
 
     const alpha = presence()
     if (alpha < 0.02) return
@@ -100,23 +110,25 @@ export function createFigure() {
     const ok = (i) => conf[i] > 0.5
     const unit = bodyUnit(P, ok, h)
 
-    // 1. the body as solid shapes on a separate layer (overlaps don't add up)
-    layer.width = w
-    layer.height = h
-    const g = layer.getContext('2d')
-    g.fillStyle = g.strokeStyle = color
-    g.lineCap = g.lineJoin = 'round'
-    shapeBody(g, P, ok, unit)
+    if (body) {
+      // 1. the body as solid shapes on a separate layer (overlaps don't add up)
+      layer.width = w
+      layer.height = h
+      const g = layer.getContext('2d')
+      g.fillStyle = g.strokeStyle = color
+      g.lineCap = g.lineJoin = 'round'
+      shapeBody(g, P, ok, unit)
 
-    // 2. that layer onto the tile twice: a wide glow, then a softened core.
-    ctx.globalAlpha = alpha * 0.55
-    ctx.filter = `blur(${unit * 0.35}px)`
-    ctx.drawImage(layer, 0, 0)
-    ctx.globalAlpha = alpha
-    ctx.filter = `blur(${unit * 0.09 + 1}px)`
-    ctx.drawImage(layer, 0, 0)
+      // 2. that layer onto the tile twice: a wide glow, then a softened core.
+      ctx.globalAlpha = alpha * 0.55
+      ctx.filter = `blur(${unit * 0.35}px)`
+      ctx.drawImage(layer, 0, 0)
+      ctx.globalAlpha = alpha
+      ctx.filter = `blur(${unit * 0.09 + 1}px)`
+      ctx.drawImage(layer, 0, 0)
+    }
 
-    // 3. the hand on top, on its own: a white halo, then crisp
+    // 3. the active hand on top, on its own: bright, glowing, grainy
     if (handConf > 0.5) {
       const at = (i) => [w / 2 + (hand[i * 2] - 0.5) * aspect * s, h / 2 + (hand[i * 2 + 1] - 0.5) * s]
       const wrist = at(0)
@@ -130,19 +142,41 @@ export function createFigure() {
       hg.fillStyle = hg.strokeStyle = HAND_COLOR
       hg.lineCap = hg.lineJoin = 'round'
       shapeHand(hg, H)
+      addGrain(hg, w, h)
       const size = dist(H(0), H(9))
-      ctx.globalAlpha = alpha * 0.6
-      ctx.filter = `blur(${size * 0.35}px)`
+      ctx.globalAlpha = alpha * 0.8
+      ctx.filter = `blur(${size * 0.5}px)`
       ctx.drawImage(handLayer, 0, 0)
       ctx.globalAlpha = alpha
-      ctx.filter = 'blur(0.5px)'
+      ctx.filter = `blur(${size * 0.05 + 0.75}px)`
       ctx.drawImage(handLayer, 0, 0)
     }
     ctx.filter = 'none'
     ctx.globalAlpha = 1
   }
 
-  return { update, draw, presence }
+  // Where the hands are, in camera units (x, y: 0…1 of the frame; r: as a
+  // share of its height), for the silhouette to calm down: the active hand
+  // (the tracked one, drawn bright on top) and the other one (stays body blue).
+  function handRegions() {
+    const regions = []
+    const wrists = [LW, RW].filter((i) => conf[i] > 0.5)
+    const tracked = handConf > 0.5
+    // the tracked hand: its own size; the other hand: about as big
+    const size = tracked ? Math.hypot((hand[0] - hand[18]) * aspect, hand[1] - hand[19]) : 0.06
+    const r = Math.max(size * 2.2, 0.08)
+    if (tracked) {
+      regions.push({ x: hand[0] + (hand[18] - hand[0]) * 0.5, y: hand[1] + (hand[19] - hand[1]) * 0.5, r })
+    }
+    // the wrist that isn't the tracked hand's (the one furthest from it)
+    const far = wrists
+      .map((i) => ({ i, d: tracked ? Math.hypot(pos[i * 2] - hand[0], pos[i * 2 + 1] - hand[1]) : Infinity }))
+      .filter(({ d }) => d > r)
+    for (const { i } of far) regions.push({ x: pos[i * 2], y: pos[i * 2 + 1], r })
+    return regions
+  }
+
+  return { update, draw, presence, handRegions }
 }
 
 // Shoulder width in px: the yardstick for every other size, so the figure

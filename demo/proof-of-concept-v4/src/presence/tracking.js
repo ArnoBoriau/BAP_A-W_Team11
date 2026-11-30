@@ -2,13 +2,16 @@
 // same setup as tests/pulse-presence) and turns each frame into 17 points.
 //
 // Privacy by design: the video never leaves this window. What we hand on is
-// a flat list of numbers [x, y, confidence] × 17, normalised to 0…1. No
-// face, no skin, no clothes, no background: just where the joints are.
+// a flat list of numbers [x, y, confidence] × 17, normalised to 0…1, and
+// (onImage) the person's silhouette shrunk to 48 × 36, background removed,
+// before it leaves (presence/silhouette.js): a shape, never a face.
 
 // MoveNet keypoint order (ml5 keeps it):
 // 0 nose · 1–2 eyes · 3–4 ears · 5–6 shoulders · 7–8 elbows · 9–10 wrists
 // 11–12 hips · 13–14 knees · 15–16 ankles
 export const KEYPOINTS = 17
+
+import { startSilhouette } from './silhouette'
 
 // The pose model is heavy: load it once per window, even when React's
 // StrictMode mounts the tile twice.
@@ -23,8 +26,9 @@ function loadModel() {
 // like a selfie view. `aspect` of the camera is passed along so the other
 // side can draw the figure without stretching it.
 // Returns a stop() function.
-export function startTracking({ onPose, onStatus }) {
+export function startTracking({ onPose, onStatus, onImage }) {
   let stopped = false
+  let stopSilhouette = null
   let stream = null
   let model = null
   const video = document.createElement('video')
@@ -57,6 +61,7 @@ export function startTracking({ onPose, onStatus }) {
     model = await loadModel()
     if (stopped) return
     status('tracking')
+    if (onImage) stopSilhouette = startSilhouette(video, (image) => !stopped && onImage(image, video.videoWidth / video.videoHeight))
 
     const w = video.videoWidth
     const h = video.videoHeight
@@ -69,6 +74,7 @@ export function startTracking({ onPose, onStatus }) {
 
   return () => {
     stopped = true
+    stopSilhouette?.()
     model?.detectStop()
     stopTracks(stream)
     video.srcObject = null
