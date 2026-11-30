@@ -33,7 +33,7 @@
 // `notice` says what happened and the game carries on.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { GAME_CHANNEL, initialGame, reducer, activePlayer, other } from './game'
+import { GAME_CHANNEL, initialGame, reducer, activePlayer, other, newSeed } from './game'
 import { computerMove, THINK_MS } from './computer'
 import { createTransport, netMode } from '../net/transport'
 
@@ -236,7 +236,7 @@ export function GameProvider({ player, children }) {
       role: game.giver === player ? 'giver' : 'placer',
       sendMaterials: (materialIds) => dispatch({ type: 'sendMaterials', player, materialIds }),
       placeMaterial: (materialId, surfaceId) => dispatch({ type: 'placeMaterial', player, materialId, surfaceId }),
-      reset: () => dispatch({ type: 'reset' }),
+      reset: () => dispatch({ type: 'reset', seed: newSeed() }),
     }),
     [game, player, opponent, opponentOnline, opponentHere, link, here, faked, computer, replaced, together, playing, brief, notice, meter, toggleFake, preview],
   )

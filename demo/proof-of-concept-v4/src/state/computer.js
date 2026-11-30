@@ -3,9 +3,9 @@
 // or null when it isn't its turn. GameState.jsx dispatches it after a short
 // "thinking" pause.
 
-import { activePlayer, fits, fitsRoom, picksFor, shownMaterialId, turnRoom } from './game'
+import { activePlayer, fits, offerFor, picksFor, shownMaterialId, turnRoom } from './game'
 import { SURFACES } from '../config/room'
-import { MATERIALS, MATERIALS_BY_ID } from '../config/materials'
+import { MATERIALS_BY_ID } from '../config/materials'
 
 export const THINK_MS = [1200, 2400] // min, max pause before a move
 
@@ -13,8 +13,8 @@ export function computerMove(game, player) {
   if (activePlayer(game) !== player) return null
 
   if (game.phase === 'material') {
-    // Materials that fit this room, preferring ones it didn't just get, so it doesn't repeat itself.
-    const usable = shuffle(MATERIALS.filter((m) => fitsRoom(game, m)))
+    // From this turn's offer, preferring ones it didn't just get, so it doesn't repeat itself.
+    const usable = shuffle(offerFor(game).map((id) => MATERIALS_BY_ID[id]))
     const fresh = usable.filter((m) => !game.lastMove?.materialIds?.includes(m.id))
     const stale = usable.filter((m) => !fresh.includes(m))
     const materialIds = [...fresh, ...stale].slice(0, picksFor(game)).map((m) => m.id)
