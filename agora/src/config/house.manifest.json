@@ -540,33 +540,98 @@
    ]
   },
   {
-   "name": "Facade_East_Ground",
+   "name": "Facade_East_Ground_1",
    "min": [
-    -0.959,
+    5.159,
     0.953,
     -5.88
    ],
    "max": [
     5.159,
     3.333,
+    0.626
+   ]
+  },
+  {
+   "name": "Facade_East_Ground_2",
+   "min": [
+    3.641,
+    0.953,
+    0.626
+   ],
+   "max": [
+    3.841,
+    3.333,
+    5.336
+   ]
+  },
+  {
+   "name": "Facade_East_Ground_3",
+   "min": [
+    -0.959,
+    0.953,
+    4.936
+   ],
+   "max": [
+    -0.959,
+    3.333,
     6.936
    ]
   },
   {
-   "name": "Facade_East_Upper",
+   "name": "Facade_East_Upper_1",
    "min": [
-    -3.559,
+    -0.322,
     3.533,
     -7.943
    ],
    "max": [
+    -0.122,
+    5.909,
+    -2.249
+   ]
+  },
+  {
+   "name": "Facade_East_Upper_2",
+   "min": [
+    3.641,
+    3.533,
+    -2.249
+   ],
+   "max": [
     3.841,
+    5.909,
+    6.06
+   ]
+  },
+  {
+   "name": "Facade_East_Upper_3",
+   "min": [
+    -0.959,
+    3.533,
+    4.936
+   ],
+   "max": [
+    -0.959,
     5.909,
     7.943
    ]
   },
   {
-   "name": "Facade_North_Ground",
+   "name": "Facade_East_Upper_4",
+   "min": [
+    -3.559,
+    3.533,
+    6.535
+   ],
+   "max": [
+    -3.559,
+    5.909,
+    7.943
+   ]
+  },
+  {
+   "name": "Facade_North_Ground_1",
    "min": [
     -5.159,
     0.953,
@@ -579,11 +644,24 @@
    ]
   },
   {
-   "name": "Facade_North_Upper",
+   "name": "Facade_North_Upper_1",
    "min": [
     -5.159,
     3.533,
     -7.943
+   ],
+   "max": [
+    -0.122,
+    5.909,
+    -7.743
+   ]
+  },
+  {
+   "name": "Facade_North_Upper_2",
+   "min": [
+    -0.122,
+    3.533,
+    -2.249
    ],
    "max": [
     3.841,
@@ -592,53 +670,235 @@
    ]
   },
   {
-   "name": "Facade_South_Ground",
+   "name": "Facade_South_Ground_1",
    "min": [
     -5.159,
+    0.953,
+    2.049
+   ],
+   "max": [
+    -3.959,
+    3.333,
+    2.049
+   ]
+  },
+  {
+   "name": "Facade_South_Ground_2",
+   "min": [
+    -3.959,
+    0.953,
+    6.736
+   ],
+   "max": [
+    -0.959,
+    3.333,
+    6.936
+   ]
+  },
+  {
+   "name": "Facade_South_Ground_3",
+   "min": [
+    -0.959,
+    0.953,
+    4.936
+   ],
+   "max": [
+    0.761,
+    3.333,
+    4.936
+   ]
+  },
+  {
+   "name": "Facade_South_Ground_4",
+   "min": [
+    0.761,
+    0.953,
+    5.336
+   ],
+   "max": [
+    3.841,
+    3.333,
+    5.336
+   ]
+  },
+  {
+   "name": "Facade_South_Ground_5",
+   "min": [
+    3.841,
     0.953,
     0.626
    ],
    "max": [
     5.159,
     3.333,
-    6.936
+    0.626
    ]
   },
   {
-   "name": "Facade_South_Upper",
+   "name": "Facade_South_Upper_1",
    "min": [
     -5.159,
     3.533,
     2.049
    ],
    "max": [
-    3.841,
+    -3.959,
+    5.909,
+    2.049
+   ]
+  },
+  {
+   "name": "Facade_South_Upper_2",
+   "min": [
+    -3.959,
+    3.533,
+    7.943
+   ],
+   "max": [
+    -3.559,
     5.909,
     7.943
    ]
   },
   {
-   "name": "Facade_West_Ground",
+   "name": "Facade_South_Upper_3",
+   "min": [
+    -3.559,
+    3.533,
+    6.335
+   ],
+   "max": [
+    -1.359,
+    5.909,
+    6.535
+   ]
+  },
+  {
+   "name": "Facade_South_Upper_4",
+   "min": [
+    -1.359,
+    3.533,
+    7.943
+   ],
+   "max": [
+    -0.959,
+    5.909,
+    7.943
+   ]
+  },
+  {
+   "name": "Facade_South_Upper_5",
+   "min": [
+    -0.959,
+    3.533,
+    4.736
+   ],
+   "max": [
+    0.56,
+    5.909,
+    4.936
+   ]
+  },
+  {
+   "name": "Facade_South_Upper_6",
+   "min": [
+    0.56,
+    3.533,
+    5.86
+   ],
+   "max": [
+    3.841,
+    5.909,
+    6.06
+   ]
+  },
+  {
+   "name": "Facade_West_Ground_1",
    "min": [
     -5.159,
     0.953,
     -5.88
    ],
    "max": [
-    0.761,
+    -4.959,
+    3.333,
+    2.049
+   ]
+  },
+  {
+   "name": "Facade_West_Ground_2",
+   "min": [
+    -3.959,
+    0.953,
+    2.049
+   ],
+   "max": [
+    -3.759,
     3.333,
     6.936
    ]
   },
   {
-   "name": "Facade_West_Upper",
+   "name": "Facade_West_Ground_3",
+   "min": [
+    0.761,
+    0.953,
+    4.936
+   ],
+   "max": [
+    0.761,
+    3.333,
+    5.336
+   ]
+  },
+  {
+   "name": "Facade_West_Upper_1",
    "min": [
     -5.159,
     3.533,
     -7.943
    ],
    "max": [
+    -4.959,
+    5.909,
+    2.049
+   ]
+  },
+  {
+   "name": "Facade_West_Upper_2",
+   "min": [
+    -3.959,
+    3.533,
+    2.049
+   ],
+   "max": [
+    -3.759,
+    5.909,
+    7.943
+   ]
+  },
+  {
+   "name": "Facade_West_Upper_3",
+   "min": [
     0.56,
+    3.533,
+    4.936
+   ],
+   "max": [
+    0.56,
+    5.909,
+    6.06
+   ]
+  },
+  {
+   "name": "Facade_West_Upper_4",
+   "min": [
+    -1.359,
+    3.533,
+    6.535
+   ],
+   "max": [
+    -1.359,
     5.909,
     7.943
    ]

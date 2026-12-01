@@ -12,7 +12,9 @@
 //   Floor_Living             a room's floor: the rooms of the house
 //   Wall_Living_West         a room's wall: only its inside face (one-sided),
 //   Wall_KidsRoom_South_2    numbered when a room has more on one side
-//   Facade_West_Ground       the outside of the walls, one per side per storey
+//   Facade_West_Ground_2     the outside of a wall: each flat stretch of the
+//                            outside its own (per side and storey, numbered
+//                            north to south, west to east)
 //   Glass_Living_West_1      a window (Window_Living_West_1 is its frame,
 //                            which goes with the room's wall)
 //   WallCore_Ground          the tops of a storey's walls (scenery)
@@ -138,7 +140,7 @@ const WALL_TOPS = /^WallCore_/
 // A room's wall: Wall_Living_West, Wall_KidsRoom_South_2.
 // Its face looks into the room (normal: [x, z]), from the room's side of its box.
 const ROOM_WALL = /^Wall_([A-Za-z]+)_(North|East|South|West)(?:_(\d+))?$/
-const FACADE = /^Facade_(North|East|South|West)_(Ground|Upper)$/
+const FACADE = /^Facade_(North|East|South|West)_(Ground|Upper)(?:_(\d+))?$/
 const WINDOW = /^Glass_([A-Za-z]+)_(North|East|South|West)(?:_(\d+))?$/
 
 const IN_FRONT = 0.3 // metres behind a wall where the next room's floor is looked for
@@ -269,13 +271,14 @@ function buildSurfaces() {
     }
     const facade = name.match(FACADE)
     if (facade) {
-      const [, side, storey] = facade
+      const [, side, storey, number] = facade
       const lvl = STOREY[storey]
+      const several = MANIFEST.meshes.some((m) => m.name !== name && m.name.startsWith(`Facade_${side}_${storey}_`))
       add({
         id: name,
         roomId: OUTSIDE_ID,
         kind: 'wall',
-        label: `${side} façade, ${storey.toLowerCase()} floor`,
+        label: `${side} façade${several ? ` ${number}` : ''}, ${storey.toLowerCase()} floor`,
         level: lvl,
         parts: [part(lvl, facadeFold(mesh, side))],
         box,

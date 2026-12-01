@@ -17,7 +17,7 @@ what it is, so one mesh is one surface and the code doesn't cut or split anythin
 | --- | --- |
 | `Floor_<Room>` (`Floor_Living`, `Floor_KidsRoom`…) | a room's floor; the rooms of the house |
 | `Wall_<Room>_<Side>`, numbered when a room has more on one side (`Wall_KidsRoom_South_2`) | a room's wall: only its inside face, facing into the room, with its openings in it |
-| `Facade_<Side>_<Storey>` (`Facade_West_Ground`) | the outside of the walls, one surface per side per storey |
+| `Facade_<Side>_<Storey>_<n>` (`Facade_West_Ground_2`) | the outside of a wall: each flat stretch is its own surface, numbered north to south / west to east |
 | `Window_<Room>_<Side>[_n]` | a window's frame: drawn with its room's wall (takes the wall's material, folds with it) |
 | `Glass_<Room>_<Side>[_n]` | the window itself, one surface each: takes any material (plastic windows are fine) |
 | `WallCore_Ground`, `WallCore_Upper` | the tops of a storey's walls: scenery, down with the walls on the storey in focus |
@@ -36,7 +36,8 @@ hidden, and on its storey the walls between the camera and the room fold down: t
 when the camera is behind them, the façades (and other rooms' walls on the outside of the house)
 when the camera is outside them, and the other rooms' inside walls always.
 
-`house.glb` is the export of `3D-house-code.blend`.
+`house.glb` is the export of `3D-house-facades.blend`: `3D-house-code.blend` with each façade split
+into its flat stretches of wall (one object per plane, the window reveals with the plane they're in).
 
 Export from Blender with **Apply Modifiers** on: the stairs and the front door's slats are arrays,
 and without it only their first step / slat comes along.
