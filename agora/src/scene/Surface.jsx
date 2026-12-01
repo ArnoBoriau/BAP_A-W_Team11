@@ -2,7 +2,9 @@
 // from its meshes in the designer's model (see config/room.js), already in
 // world space (useHouseModel.js).
 // Walls of the storey in focus that face the camera fold down to a low stub
-// ("dollhouse" cutaway), so the inside stays visible from every angle. With
+// ("dollhouse" cutaway), so the inside stays visible from every angle. A
+// wall's windows, doors and curtains (`attached`, drawn as scenery) fold
+// down with it. With
 // the outside in focus (or nothing) nothing folds: the house is shown closed.
 // Storeys above the one in focus are hidden (visibleIn in room.js).
 // A new material doesn't snap in: the previous one fades out on top of it.
@@ -15,6 +17,7 @@ import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { useSurfaceMaterial } from './useSurfaceMaterial'
 import { MirrorProbe } from './MirrorProbe'
+import { SceneryParts } from './Scenery'
 import { LINE_COLOR, LINE_WIDTH, blueprintEdges } from './blueprintMaterial'
 import { OUTSIDE_ID } from '../config/room'
 import { handHover } from '../hands/handTracker'
@@ -29,8 +32,9 @@ const FADE_MATERIAL = { transparent: true, depthWrite: false, polygonOffset: tru
 const WORLD_UV = [1, 1] // the model's UVs are in metres (see useHouseModel)
 
 const toCamera = new THREE.Vector3()
+const NONE = []
 
-export function Surface({ surface, geometries, definition, visible = true, selected, onSelect, focusRoomId }) {
+export function Surface({ surface, geometries, attached = NONE, definition, visible = true, selected, onSelect, focusRoomId }) {
   const { box } = surface
   const material = useSurfaceMaterial(definition, WORLD_UV)
 
@@ -137,6 +141,7 @@ export function Surface({ surface, geometries, definition, visible = true, selec
             {meshes}
             {lines}
             {fade}
+            <SceneryParts geometries={attached} />
           </group>
         </group>
       </group>

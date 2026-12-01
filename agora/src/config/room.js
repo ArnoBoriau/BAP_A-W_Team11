@@ -113,6 +113,79 @@ const union = (boxes) => ({
   max: [0, 1, 2].map((i) => Math.max(...boxes.map((b) => b.max[i]))),
 })
 
+// The openings to cut out of the walls, as boxes in the world:
+// { [wall mesh name]: [{ min, max }, ...] }.
+// In the model, most windows and doors stand inside a solid wall: the wall
+// has no hole for them, so a wall that gets a material buries its windows.
+// Each window and door cuts its own size out of the wall it stands in,
+// through the wall's whole thickness (useHouseModel.js does the cutting).
+// Where the model already has the hole, cutting it again changes nothing.
+// The front door is a group of meshes: its frame is the opening.
+//
+// The windows and doors, and the curtains and blinds in front of them, go
+// with their wall: they fold down with it (see `attached` on a surface).
+const OPENING_GROUPS = [{ name: 'Door_Front', test: /^Door_Front_Frame_/ }]
+const WALL_MESH = /^(Wall_|Balcony_BackWall$)/
+const HANGING = /^(Curtain_|Blind_)/
+const MARGIN = 0.05 // how far an opening's centre may stick out of its wall
+const HANG_DISTANCE = 0.6 // how far a curtain may hang from its wall
+
+function buildOpenings() {
+  const grouped = (name) => OPENING_GROUPS.some((g) => name.startsWith(`${g.name}_`))
+  const openings = MANIFEST.meshes
+    .filter((m) => /^(Window_|Door_)/.test(m.name) && !grouped(m.name))
+    .map((m) => ({ ...m, parts: [m.name] }))
+  for (const group of OPENING_GROUPS) {
+    const frame = MANIFEST.meshes.filter((m) => group.test.test(m.name))
+    const parts = MANIFEST.meshes.filter((m) => m.name.startsWith(`${group.name}_`)).map((m) => m.name)
+    if (frame.length) openings.push({ name: group.name, ...union(frame), parts })
+  }
+  const walls = MANIFEST.meshes.filter((m) => WALL_MESH.test(m.name))
+  const centreOf = (m) => [0, 1, 2].map((i) => (m.min[i] + m.max[i]) / 2)
+  const cuts = {}
+  const attached = {} // { [wall mesh name]: [mesh names] }
+  for (const opening of openings) {
+    const centre = centreOf(opening)
+    const wall = walls.find((w) => [0, 1, 2].every((i) => centre[i] >= w.min[i] - MARGIN && centre[i] <= w.max[i] + MARGIN))
+    if (!wall) continue
+    // Through the wall: across its thin side, past both faces.
+    const across = wall.max[0] - wall.min[0] < wall.max[2] - wall.min[2] ? 0 : 2
+    const min = [...opening.min]
+    const max = [...opening.max]
+    min[across] = wall.min[across] - 0.1
+    max[across] = wall.max[across] + 0.1
+    ;(cuts[wall.name] ??= []).push({ min, max })
+    ;(attached[wall.name] ??= []).push(...opening.parts)
+  }
+  // A curtain goes with its window's wall (Curtain_G_North_Kitchen hangs at
+  // Window_G_North_Kitchen); otherwise with the nearest wall on the same side
+  // of its storey (Curtain_G_North_BackDoor: the north wall).
+  const wallOf = Object.fromEntries(Object.entries(attached).flatMap(([wall, names]) => names.map((n) => [n, wall])))
+  const gap = (a, b, i) => Math.max(0, a.min[i] - b.max[i], b.min[i] - a.max[i])
+  for (const curtain of MANIFEST.meshes.filter((m) => HANGING.test(m.name))) {
+    const rest = curtain.name.replace(HANGING, '') // "G_North_Kitchen"
+    const byName = wallOf[`Window_${rest}`]
+    if (byName) {
+      attached[byName].push(curtain.name)
+      continue
+    }
+    const [storey, side] = rest.split('_')
+    const centre = centreOf(curtain)
+    const near = walls
+      .filter((w) => w.name.startsWith(`Wall_${storey}_`) && w.name.includes(`_${side}`))
+      .filter((w) => centre[1] >= w.min[1] && centre[1] <= w.max[1])
+      .map((w) => ({ w, d: Math.hypot(gap(curtain, w, 0), gap(curtain, w, 2)) }))
+      .sort((a, b) => a.d - b.d)[0]
+    if (near && near.d <= HANG_DISTANCE) (attached[near.w.name] ??= []).push(curtain.name)
+  }
+  return { cuts, attached }
+}
+const openings = buildOpenings()
+export const OPENINGS = openings.cuts
+const ATTACHED_TO = Object.fromEntries(
+  Object.entries(openings.attached).flatMap(([wall, names]) => names.map((name) => [name, wall])),
+)
+
 // Each surface is an independently configurable element: one or more meshes
 // of the model.
 //   id, roomId        the surface and the area (turn) it belongs to
@@ -125,11 +198,14 @@ const union = (boxes) => ({
 //                     azimuth that looks at it from inside
 //   outward           [x, z] the direction its outside faces
 //   exterior          an outer wall
+//   attached          meshes of the scenery that go with it: a wall's windows,
+//                     doors and curtains (drawn as scenery, folding with it)
 function buildSurfaces() {
   const surfaces = new Map()
   const scenery = []
   for (const mesh of MANIFEST.meshes) {
     const { surface } = classify(mesh.name)
+    if (ATTACHED_TO[mesh.name]) continue // drawn with its wall
     if (!surface) {
       scenery.push({ name: mesh.name, level: levelAt(mesh.min[1]) })
       continue
@@ -154,6 +230,7 @@ function buildSurfaces() {
       outward: side ? SIDES[side].outward : null,
       exterior,
       facade: false,
+      attached: openings.attached[id] ?? [],
     })
   }
   return { surfaces: [...surfaces.values()], scenery }
@@ -191,42 +268,6 @@ export function visibleIn(level, focusAreaId) {
   return LEVELS.indexOf(level) <= top
 }
 
-// The openings to cut out of the walls, as boxes in the world:
-// { [wall mesh name]: [{ min, max }, ...] }.
-// In the model, most windows and doors stand inside a solid wall: the wall
-// has no hole for them, so a wall that gets a material buries its windows.
-// Each window and door cuts its own size out of the wall it stands in,
-// through the wall's whole thickness (useHouseModel.js does the cutting).
-// Where the model already has the hole, cutting it again changes nothing.
-// The front door is a group of meshes: its frame is the opening.
-const OPENING_GROUPS = [{ name: 'Door_Front', test: /^Door_Front_Frame_/ }]
-const WALL_MESH = /^(Wall_|Balcony_BackWall$)/
-const MARGIN = 0.05 // how far an opening's centre may stick out of its wall
-
-function buildOpenings() {
-  const grouped = (name) => OPENING_GROUPS.some((g) => name.startsWith(`${g.name}_`))
-  const openings = MANIFEST.meshes.filter((m) => /^(Window_|Door_)/.test(m.name) && !grouped(m.name))
-  for (const group of OPENING_GROUPS) {
-    const parts = MANIFEST.meshes.filter((m) => group.test.test(m.name))
-    if (parts.length) openings.push({ name: group.name, ...union(parts) })
-  }
-  const walls = MANIFEST.meshes.filter((m) => WALL_MESH.test(m.name))
-  const cuts = {}
-  for (const opening of openings) {
-    const centre = [0, 1, 2].map((i) => (opening.min[i] + opening.max[i]) / 2)
-    const wall = walls.find((w) => [0, 1, 2].every((i) => centre[i] >= w.min[i] - MARGIN && centre[i] <= w.max[i] + MARGIN))
-    if (!wall) continue
-    // Through the wall: across its thin side, past both faces.
-    const across = wall.max[0] - wall.min[0] < wall.max[2] - wall.min[2] ? 0 : 2
-    const min = [...opening.min]
-    const max = [...opening.max]
-    min[across] = wall.min[across] - 0.1
-    max[across] = wall.max[across] + 0.1
-    ;(cuts[wall.name] ??= []).push({ min, max })
-  }
-  return cuts
-}
-export const OPENINGS = buildOpenings()
 
 // Footprint of everything that's drawn, for the plinth under it.
 const everything = union(MANIFEST.meshes)

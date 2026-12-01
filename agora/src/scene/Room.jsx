@@ -29,7 +29,8 @@ export function Room({
         <Surface
           key={surface.id}
           surface={surface}
-          geometries={geometriesOf(model, surface)}
+          geometries={geometriesOf(model, surface, 'meshes')}
+          attached={geometriesOf(model, surface, 'attached')}
           definition={materialOf(glazing[surface.id] ?? config[surface.id])}
           visible={visibleIn(surface.level, focusRoomId)}
           selected={surface.id === selectedId}
@@ -43,10 +44,12 @@ export function Room({
 }
 
 // A stable array per surface, so Surface's memos hold.
+// which: 'meshes' (the surface itself) or 'attached' (scenery that goes with it)
 const byModel = new WeakMap()
-function geometriesOf(model, surface) {
-  let bySurface = byModel.get(model)
-  if (!bySurface) byModel.set(model, (bySurface = new Map()))
-  if (!bySurface.has(surface.id)) bySurface.set(surface.id, surface.meshes.map((name) => model.get(name)).filter(Boolean))
-  return bySurface.get(surface.id)
+function geometriesOf(model, surface, which) {
+  let cache = byModel.get(model)
+  if (!cache) byModel.set(model, (cache = new Map()))
+  const key = `${which}|${surface.id}`
+  if (!cache.has(key)) cache.set(key, (surface[which] ?? []).map((name) => model.get(name)).filter(Boolean))
+  return cache.get(key)
 }
