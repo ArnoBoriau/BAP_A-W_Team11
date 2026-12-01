@@ -49,7 +49,7 @@ export function HandInput() {
     }
   }, [])
 
-  const message = status === 'error' ? `${handInput.error} · mouse still works` : status === 'loading' && 'Starting hand tracking…'
+  const message = status === 'error' ? `${handInput.error} · mouse still works` : status === 'loading' && 'Getting ready…'
 
   return (
     <>

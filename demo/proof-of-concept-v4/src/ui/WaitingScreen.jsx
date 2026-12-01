@@ -17,7 +17,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../state/GameState'
-import { COLORS, hallName } from '../state/game'
+import { COLORS } from '../state/game'
 
 export function WaitingScreen() {
   const { player, opponent, link, here, otherHere, computer, replaced, together, meter } = useGame()
@@ -41,28 +41,27 @@ export function WaitingScreen() {
     return () => cancelAnimationFrame(raf)
   }, [meter])
 
-  const them = hallName(opponent)
   const open = !together || !!live
   let title
   let showRing = false
   let pulsing = false
 
-  if (brief === 'computer') title = 'The computer has joined!'
-  else if (brief === 'arrived') title = 'You’re in!'
-  else if (brief) title = `${them} has joined!`
+  if (brief === 'computer') title = 'No one there yet, so the computer will build with you for now'
+  else if (brief === 'arrived') title = 'Welcome in. Someone on the other side was hoping you’d come'
+  else if (brief) title = 'Someone just joined you from the other side'
   else if (replaced) {
-    title = `Jump in! ${them} is playing alone`
+    title = 'Someone on the other side is building alone. Step in and join them'
     showRing = !here
     pulsing = !here
   } else if (!computer && link !== 'open' && here) title = 'Can’t reach the other hall'
   else if (!here && otherHere && !computer) {
-    title = 'Come closer'
+    title = 'Someone on the other side would like to build with you'
     showRing = true
     pulsing = true
   } else if (!here) {
-    title = 'Step in front of the screen'
+    title = 'Step in, we’ve been waiting for you'
     showRing = true
-  } else title = 'Waiting for the other person'
+  } else title = 'Waiting for someone on the other side. Take your time'
 
   return (
     <div

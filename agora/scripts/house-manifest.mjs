@@ -13,9 +13,10 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { Box3, Matrix4, Quaternion, Vector3 } from 'three'
 
-const root = path.dirname(path.dirname(new URL(import.meta.url).pathname))
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const input = process.argv[2] ?? path.join(root, 'public/models/house.glb')
 const output = process.argv[3] ?? path.join(root, 'src/config/house.manifest.json')
 
