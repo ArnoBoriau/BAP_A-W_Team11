@@ -9,12 +9,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../state/GameState'
-import { hallName } from '../state/game'
 
 const ARRIVED_MS = 3500
 
 export function Notices({ placing }) {
-  const { game, opponent, notice } = useGame()
+  const { game, notice } = useGame()
 
   // "Materials have arrived": when this turn's materials reach the placer.
   const [arrived, setArrived] = useState(false)
@@ -29,11 +28,10 @@ export function Notices({ placing }) {
     return () => clearTimeout(timer)
   }, [arrived])
 
-  const them = hallName(opponent)
   let title
-  if (notice === 'left') title = 'The computer takes over'
-  else if (notice === 'joined') title = `${them} has joined!`
-  else if (arrived && placing) title = game.materialIds.length === 1 ? 'A material has arrived' : 'Materials have arrived'
+  if (notice === 'left') title = 'They stepped away, so the computer takes over'
+  else if (notice === 'joined') title = 'Someone just joined you'
+  else if (arrived && placing) title = game.materialIds.length === 1 ? 'A material has arrived from the other side' : 'Materials have arrived from the other side'
   else return null
 
   return (
