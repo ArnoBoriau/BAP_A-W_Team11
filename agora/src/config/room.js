@@ -78,6 +78,20 @@ function classify(name) {
     }
   }
 
+  // A window in the model is only its frame (and sill): the frame is part of
+  // its wall, and the window itself is a pane made to fit in the frame (see
+  // buildSurfaces). That pane takes any material (plastic windows are fine,
+  // see fits in state/game.js) and folds with the wall.
+  const pane = name.match(/^Window_([GU])_(.+)$/)
+  if (pane) {
+    const [, storey, rest] = pane
+    const parts = rest.split('_')
+    const side = parts.find((p) => SIDES[p])
+    const detail = parts.filter((p) => !SIDES[p]).map(words).join(', ')
+    const label = `${side ?? ''} window`.trim() + (detail ? ` (${detail})` : '')
+    return { window: { id: name, kind: 'window', label, areaId: STOREY[storey], level: STOREY[storey] } }
+  }
+
   const floor = name.match(/^Floor_(Ground|Upper)_/)
   if (floor) {
     const storey = floor[1].toLowerCase()
@@ -122,8 +136,10 @@ const union = (boxes) => ({
 // Where the model already has the hole, cutting it again changes nothing.
 // The front door is a group of meshes: its frame is the opening.
 //
-// The windows and doors, and the curtains and blinds in front of them, go
-// with their wall: they fold down with it (see `attached` on a surface).
+// The doors, and the curtains and blinds in front of the windows, go with
+// their wall: drawn as scenery, they fold down with it (see `attached` on a
+// surface). A window is a surface of its own that folds with its wall (see
+// `fold`).
 const OPENING_GROUPS = [{ name: 'Door_Front', test: /^Door_Front_Frame_/ }]
 const WALL_MESH = /^(Wall_|Balcony_BackWall$)/
 const HANGING = /^(Curtain_|Blind_)/
@@ -144,6 +160,8 @@ function buildOpenings() {
   const centreOf = (m) => [0, 1, 2].map((i) => (m.min[i] + m.max[i]) / 2)
   const cuts = {}
   const attached = {} // { [wall mesh name]: [mesh names] }
+  const wallOf = {} // { [opening mesh name]: wall mesh name }
+  const panes = {} // { [window mesh name]: { min, max } }
   for (const opening of openings) {
     const centre = centreOf(opening)
     const wall = walls.find((w) => [0, 1, 2].every((i) => centre[i] >= w.min[i] - MARGIN && centre[i] <= w.max[i] + MARGIN))
@@ -155,18 +173,19 @@ function buildOpenings() {
     min[across] = wall.min[across] - 0.1
     max[across] = wall.max[across] + 0.1
     ;(cuts[wall.name] ??= []).push({ min, max })
-    ;(attached[wall.name] ??= []).push(...opening.parts)
+    for (const part of opening.parts) wallOf[part] = wall.name
+    if (opening.name.startsWith('Window_')) panes[opening.name] = paneIn(opening, wall, across)
+    if (!opening.name.startsWith('Window_')) (attached[wall.name] ??= []).push(...opening.parts)
   }
   // A curtain goes with its window's wall (Curtain_G_North_Kitchen hangs at
   // Window_G_North_Kitchen); otherwise with the nearest wall on the same side
   // of its storey (Curtain_G_North_BackDoor: the north wall).
-  const wallOf = Object.fromEntries(Object.entries(attached).flatMap(([wall, names]) => names.map((n) => [n, wall])))
   const gap = (a, b, i) => Math.max(0, a.min[i] - b.max[i], b.min[i] - a.max[i])
   for (const curtain of MANIFEST.meshes.filter((m) => HANGING.test(m.name))) {
     const rest = curtain.name.replace(HANGING, '') // "G_North_Kitchen"
     const byName = wallOf[`Window_${rest}`]
     if (byName) {
-      attached[byName].push(curtain.name)
+      ;(attached[byName] ??= []).push(curtain.name)
       continue
     }
     const [storey, side] = rest.split('_')
@@ -178,10 +197,30 @@ function buildOpenings() {
       .sort((a, b) => a.d - b.d)[0]
     if (near && near.d <= HANG_DISTANCE) (attached[near.w.name] ??= []).push(curtain.name)
   }
-  return { cuts, attached }
+  return { cuts, attached, wallOf, panes }
+}
+
+// The pane in a window's frame: the frame's box, a bar's width in from its
+// edges (so its edges hide in the frame and clear the sill), thin, in the
+// middle of the wall.
+const BAR = 0.06
+const PANE_THICKNESS = 0.02
+function paneIn(window, wall, across) {
+  const min = window.min.map((v) => v + BAR)
+  const max = window.max.map((v) => v - BAR)
+  const middle = (wall.min[across] + wall.max[across]) / 2
+  min[across] = middle - PANE_THICKNESS / 2
+  max[across] = middle + PANE_THICKNESS / 2
+  return { min, max }
 }
 const openings = buildOpenings()
 export const OPENINGS = openings.cuts
+// The panes the model doesn't have, as boxes: { [mesh name]: { min, max } }
+// (useHouseModel.js makes them). A window surface is its pane.
+export const PANES = Object.fromEntries(Object.entries(openings.panes).map(([name, box]) => [paneName(name), box]))
+function paneName(window) {
+  return `${window}_Pane`
+}
 const ATTACHED_TO = Object.fromEntries(
   Object.entries(openings.attached).flatMap(([wall, names]) => names.map((name) => [name, wall])),
 )
@@ -189,23 +228,33 @@ const ATTACHED_TO = Object.fromEntries(
 // Each surface is an independently configurable element: one or more meshes
 // of the model.
 //   id, roomId        the surface and the area (turn) it belongs to
-//   kind              'wall' | 'floor' (which materials fit, see materials.js)
+//   kind              'wall' | 'floor' | 'window' (which materials fit, see fits
+//                     in state/game.js)
 //   label             "West outer wall (office)", "Floor", "Roof"…
 //   level             the storey it stands on (see LEVELS)
-//   meshes            the names of its meshes in the model
+//   meshes            the names of its meshes in the model (a window: its
+//                     pane, made by useHouseModel.js, see PANES)
 //   box               its box in the world: { min, max }
 //   side, rotationY   for a wall that faces one way: its side, and the camera
 //                     azimuth that looks at it from inside
 //   outward           [x, z] the direction its outside faces
 //   exterior          an outer wall
-//   attached          meshes of the scenery that go with it: a wall's windows,
-//                     doors and curtains (drawn as scenery, folding with it)
+//   attached          meshes of the scenery that go with it: a wall's doors
+//                     and curtains (drawn as scenery, folding with it)
+//   fold              how it folds down in the cutaway (walls, and windows
+//                     with their wall): { base, centre: [x, z], outward }, or
+//                     null for one that never folds
 function buildSurfaces() {
   const surfaces = new Map()
   const scenery = []
+  const windows = []
   for (const mesh of MANIFEST.meshes) {
-    const { surface } = classify(mesh.name)
+    const { surface, window } = classify(mesh.name)
     if (ATTACHED_TO[mesh.name]) continue // drawn with its wall
+    if (window && openings.wallOf[mesh.name]) {
+      windows.push({ mesh, window })
+      continue
+    }
     if (!surface) {
       scenery.push({ name: mesh.name, level: levelAt(mesh.min[1]) })
       continue
@@ -231,6 +280,39 @@ function buildSurfaces() {
       exterior,
       facade: false,
       attached: openings.attached[id] ?? [],
+    })
+  }
+  // A window's frame is part of its wall: it takes the wall's material.
+  for (const { mesh } of windows) {
+    const wall = surfaces.get(openings.wallOf[mesh.name])
+    wall.meshes.push(mesh.name)
+    wall.box = union([wall.box, mesh])
+  }
+
+  // A wall folds towards its foot, when the camera is on its outside.
+  const foldOf = (s) =>
+    s.outward && { base: s.box.min[1], centre: [(s.box.min[0] + s.box.max[0]) / 2, (s.box.min[2] + s.box.max[2]) / 2], outward: s.outward }
+  for (const s of surfaces.values()) s.fold = (s.kind === 'wall' && foldOf(s)) || null
+
+  // The window itself: the pane in its frame, folding exactly like its wall.
+  for (const { mesh, window } of windows) {
+    const wall = surfaces.get(openings.wallOf[mesh.name])
+    const { id, kind, label, areaId, level } = window
+    surfaces.set(id, {
+      id,
+      roomId: areaId,
+      kind,
+      label,
+      level,
+      meshes: [paneName(mesh.name)],
+      box: openings.panes[mesh.name],
+      side: wall.side,
+      rotationY: wall.rotationY,
+      outward: wall.outward,
+      exterior: false,
+      facade: false,
+      attached: [],
+      fold: wall.fold,
     })
   }
   return { surfaces: [...surfaces.values()], scenery }

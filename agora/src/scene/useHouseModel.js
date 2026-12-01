@@ -1,4 +1,5 @@
 // The designer's house (config/room.js), loaded once: every mesh of the model
+// (plus a pane in each window, which the model doesn't have)
 // as a geometry in world space (moved onto the origin with MODEL_OFFSET),
 // by its name. The model's own materials and UVs are dropped: a surface gets
 // its material from the game, and texture coordinates in metres, projected
@@ -11,7 +12,7 @@
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { Brush, Evaluator, SUBTRACTION } from 'three-bvh-csg'
-import { MODEL_OFFSET, MODEL_URL, OPENINGS } from '../config/room'
+import { MODEL_OFFSET, MODEL_URL, OPENINGS, PANES } from '../config/room'
 import { blueprintEdges } from './blueprintMaterial'
 
 const cache = new WeakMap() // gltf scene → Map(name → geometry)
@@ -45,6 +46,13 @@ function bake(scene) {
     geometry.computeBoundingBox()
     geometries.set(object.name, geometry)
   })
+  // What the model doesn't have: a pane in every window's frame.
+  for (const [name, { min, max }] of Object.entries(PANES)) {
+    const pane = boxGeometry(min, max)
+    pane.setAttribute('uv', boxUVs(pane))
+    pane.computeBoundingBox()
+    geometries.set(name, pane)
+  }
   return geometries
 }
 

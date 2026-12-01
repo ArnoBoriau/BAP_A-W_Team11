@@ -1,4 +1,4 @@
-// One configurable element of the house: a wall, a floor, the roof… drawn
+// One configurable element of the house: a wall, a floor, a window, the roof… drawn
 // from its meshes in the designer's model (see config/room.js), already in
 // world space (useHouseModel.js).
 // Walls of the storey in focus that face the camera fold down to a low stub
@@ -55,17 +55,18 @@ export function Surface({ surface, geometries, attached = NONE, definition, visi
     <FadeOut key={outgoing.id} definition={outgoing.definition} geometries={geometries} onDone={() => setOutgoing(null)} />
   )
 
-  // Walls fold towards their foot: the meshes hang from a group at the base.
-  const base = box.min[1]
+  // Walls fold towards their foot (and a window with its wall): the meshes
+  // hang from a group at the base.
+  const { fold } = surface
+  const base = fold?.base ?? box.min[1]
   const foldRef = useRef()
-  const folds = surface.kind === 'wall' && !!surface.outward
 
   // A mirror reflects the house around it (MirrorProbe), captured just in
   // front of its face: inside a wall, above a floor.
   const mirror = !!definition.row?.params?.mirror
   const centre = box.min.map((v, i) => (v + box.max[i]) / 2)
-  const probePosition = folds
-    ? [centre[0] - surface.outward[0] * 0.3, centre[1], centre[2] - surface.outward[1] * 0.3]
+  const probePosition = fold
+    ? [centre[0] - fold.outward[0] * 0.3, centre[1], centre[2] - fold.outward[1] * 0.3]
     : [centre[0], box.max[1] + 0.05, centre[2]]
   const probe = mirror && visible && <MirrorProbe material={material} hide={foldRef} position={probePosition} />
 
@@ -74,9 +75,9 @@ export function Surface({ surface, geometries, attached = NONE, definition, visi
   const handHovered = useSyncExternalStore(handHover.subscribe, () => handHover.id === surface.id)
 
   useFrame(({ camera }, delta) => {
-    if (!folds || !foldRef.current) return
-    const [ox, oz] = surface.outward
-    toCamera.set(camera.position.x - centre[0], 0, camera.position.z - centre[2]).normalize()
+    if (!fold || !foldRef.current) return
+    const [ox, oz] = fold.outward
+    toCamera.set(camera.position.x - fold.centre[0], 0, camera.position.z - fold.centre[1]).normalize()
     const facesCamera = toCamera.x * ox + toCamera.z * oz > CUT_THRESHOLD
     const inFocus = surface.roomId === focusRoomId && focusRoomId !== OUTSIDE_ID
     const target = inFocus && facesCamera ? CUT_HEIGHT : 1

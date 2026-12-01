@@ -34,8 +34,8 @@ export function fromPocMaterial(materialId, roomId, round) {
 export function fromPocMove(lastMove, surface) {
   const room = ROOM[surface.roomId] ?? 'living'
   let element = surface.kind === 'floor' ? 'floor' : surface.facade ? 'outside_wall' : 'wall'
-  if (MATERIALS_BY_ID[lastMove.materialId]?.through) {
-    // glass goes through the wall: the room's filtering opening
+  if (surface.kind === 'window' || MATERIALS_BY_ID[lastMove.materialId]?.through) {
+    // a window, or glass through the wall: the room's filtering opening
     const opening = ROOMS_BY_ID[room].elements.find((e) => e.behaviour === 'filtering' && e.type === 'architectural')
     if (opening) element = opening.id
   }

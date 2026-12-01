@@ -95,9 +95,10 @@ const glassFromElsewhere = ({ glazing }, surface) =>
     return glazed.roomId !== surface.roomId && overlaps(surface, glazed)
   })
 
-// Can this material go on this surface?
+// Can this material go on this surface? A window takes anything (plastic
+// windows are fine); walls and floors take what's made for them.
 export function fits(game, material, surface) {
-  if (!material.appliesTo.includes(surface.kind)) return false
+  if (surface.kind !== 'window' && !material.appliesTo.includes(surface.kind)) return false
   return !(material.through && glassFromElsewhere(game, surface))
 }
 

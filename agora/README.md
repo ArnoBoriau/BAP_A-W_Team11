@@ -15,8 +15,9 @@ What the game makes of the model follows the names in it (`src/config/room.js`):
 | --- | --- |
 | `Wall_G_…` / `Wall_U_…` | a wall of the ground / upper floor, one surface each |
 | `Floor_Ground_Slab`, `Floor_Upper_Slab` | the floor of that storey |
+| `Window_G_…` / `Window_U_…` | the model's window is only a frame: the frame takes its wall's material, and a pane made to fit in it is the window, one surface each. It takes any material (plastic windows are fine) and folds with its wall |
 | `Roof`, `Parapet_Roof_*`, `Porch_*` + `Steps_Front_*`, `Terrace_Patio` | the outside: roof, parapets, porch, terrace |
-| everything else (furniture, windows, doors, stairs…) | scenery: always the line drawing |
+| everything else (furniture, doors, curtains, stairs…) | scenery: always the line drawing (doors and curtains fold with their wall) |
 | `Ground_Terrain` | left out (the house stands on the plinth) |
 
 In the model most windows and doors stand inside solid wall, without a hole. So on load every
