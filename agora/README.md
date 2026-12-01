@@ -14,11 +14,12 @@ What the game makes of the model follows the names in it (`src/config/room.js`):
 | In the model | In the game |
 | --- | --- |
 | `Wall_G_…` / `Wall_U_…` | a wall of the ground / upper floor, one surface each |
-| `Floor_Ground_Slab`, `Floor_Upper_Slab` | the floor of that storey |
+| `Floor_G_…` / `Floor_U_…` (`Floor_G_Living`, `Floor_U_KidsRoom`…) | a room's floor, one surface each |
+| `Floor_Ground_Slab`, `Floor_Upper_Slab` | the outside: foundation, canopy (the slabs under the room floors) |
 | `Window_G_…` / `Window_U_…` | the model's window is only a frame: the frame takes its wall's material, and a pane made to fit in it is the window, one surface each. It takes any material (plastic windows are fine) and folds with its wall |
 | `Roof`, `Parapet_Roof_*`, `Porch_*` + `Steps_Front_*`, `Terrace_Patio` | the outside: roof, parapets, porch, terrace |
 | everything else (furniture, doors, curtains, stairs…) | scenery: always the line drawing (doors and curtains fold with their wall) |
-| `Ground_Terrain` | left out (the house stands on the plinth) |
+| `Ground_Terrain`, `Unused_Hidden_Block` | left out (the house stands on the plinth) |
 
 In the model most windows and doors stand inside solid wall, without a hole. So on load every
 window and door cuts its own opening out of the wall it stands in (`OPENINGS` in `room.js`, cut with
@@ -26,8 +27,11 @@ window and door cuts its own opening out of the wall it stands in (`OPENINGS` in
 changes, so it keeps working once the designer cuts them in Blender.
 
 A turn is about a storey: ground floor, upper floor, then the outside. While a storey is in focus
-the ones above it are hidden. For now an outer wall is one surface (its inside and its façade get the
-same material), and a storey has one floor: the model has no rooms of its own yet.
+the ones above it are hidden. Every room has its own floor. For now an outer wall is one surface
+(its inside and its façade get the same material).
+
+Export from Blender with **Apply Modifiers** on: the stairs and the front door's slats are arrays,
+and without it only their first step / slat comes along.
 
 ---
 

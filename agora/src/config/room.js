@@ -10,14 +10,16 @@
 // Everything follows the names in the model, e.g.
 //   Wall_G_Outer_West_Office      a wall, ground floor (G) or upper floor (U),
 //   Wall_U_Inner_Landing_East     inside or outer wall, its side, its room
-//   Floor_Ground_Slab             the floor of a whole storey
+//   Floor_G_Living                a room's floor, ground (G) or upper (U)
+//   Window_U_North_Master         a window (only its frame, see classify)
 // Each of those is one surface the players can give a material. The roof,
-// the parapets, the porch and the terrace are the outside's surfaces.
+// the parapets, the porch, the terrace, the foundation and the canopy are
+// the outside's surfaces.
 // Everything else (furniture, windows, doors, stairs…) is scenery: always
 // drawn as the line drawing, never filled in.
 //
-// The model has no rooms of its own yet (no floor per room), so a turn is
-// about a storey: the ground floor, the upper floor, then the outside.
+// A turn is about a storey: the ground floor, the upper floor, then the
+// outside. Within a storey every room has its own floor.
 // An outer wall is one object, so its inside and its façade get the same
 // material.
 
@@ -92,10 +94,21 @@ function classify(name) {
     return { window: { id: name, kind: 'window', label, areaId: STOREY[storey], level: STOREY[storey] } }
   }
 
-  const floor = name.match(/^Floor_(Ground|Upper)_/)
-  if (floor) {
-    const storey = floor[1].toLowerCase()
-    return { surface: { id: name, kind: 'floor', label: 'Floor', areaId: storey, level: storey } }
+  // A room's floor: Floor_G_Living, Floor_U_KidsRoom… (a flat plane on the
+  // storey's slab), each its own surface.
+  const roomFloor = name.match(/^Floor_([GU])_(.+)$/)
+  if (roomFloor) {
+    const [, storey, room] = roomFloor
+    const label = words(room).replace(/^./, (c) => c.toUpperCase()) + ' floor'
+    return { surface: { id: name, kind: 'floor', label, areaId: STOREY[storey], level: STOREY[storey] } }
+  }
+  // The storeys' slabs, under the room floors: what shows of them is outside
+  // (the foundation's edge, the upper slab's edge and the canopy over the terrace).
+  if (name === 'Floor_Ground_Slab') {
+    return { surface: { id: name, kind: 'floor', label: 'Foundation', areaId: OUTSIDE_ID, level: 'ground' } }
+  }
+  if (name === 'Floor_Upper_Slab') {
+    return { surface: { id: name, kind: 'floor', label: 'Canopy', areaId: OUTSIDE_ID, level: 'upper' } }
   }
 
   if (name === 'Balcony_BackWall') {
@@ -339,8 +352,8 @@ export const AREAS = AREA_LABELS.map(areaOf)
 export const AREAS_BY_ID = Object.fromEntries(AREAS.map((a) => [a.id, a]))
 export const OUTSIDE = AREAS_BY_ID[OUTSIDE_ID]
 
-// Where the camera goes for an area: the storey's floor, or the roof.
-const FOCUS = { ground: 'Floor_Ground_Slab', upper: 'Floor_Upper_Slab', [OUTSIDE_ID]: 'Roof' }
+// Where the camera goes for an area: the storey's main room's floor, or the roof.
+const FOCUS = { ground: 'Floor_G_Living', upper: 'Floor_U_Landing', [OUTSIDE_ID]: 'Roof' }
 export const areaFocusId = (areaId) => FOCUS[areaId]
 
 // Is a storey shown while this area is in focus? The storeys above the one
@@ -359,10 +372,9 @@ export const FOOTPRINT = {
   centre: [(everything.min[0] + everything.max[0]) / 2, (everything.min[2] + everything.max[2]) / 2],
 }
 
-// "the floor of the ground floor", "the west outer wall (office)", "the roof"
+// "the kitchen floor", "the west outer wall (office)", "the roof"
 export function placeName(surface) {
-  const area = AREAS_BY_ID[surface.roomId].label.toLowerCase()
-  return surface.kind === 'floor' && surface.label === 'Floor' ? `the floor of the ${area}` : `the ${surface.label.toLowerCase()}`
+  return `the ${surface.label.toLowerCase()}`
 }
 
 // Each surface's own finish. The house starts as a blueprint: nothing filled in

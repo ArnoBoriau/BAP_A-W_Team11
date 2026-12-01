@@ -17,8 +17,9 @@ const root = path.dirname(path.dirname(new URL(import.meta.url).pathname))
 const input = process.argv[2] ?? path.join(root, 'public/models/house.glb')
 const output = process.argv[3] ?? path.join(root, 'src/config/house.manifest.json')
 
-// Left out of the house entirely (see room.js for why).
-const SKIP = new Set(['Ground_Terrain'])
+// Left out of the house entirely: the grass field (the house stands on the
+// plinth) and a hidden leftover block that sometimes gets exported.
+const SKIP = new Set(['Ground_Terrain', 'Unused_Hidden_Block'])
 
 const gltf = readGlbJson(input)
 
