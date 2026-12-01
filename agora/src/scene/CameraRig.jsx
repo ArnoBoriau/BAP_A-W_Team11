@@ -1,5 +1,5 @@
-// Orbit camera. When the focus changes, it glides to the room the surface is
-// in, facing the selected wall (or looking down onto the floor). No focus:
+// Orbit camera. When the focus changes, it glides to the storey the surface is
+// on, facing the selected wall (or looking down onto the floor). No focus:
 // back to an overview of the whole house.
 
 import { useEffect, useRef } from 'react'
@@ -8,7 +8,6 @@ import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { AREAS_BY_ID, OUTSIDE } from '../config/room'
 
-const EYE_HEIGHT = 0.9 // height of the point the camera looks at
 const WALL_POLAR = 1.05 // radians from straight up
 const FLOOR_POLAR = 0.5
 // How far to stand back from a room: bigger rooms need more distance.
@@ -25,7 +24,7 @@ export function CameraRig({ surfaces, selectedId }) {
   const fit = Math.max(1, WIDE_ASPECT / (size.width / size.height))
 
   useEffect(() => {
-    controls.current?.setTarget(0, EYE_HEIGHT, 0, false)
+    controls.current?.setTarget(0, OUTSIDE.eyeY, 0, false)
   }, [])
 
   useEffect(() => {
@@ -35,17 +34,17 @@ export function CameraRig({ surfaces, selectedId }) {
 
     const surface = surfaces.find((s) => s.id === selectedId)
     if (!surface) {
-      c.moveTo(0, EYE_HEIGHT, 0, true)
+      c.moveTo(0, OUTSIDE.eyeY, 0, true)
       c.dollyTo(OVERVIEW_DISTANCE * fit, true)
       return
     }
 
     const room = AREAS_BY_ID[surface.roomId]
-    c.moveTo((room.x[0] + room.x[1]) / 2, EYE_HEIGHT, (room.z[0] + room.z[1]) / 2, true)
+    c.moveTo((room.x[0] + room.x[1]) / 2, room.eyeY, (room.z[0] + room.z[1]) / 2, true)
     c.dollyTo(roomDistance(room) * fit, true)
     if (surface.kind === 'floor') {
       c.rotatePolarTo(FLOOR_POLAR, true)
-    } else {
+    } else if (surface.rotationY != null) {
       // Take the shortest way round instead of unwinding accumulated turns.
       const delta =
         THREE.MathUtils.euclideanModulo(surface.rotationY - c.azimuthAngle + Math.PI, Math.PI * 2) - Math.PI

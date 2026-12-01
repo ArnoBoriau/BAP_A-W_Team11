@@ -16,7 +16,6 @@
 
 import { useEffect, useState } from 'react'
 import { MATERIALS_BY_ID } from '../config/materials'
-import { OUTSIDE_ID } from '../config/room'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { useGame } from '../state/GameState'
 import { dealOffer, hallName, materialsWord, picksFor, turnRoom } from '../state/game'
@@ -56,9 +55,9 @@ function Picker() {
     preview({ round: game.round, materialId: shownId })
   }, [preview, game.round, shownId])
 
-  // "a living room", but "the outside"
+  // "the ground floor", "the outside"
   const area = turnRoom(game)
-  const room = area.id === OUTSIDE_ID ? 'the outside' : `a ${area.label.toLowerCase()}`
+  const room = `the ${area.label.toLowerCase()}`
   const what = single ? 'a material' : `${needed} materials`
 
   return (

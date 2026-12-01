@@ -1,306 +1,223 @@
-// The house: floor plan + default configuration.
-// Pure data: no React, no Three.js. The renderer reads this, the UI reads this,
-// and later a server / shared store can produce the same shape.
+// The house: the designer's model (public/models/house.glb, exported from
+// Blender) and what the game makes of it.
+// Pure data: no React, no Three.js. The renderer reads this, the UI reads
+// this, and the game state is built from it before the model has loaded:
+// house.manifest.json (written by scripts/house-manifest.mjs) lists every
+// mesh in the model with its box in the world, already moved so the house
+// stands on the origin.
+// Axes as in the model: x runs east, z runs south, y up, in metres.
 //
-// The plan is drawn on the centre lines of the walls, in metres:
-// x runs east, z runs south, and the house is centred on the origin.
-// It doesn't have to be a rectangle: any set of rectangular rooms works, as
-// long as each side of a room is either all outside wall or all shared with
-// rooms next to it (buildSurfaces checks this).
+// Everything follows the names in the model, e.g.
+//   Wall_G_Outer_West_Office      a wall, ground floor (G) or upper floor (U),
+//   Wall_U_Inner_Landing_East     inside or outer wall, its side, its room
+//   Floor_Ground_Slab             the floor of a whole storey
+// Each of those is one surface the players can give a material. The roof,
+// the parapets, the porch and the terrace are the outside's surfaces.
+// Everything else (furniture, windows, doors, stairs…) is scenery: always
+// drawn as the line drawing, never filled in.
 //
-//   z=-4.5 ┌──────────────┬────────┐
-//          │   Bedroom    │Bathroom│
-//          │              │        │
-//   z=-0.5 ├──── ─────────┴── ─────┼────────────────┐
-//          ╵    Hallway            ╵                │
-//          ╷                       ╷                │
-//   z= 1.5 ├────────── ────────────┤  Living room   │
-//          │                                        │
-//          │    Kitchen                             │
-//   z= 4.5 └───────────────────────┴──────     ─────┘
-//        x=-7          x=-2      x=1              x=7
+// The model has no rooms of its own yet (no floor per room), so a turn is
+// about a storey: the ground floor, the upper floor, then the outside.
+// An outer wall is one object, so its inside and its façade get the same
+// material.
 
-export const WALL = {
-  height: 2.8,
-  thickness: 0.15,
-  floorThickness: 0.12,
-  doorWidth: 0.9,
-}
+import MANIFEST from './house.manifest.json'
+
+export const MODEL_URL = '/models/house.glb'
+// Added to every position in the model to put the house on the origin.
+export const MODEL_OFFSET = MANIFEST.offset
+
+export const OUTSIDE_ID = 'outside'
 
 // In the order the game goes through them (see turnRoom in state/game.js).
-export const ROOMS = [
-  { id: 'living', label: 'Living room', x: [1, 7], z: [-0.5, 4.5] },
-  { id: 'bathroom', label: 'Bathroom', x: [-2, 1], z: [-4.5, -0.5] },
-  { id: 'bedroom', label: 'Bedroom', x: [-7, -2], z: [-4.5, -0.5] },
-  { id: 'kitchen', label: 'Kitchen', x: [-7, 1], z: [1.5, 4.5] },
-  { id: 'hallway', label: 'Hallway', x: [-7, 1], z: [-0.5, 1.5] },
+const AREA_LABELS = [
+  ['ground', 'Ground floor'],
+  ['upper', 'Upper floor'],
+  [OUTSIDE_ID, 'Outside'],
 ]
 
-// Openings, as a point on a wall's centre line. Every wall face through that
-// point gets the opening, so a shared wall is cut on both sides.
-// Openings are full height (no lintel), so the cutaway walls stay simple.
-// Exterior doors cut through the room's wall and the façade alike.
-export const DOORS = [
-  { at: [-7, 0.5] }, // front door, into the hallway
-  { at: [-4.5, -0.5] }, // hallway ↔ bedroom
-  { at: [-0.5, -0.5] }, // hallway ↔ bathroom
-  { at: [-3, 1.5] }, // hallway ↔ kitchen
-  { at: [1, 0.5] }, // hallway ↔ living room
-  { at: [1, 3], width: 1.6 }, // kitchen ↔ living room, a wide opening
-  { at: [4.5, 4.5], width: 1.8 }, // garden door, from the living room
-]
+// Storeys, bottom to top. While a storey is in focus, the ones above it
+// are hidden, so the camera can look into it (see visibleIn).
+export const LEVELS = ['site', 'ground', 'upper', 'roof']
 
-const SIDES = [
-  // rotationY turns a wall so its inner face points into the room; it doubles
-  // as the camera azimuth that looks straight at that face.
-  { id: 'north', label: 'North wall', axis: 'z', end: 0, rotationY: 0 },
-  { id: 'east', label: 'East wall', axis: 'x', end: 1, rotationY: -Math.PI / 2 },
-  { id: 'south', label: 'South wall', axis: 'z', end: 1, rotationY: Math.PI },
-  { id: 'west', label: 'West wall', axis: 'x', end: 0, rotationY: Math.PI / 2 },
-]
-
-const EPS = 1e-6
-
-// The plan's outer lines (the centre lines of the exterior walls).
-export function boundsOf(rooms) {
-  return {
-    x: [Math.min(...rooms.map((r) => r.x[0])), Math.max(...rooms.map((r) => r.x[1]))],
-    z: [Math.min(...rooms.map((r) => r.z[0])), Math.max(...rooms.map((r) => r.z[1]))],
-  }
+// rotationY: the camera azimuth that looks straight at a wall on that side
+// from inside the house (north = −z).
+const SIDES = {
+  North: { rotationY: 0, outward: [0, -1] },
+  East: { rotationY: -Math.PI / 2, outward: [1, 0] },
+  South: { rotationY: Math.PI, outward: [0, 1] },
+  West: { rotationY: Math.PI / 2, outward: [-1, 0] },
 }
 
-// Each surface is an independently configurable element:
-//   - one floor per room
-//   - one wall face per side of each room: the inner half of that wall
-//   - the façades: the outer half of the exterior walls, one per straight
-//     stretch of the outline (an L-shaped house has more than four)
-// So every wall is two surfaces (half the thickness each): between two rooms
-// one per room, on the outside one for the room and one for the façade.
-export function buildSurfaces(rooms, doors, { height, thickness: t, floorThickness, doorWidth }) {
-  const half = t / 2
-  const lineOf = (area, side) => area[side.axis][side.end]
-  const alongOf = (side) => (side.axis === 'z' ? 'x' : 'z')
-  const side = Object.fromEntries(SIDES.map((s) => [s.id, s]))
-  const outward = (s) => (s.end === 0 ? -1 : 1) // along the side's axis
-  const overlap = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0]))
+const STOREY = { G: 'ground', U: 'upper' }
 
-  // Is a point (strictly) inside one of the rooms?
-  const inside = (x, z) => rooms.some((r) => x > r.x[0] && x < r.x[1] && z > r.z[0] && z < r.z[1])
+// Several meshes that are one surface to the players.
+const GROUPS = [
+  { id: 'Parapets', test: /^Parapet_Roof_/, kind: 'wall', label: 'Parapets', areaId: OUTSIDE_ID, level: 'roof' },
+  { id: 'Porch', test: /^(Porch_|Steps_Front_)/, kind: 'floor', label: 'Porch', areaId: OUTSIDE_ID, level: 'site' },
+]
 
-  // A room's side is an outside wall when no other room is on the other side
-  // of it. Partly shared sides aren't supported: split the room instead.
-  const isExterior = (room, s) => {
-    const along = alongOf(s)
-    const shared = rooms
-      .filter((r) => r !== room && Math.abs(r[s.axis][1 - s.end] - lineOf(room, s)) < EPS)
-      .reduce((sum, r) => sum + overlap(r[along], room[along]), 0)
-    const length = room[along][1] - room[along][0]
-    if (shared > EPS && shared < length - EPS) {
-      throw new Error(`room.js: the ${s.id} side of the ${room.id} is partly an outside wall; split the room`)
-    }
-    return shared < EPS
-  }
+// "KidsRoomBay" → "kids room bay"
+const words = (name) => name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
 
-  const roomSurfaces = rooms.flatMap((room) => {
-    const grow = (s) => (isExterior(room, s) ? half : 0) // floors run under the façades
-    const fx = [room.x[0] - grow(side.west), room.x[1] + grow(side.east)]
-    const fz = [room.z[0] - grow(side.north), room.z[1] + grow(side.south)]
-    const floor = {
-      id: `${room.id}-floor`,
-      roomId: room.id,
-      kind: 'floor',
-      label: 'Floor',
-      size: [fx[1] - fx[0], floorThickness, fz[1] - fz[0]],
-      position: [(fx[0] + fx[1]) / 2, -floorThickness / 2, (fz[0] + fz[1]) / 2],
-      rotationY: 0,
-    }
+// What one mesh of the model is to the game: part of a surface, or scenery.
+function classify(name) {
+  const group = GROUPS.find((g) => g.test.test(name))
+  if (group) return { surface: group }
 
-    const walls = SIDES.map((s) => {
-      // The room's half of the wall: from its inner face up to the centre line.
-      // North/south walls run on to the cross walls' centre lines (covering
-      // the corners); east/west walls stop at the inner faces.
-      const along = alongOf(s)
-      const span = s.axis === 'z' ? room[along] : [room[along][0] + half, room[along][1] - half]
-      return wall(s, {
-        id: `${room.id}-${s.id}`,
-        roomId: room.id,
-        label: s.label,
-        line: lineOf(room, s),
-        across: lineOf(room, s) - (outward(s) * half) / 2,
-        span,
-        rotationY: s.rotationY,
-        exterior: isExterior(room, s),
-      })
-    })
-    return [floor, ...walls]
-  })
-
-  // The façades: the outer half of the exterior walls. Exterior sides of
-  // rooms on the same line that touch are one façade.
-  const facades = SIDES.flatMap((s) => {
-    const along = alongOf(s)
-    const stretches = []
-    const sides = rooms
-      .filter((room) => isExterior(room, s))
-      .map((room) => ({ line: lineOf(room, s), span: [...room[along]], rooms: [room] }))
-      .sort((a, b) => a.line - b.line || a.span[0] - b.span[0])
-    for (const next of sides) {
-      const last = stretches.at(-1)
-      if (last && Math.abs(last.line - next.line) < EPS && Math.abs(last.span[1] - next.span[0]) < EPS) {
-        last.span[1] = next.span[1]
-        last.rooms.push(...next.rooms)
-      } else stretches.push(next)
-    }
-
-    // North/south façades cover the corners: at an outside corner they run on
-    // over it, at an inside corner (where the outline turns outward, as in
-    // the crook of an L) they stop short and the east/west façade covers it.
-    const point = (u, v) => (s.axis === 'z' ? [u, v] : [v, u]) // (along, across) → (x, z)
-    const insideCorner = (u, line) => inside(...point(u, line - outward(s) * 1e-3))
-
-    const name = s.label.split(' ')[0]
-    return stretches.map(({ line, span, rooms: behind }, i) => {
-      if (s.axis === 'z') {
-        span = [
-          span[0] + (insideCorner(span[0] - 1e-3, line) ? half : -half),
-          span[1] + (insideCorner(span[1] + 1e-3, line) ? -half : half),
-        ]
-      }
-      const several = stretches.length > 1
-      return wall(s, {
-        id: several ? `${OUTSIDE_ID}-${s.id}-${i + 1}` : `${OUTSIDE_ID}-${s.id}`,
-        roomId: OUTSIDE_ID,
-        label: several
-          ? `${name} façade (${behind.map((r) => r.label.toLowerCase()).join(' and ')})`
-          : `${name} façade`,
-        line,
-        across: line + (outward(s) * half) / 2,
-        span,
-        rotationY: Math.atan2(Math.sin(s.rotationY + Math.PI), Math.cos(s.rotationY + Math.PI)),
-        exterior: true,
-        facade: true,
-      })
-    })
-  })
-
-  return [...roomSurfaces, ...facades]
-
-  // A half-thickness wall slab with the door openings cut out of it.
-  function wall(s, { line, across, span, ...props }) {
-    const mid = (span[0] + span[1]) / 2
-    const length = span[1] - span[0]
-
-    // World direction of the wall's local x axis (see rotationY).
-    const dir = [Math.cos(props.rotationY), -Math.sin(props.rotationY)]
-    const position = s.axis === 'z' ? [mid, 0, across] : [across, 0, mid]
-    const localX = ([x, z]) => (x - position[0]) * dir[0] + (z - position[2]) * dir[1]
-
-    // Openings on this face, as [from, to] along local x.
-    const cuts = doors
-      .filter(({ at }) => {
-        const [x, z] = at
-        const onLine = Math.abs((s.axis === 'x' ? x : z) - line) < EPS
-        const along = s.axis === 'x' ? z : x
-        return onLine && along > span[0] && along < span[1]
-      })
-      .map((door) => {
-        const u = localX(door.at)
-        const w = door.width ?? doorWidth
-        return [u - w / 2, u + w / 2]
-      })
-      .sort((a, b) => a[0] - b[0])
-
+  const wall = name.match(/^Wall_([GU])_(Inner|Outer)_(.+)$/)
+  if (wall) {
+    const [, storey, where, rest] = wall
+    const parts = rest.split('_')
+    const side = parts.find((p) => SIDES[p])
+    const detail = parts.filter((p) => !SIDES[p]).map(words).join(', ')
+    const outer = where === 'Outer'
+    const label = `${side ?? ''} ${outer ? 'outer wall' : 'wall'}`.trim() + (detail ? ` (${detail})` : '')
     return {
-      kind: 'wall',
-      facade: false,
-      ...props,
-      position,
-      length,
-      height,
-      thickness: half,
-      line: { axis: s.axis, at: line }, // the centre line this half-wall sits on
-      span, // world range along that line
-      doorCuts: cuts,
-      pieces: solidPieces(length, cuts),
+      surface: { id: name, kind: 'wall', label, areaId: STOREY[storey], level: STOREY[storey], side, exterior: outer },
     }
   }
-}
 
-// The solid stretches of a wall (local x, centred) between the given openings.
-export function solidPieces(length, cuts) {
-  const pieces = []
-  let from = -length / 2
-  for (const [a, b] of [...cuts].sort((p, q) => p[0] - q[0])) {
-    if (a > from) pieces.push([from, Math.min(a, length / 2)])
-    from = Math.max(from, b)
+  const floor = name.match(/^Floor_(Ground|Upper)_/)
+  if (floor) {
+    const storey = floor[1].toLowerCase()
+    return { surface: { id: name, kind: 'floor', label: 'Floor', areaId: storey, level: storey } }
   }
-  if (from < length / 2) pieces.push([from, length / 2])
-  return pieces
+
+  if (name === 'Balcony_BackWall') {
+    return {
+      surface: { id: name, kind: 'wall', label: 'Balcony wall', areaId: 'upper', level: 'upper', side: 'South', exterior: true },
+    }
+  }
+  if (name === 'Roof') return { surface: { id: name, kind: 'floor', label: 'Roof', areaId: OUTSIDE_ID, level: 'roof' } }
+  if (name === 'Terrace_Patio') {
+    return { surface: { id: name, kind: 'floor', label: 'Terrace', areaId: OUTSIDE_ID, level: 'site' } }
+  }
+  return { scenery: true }
 }
 
-// Two wall halves are part of the same wall where they sit on the same centre
-// line and their spans overlap (a room's side and the façade or the
-// neighbouring room's side behind it).
-export function overlaps(a, b) {
-  if (a.kind !== 'wall' || b.kind !== 'wall' || a.id === b.id) return false
-  if (a.line.axis !== b.line.axis || Math.abs(a.line.at - b.line.at) > EPS) return false
-  return Math.min(a.span[1], b.span[1]) - Math.max(a.span[0], b.span[0]) > EPS
+// The storey a piece of scenery belongs to, from how high it stands.
+const LEVEL_FLOORS = (() => {
+  const top = (name) => MANIFEST.meshes.find((m) => m.name === name).max[1]
+  return { ground: top('Floor_Ground_Slab') - 0.3, upper: top('Floor_Upper_Slab') - 0.3, roof: top('Roof') - 0.3 }
+})()
+function levelAt(minY) {
+  if (minY >= LEVEL_FLOORS.roof) return 'roof'
+  if (minY >= LEVEL_FLOORS.upper) return 'upper'
+  if (minY >= LEVEL_FLOORS.ground) return 'ground'
+  return 'site'
 }
 
-// Another wall half's span, as a [from, to] range in this one's local x.
-export function localRange(surface, other) {
-  const dir = surface.line.axis === 'z' ? Math.cos(surface.rotationY) : -Math.sin(surface.rotationY)
-  const centre = surface.line.axis === 'z' ? surface.position[0] : surface.position[2]
-  const ends = other.span.map((v) => (v - centre) * dir)
-  return [Math.min(...ends), Math.max(...ends)]
+const union = (boxes) => ({
+  min: [0, 1, 2].map((i) => Math.min(...boxes.map((b) => b.min[i]))),
+  max: [0, 1, 2].map((i) => Math.max(...boxes.map((b) => b.max[i]))),
+})
+
+// Each surface is an independently configurable element: one or more meshes
+// of the model.
+//   id, roomId        the surface and the area (turn) it belongs to
+//   kind              'wall' | 'floor' (which materials fit, see materials.js)
+//   label             "West outer wall (office)", "Floor", "Roof"…
+//   level             the storey it stands on (see LEVELS)
+//   meshes            the names of its meshes in the model
+//   box               its box in the world: { min, max }
+//   side, rotationY   for a wall that faces one way: its side, and the camera
+//                     azimuth that looks at it from inside
+//   outward           [x, z] the direction its outside faces
+//   exterior          an outer wall
+function buildSurfaces() {
+  const surfaces = new Map()
+  const scenery = []
+  for (const mesh of MANIFEST.meshes) {
+    const { surface } = classify(mesh.name)
+    if (!surface) {
+      scenery.push({ name: mesh.name, level: levelAt(mesh.min[1]) })
+      continue
+    }
+    const existing = surfaces.get(surface.id)
+    if (existing) {
+      existing.meshes.push(mesh.name)
+      existing.box = union([existing.box, mesh])
+      continue
+    }
+    const { id, kind, label, areaId, level, side, exterior = false } = surface
+    surfaces.set(id, {
+      id,
+      roomId: areaId,
+      kind,
+      label,
+      level,
+      meshes: [mesh.name],
+      box: { min: mesh.min, max: mesh.max },
+      side: side ?? null,
+      rotationY: side ? SIDES[side].rotationY : null,
+      outward: side ? SIDES[side].outward : null,
+      exterior,
+      facade: false,
+    })
+  }
+  return { surfaces: [...surfaces.values()], scenery }
 }
 
-// The outside of the house takes its turn like a room. Its "room" is the
-// whole plan, so the camera frames the whole house for it.
-export const OUTSIDE_ID = 'outside'
-export const OUTSIDE = { id: OUTSIDE_ID, label: 'Outside', ...boundsOf(ROOMS) }
-
-// Everything a turn can be about: the rooms, then the outside.
-export const AREAS = [...ROOMS, OUTSIDE]
-export const AREAS_BY_ID = Object.fromEntries(AREAS.map((a) => [a.id, a]))
-
-export const SURFACES = buildSurfaces(ROOMS, DOORS, WALL)
+const built = buildSurfaces()
+export const SURFACES = built.surfaces
 export const SURFACES_BY_ID = Object.fromEntries(SURFACES.map((s) => [s.id, s]))
+// The meshes that aren't surfaces: { name, level }.
+export const SCENERY = built.scenery
 
-// Where the camera goes for an area: a room's floor, or the (longest) south façade.
-const FRONT_FACADE = SURFACES.filter((s) => s.id.startsWith(`${OUTSIDE_ID}-south`)).sort((a, b) => b.length - a.length)[0]
-export const areaFocusId = (areaId) => (areaId === OUTSIDE_ID ? FRONT_FACADE.id : `${areaId}-floor`)
+// Everything a turn can be about, with its extent (for the camera):
+//   x, z   [from, to] in metres
+//   eyeY   the height the camera looks at: a little above its floor
+const EYE_HEIGHT = 0.9
+function areaOf([id, label]) {
+  const own = id === OUTSIDE_ID ? SURFACES : SURFACES.filter((s) => s.roomId === id)
+  const box = union(own.map((s) => s.box))
+  const floors = own.filter((s) => s.kind === 'floor' && s.level !== 'roof')
+  const floorY = floors.length ? Math.min(...floors.map((s) => s.box.max[1])) : 0
+  return { id, label, x: [box.min[0], box.max[0]], z: [box.min[2], box.max[2]], eyeY: floorY + EYE_HEIGHT }
+}
+export const AREAS = AREA_LABELS.map(areaOf)
+export const AREAS_BY_ID = Object.fromEntries(AREAS.map((a) => [a.id, a]))
+export const OUTSIDE = AREAS_BY_ID[OUTSIDE_ID]
 
-// Footprint of the whole house, façades included.
-export const FOOTPRINT = {
-  width: OUTSIDE.x[1] - OUTSIDE.x[0] + WALL.thickness,
-  depth: OUTSIDE.z[1] - OUTSIDE.z[0] + WALL.thickness,
+// Where the camera goes for an area: the storey's floor, or the roof.
+const FOCUS = { ground: 'Floor_Ground_Slab', upper: 'Floor_Upper_Slab', [OUTSIDE_ID]: 'Roof' }
+export const areaFocusId = (areaId) => FOCUS[areaId]
+
+// Is a storey shown while this area is in focus? The storeys above the one
+// in focus are hidden; the outside (or no focus) shows the whole house.
+export function visibleIn(level, focusAreaId) {
+  const top = LEVELS.includes(focusAreaId) ? LEVELS.indexOf(focusAreaId) : LEVELS.length - 1
+  return LEVELS.indexOf(level) <= top
 }
 
-// "the bathroom floor", "the north wall of the living room", "the south façade"
+// Footprint of everything that's drawn, for the plinth under it.
+const everything = union(MANIFEST.meshes)
+export const FOOTPRINT = {
+  width: everything.max[0] - everything.min[0],
+  depth: everything.max[2] - everything.min[2],
+  centre: [(everything.min[0] + everything.max[0]) / 2, (everything.min[2] + everything.max[2]) / 2],
+}
+
+// "the floor of the ground floor", "the west outer wall (office)", "the roof"
 export function placeName(surface) {
-  if (surface.facade) return `the ${surface.label.toLowerCase()}`
-  const room = AREAS_BY_ID[surface.roomId].label.toLowerCase()
-  return surface.kind === 'floor' ? `the ${room} floor` : `the ${surface.label.toLowerCase()} of the ${room}`
+  const area = AREAS_BY_ID[surface.roomId].label.toLowerCase()
+  return surface.kind === 'floor' && surface.label === 'Floor' ? `the floor of the ${area}` : `the ${surface.label.toLowerCase()}`
 }
 
 // Each surface's own finish. The house starts as a blueprint: nothing filled in
-// yet (null), the players fill it in room per room. Glass isn't in here: see
+// yet (null), the players fill it in storey by storey. Glass isn't in here: see
 // DEFAULT_GLAZING.
 export const DEFAULT_ROOM_CONFIG = Object.fromEntries(SURFACES.map((s) => [s.id, null]))
 
-// Glass goes *through* a wall (an opening filled with a pane), so it isn't a
-// finish of one side: it's kept apart, as { surfaceId: materialId }, and the
-// finishes underneath stay as they were. The glass fills that surface's whole
-// span, through both halves of the wall. Windows will later be the same thing
-// over a smaller opening.
+// Glass (a `through` material) is kept apart from the finishes, as
+// { surfaceId: materialId }. On the model, glass simply fills that surface:
+// a wall of glass. The finish underneath stays as it was.
 export const DEFAULT_GLAZING = {}
 
-// Where glass on *another* half of the same wall opens this surface, as
-// [from, to] ranges in its local x: { [surfaceId]: [[from, to], ...] }.
-export function glassOpenings(glazing) {
-  const glazed = Object.keys(glazing).map((id) => SURFACES_BY_ID[id])
-  return Object.fromEntries(
-    SURFACES.map((s) => [s.id, glazed.filter((g) => overlaps(s, g)).map((g) => localRange(s, g))]),
-  )
-}
+// Two surfaces that are halves of the same wall. The model's walls are whole
+// (inside and outside in one object), so there are none.
+export const overlaps = () => false
+
+// Where glass on another half of the same wall opens a surface: never, see overlaps.
+export const glassOpenings = () => ({})

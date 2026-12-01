@@ -4,11 +4,11 @@
 // glass) with the received material previewed on the selected surface, and which
 // surfaces can be clicked (the ones in this turn's room that material fits).
 
-import { useLayoutEffect } from 'react'
+import { Suspense, useLayoutEffect } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
-import { FOOTPRINT, SURFACES, SURFACES_BY_ID, WALL } from '../config/room'
+import { FOOTPRINT, SURFACES, SURFACES_BY_ID } from '../config/room'
 import { Room } from './Room'
 import { CameraRig } from './CameraRig'
 import { HandControls } from './HandControls'
@@ -34,15 +34,18 @@ export function RoomScene({ config, glazing, selectedId, focusId, onSelect, canS
       <Lighting />
       <Plinth />
 
-      <Room
-        surfaces={SURFACES}
-        config={config}
-        glazing={glazing}
-        selectedId={selectedId}
-        onSelect={onSelect}
-        canSelect={canSelect}
-        focusRoomId={SURFACES_BY_ID[focusId]?.roomId}
-      />
+      {/* The model loads from public/models: the stage shows until it's there. */}
+      <Suspense fallback={null}>
+        <Room
+          surfaces={SURFACES}
+          config={config}
+          glazing={glazing}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          canSelect={canSelect}
+          focusRoomId={SURFACES_BY_ID[focusId]?.roomId}
+        />
+      </Suspense>
 
       <CameraRig surfaces={SURFACES} selectedId={focusId} />
       <HandControls onSelect={onSelect} />
@@ -95,12 +98,12 @@ function Lighting() {
 }
 
 // A raised base under the house, like a physical architecture model: a dark
-// plinth, one step up from the black box.
+// plinth, one step up from the black box. The house stands on its top (y = 0).
 function Plinth() {
   const margin = 1.4
   const height = 0.35
   return (
-    <mesh position-y={-WALL.floorThickness - height / 2} receiveShadow>
+    <mesh position={[FOOTPRINT.centre[0], -height / 2, FOOTPRINT.centre[1]]} receiveShadow>
       <boxGeometry args={[FOOTPRINT.width + margin, height, FOOTPRINT.depth + margin]} />
       <meshStandardMaterial color="#1d1d1b" roughness={0.9} />
     </mesh>

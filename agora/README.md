@@ -1,3 +1,30 @@
+# agora.: the installation
+
+agora is v4 (below) on the designer's house instead of a generated plan.
+
+## The house
+
+The house is the designer's Blender model, exported as `public/models/house.glb`. To update it, export
+a new `house.glb` over it (glTF Binary, default settings). `npm run dev` and `npm run build` first run
+`npm run house` (`scripts/house-manifest.mjs`), which reads the model and writes
+`src/config/house.manifest.json`: every mesh's name and position. The game is built from that.
+
+What the game makes of the model follows the names in it (`src/config/room.js`):
+
+| In the model | In the game |
+| --- | --- |
+| `Wall_G_…` / `Wall_U_…` | a wall of the ground / upper floor, one surface each |
+| `Floor_Ground_Slab`, `Floor_Upper_Slab` | the floor of that storey |
+| `Roof`, `Parapet_Roof_*`, `Porch_*` + `Steps_Front_*`, `Terrace_Patio` | the outside: roof, parapets, porch, terrace |
+| everything else (furniture, windows, doors, stairs…) | scenery: always the line drawing |
+| `Ground_Terrain` | left out (the house stands on the plinth) |
+
+A turn is about a storey: ground floor, upper floor, then the outside. While a storey is in focus
+the ones above it are hidden. For now an outer wall is one surface (its inside and its façade get the
+same material), and a storey has one floor: the model has no rooms of its own yet.
+
+---
+
 # Proof of concept v4: Room, together, by hand
 
 v4 is v3 played with one hand in the air instead of a mouse (the hand tracking from
