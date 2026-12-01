@@ -11,7 +11,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Edges, Line } from '@react-three/drei'
+import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { useSurfaceMaterial } from './useSurfaceMaterial'
 import { MirrorProbe } from './MirrorProbe'
@@ -34,8 +34,11 @@ export function Surface({ surface, geometries, definition, visible = true, selec
   const { box } = surface
   const material = useSurfaceMaterial(definition, WORLD_UV)
 
+  // Its outline: the line drawing while it's blank, the hover and selection
+  // line once it's filled in. A wall with openings cut out brings its own
+  // (see useHouseModel.js).
   const blank = !!definition.blank
-  const outlines = useMemo(() => (blank ? geometries.map((g) => blueprintEdges(g)) : null), [blank, geometries])
+  const outlines = useMemo(() => geometries.map((g) => g.userData.outline ?? blueprintEdges(g)), [geometries])
 
   // When the material changes, keep the old one around just long enough to fade it out.
   const [shown, setShown] = useState(definition)
@@ -102,12 +105,16 @@ export function Surface({ surface, geometries, definition, visible = true, selec
     if (!selectable) document.body.style.cursor = ''
   }, [selectable])
 
-  const outline = selected || ((hovered || handHovered) && selectable)
+  const highlight = selected || ((hovered || handHovered) && selectable)
+  const [lineColor, lineWidth] = selected
+    ? [SELECT_COLOR, 2.5]
+    : highlight
+      ? [HOVER_COLOR, 1]
+      : [LINE_COLOR, LINE_WIDTH]
   const lines =
-    outlines &&
-    !outline &&
+    (blank || highlight) &&
     outlines.map((points, i) => (
-      <Line key={`line-${i}`} points={points} segments color={LINE_COLOR} lineWidth={LINE_WIDTH} raycast={() => null} />
+      <Line key={`line-${i}`} points={points} segments color={lineColor} lineWidth={lineWidth} raycast={() => null} />
     ))
   const meshes = geometries.map((geometry, i) => (
     <mesh
@@ -119,9 +126,7 @@ export function Surface({ surface, geometries, definition, visible = true, selec
       userData={selectable ? { surfaceId: surface.id } : {}} // what the hand can pick (HandControls)
       raycast={visible ? undefined : () => null}
       {...handlers}
-    >
-      {outline && <Edges threshold={15} color={selected ? SELECT_COLOR : HOVER_COLOR} lineWidth={selected ? 2.5 : 1} />}
-    </mesh>
+    />
   ))
 
   return (

@@ -191,6 +191,43 @@ export function visibleIn(level, focusAreaId) {
   return LEVELS.indexOf(level) <= top
 }
 
+// The openings to cut out of the walls, as boxes in the world:
+// { [wall mesh name]: [{ min, max }, ...] }.
+// In the model, most windows and doors stand inside a solid wall: the wall
+// has no hole for them, so a wall that gets a material buries its windows.
+// Each window and door cuts its own size out of the wall it stands in,
+// through the wall's whole thickness (useHouseModel.js does the cutting).
+// Where the model already has the hole, cutting it again changes nothing.
+// The front door is a group of meshes: its frame is the opening.
+const OPENING_GROUPS = [{ name: 'Door_Front', test: /^Door_Front_Frame_/ }]
+const WALL_MESH = /^(Wall_|Balcony_BackWall$)/
+const MARGIN = 0.05 // how far an opening's centre may stick out of its wall
+
+function buildOpenings() {
+  const grouped = (name) => OPENING_GROUPS.some((g) => name.startsWith(`${g.name}_`))
+  const openings = MANIFEST.meshes.filter((m) => /^(Window_|Door_)/.test(m.name) && !grouped(m.name))
+  for (const group of OPENING_GROUPS) {
+    const parts = MANIFEST.meshes.filter((m) => group.test.test(m.name))
+    if (parts.length) openings.push({ name: group.name, ...union(parts) })
+  }
+  const walls = MANIFEST.meshes.filter((m) => WALL_MESH.test(m.name))
+  const cuts = {}
+  for (const opening of openings) {
+    const centre = [0, 1, 2].map((i) => (opening.min[i] + opening.max[i]) / 2)
+    const wall = walls.find((w) => [0, 1, 2].every((i) => centre[i] >= w.min[i] - MARGIN && centre[i] <= w.max[i] + MARGIN))
+    if (!wall) continue
+    // Through the wall: across its thin side, past both faces.
+    const across = wall.max[0] - wall.min[0] < wall.max[2] - wall.min[2] ? 0 : 2
+    const min = [...opening.min]
+    const max = [...opening.max]
+    min[across] = wall.min[across] - 0.1
+    max[across] = wall.max[across] + 0.1
+    ;(cuts[wall.name] ??= []).push({ min, max })
+  }
+  return cuts
+}
+export const OPENINGS = buildOpenings()
+
 // Footprint of everything that's drawn, for the plinth under it.
 const everything = union(MANIFEST.meshes)
 export const FOOTPRINT = {

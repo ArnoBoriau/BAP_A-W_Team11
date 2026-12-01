@@ -19,6 +19,11 @@ What the game makes of the model follows the names in it (`src/config/room.js`):
 | everything else (furniture, windows, doors, stairs…) | scenery: always the line drawing |
 | `Ground_Terrain` | left out (the house stands on the plinth) |
 
+In the model most windows and doors stand inside solid wall, without a hole. So on load every
+window and door cuts its own opening out of the wall it stands in (`OPENINGS` in `room.js`, cut with
+`three-bvh-csg` in `src/scene/useHouseModel.js`). Where the model already has the hole, nothing
+changes, so it keeps working once the designer cuts them in Blender.
+
 A turn is about a storey: ground floor, upper floor, then the outside. While a storey is in focus
 the ones above it are hidden. For now an outer wall is one surface (its inside and its façade get the
 same material), and a storey has one floor: the model has no rooms of its own yet.
