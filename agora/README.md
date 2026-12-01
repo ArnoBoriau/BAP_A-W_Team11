@@ -13,10 +13,11 @@ What the game makes of the model follows the names in it (`src/config/room.js`):
 
 | In the model | In the game |
 | --- | --- |
-| `Wall_G_…` / `Wall_U_…` | a wall of the ground / upper floor, one surface each |
+| `Wall_G_…` / `Wall_U_…` | a wall of the ground / upper floor: each side is a room's wall or part of a façade |
 | `Floor_G_…` / `Floor_U_…` (`Floor_G_Living`, `Floor_U_KidsRoom`…) | a room's floor, one surface each |
 | `Floor_Ground_Slab`, `Floor_Upper_Slab` | the outside: foundation, canopy (the slabs under the room floors) |
-| `Window_G_…` / `Window_U_…` | the model's window is only a frame: the frame takes its wall's material, and a pane made to fit in it is the window, one surface each. It takes any material (plastic windows are fine) and folds with its wall |
+| `Window_G_…` / `Window_U_…` | a window's frame: part of its wall (takes the wall's material) |
+| `Glass_G_…` / `Glass_U_…` (same name as the window) | the window itself, one surface each: takes any material (plastic windows are fine), folds with its wall. A window without glass gets a pane made to fit its frame |
 | `Roof`, `Parapet_Roof_*`, `Porch_*` + `Steps_Front_*`, `Terrace_Patio` | the outside: roof, parapets, porch, terrace |
 | everything else (furniture, doors, curtains, stairs…) | scenery: always the line drawing (doors and curtains fold with their wall) |
 | `Ground_Terrain`, `Unused_Hidden_Block` | left out (the house stands on the plinth) |
@@ -26,9 +27,22 @@ window and door cuts its own opening out of the wall it stands in (`OPENINGS` in
 `three-bvh-csg` in `src/scene/useHouseModel.js`). Where the model already has the hole, nothing
 changes, so it keeps working once the designer cuts them in Blender.
 
-A turn is about a storey: ground floor, upper floor, then the outside. While a storey is in focus
-the ones above it are hidden. Every room has its own floor. For now an outer wall is one surface
-(its inside and its façade get the same material).
+A turn is about a room. The rooms are the model's room floors (`Floor_G_Kitchen`: the kitchen, with
+its exact footprint in the manifest), in the order of `ROOM_LABELS` in `room.js`: the ground floor's
+rooms, the upper floor's, then the outside.
+
+A wall has two sides, and each side belongs to the space it faces: the room whose floor lies in
+front of it, or the outside. A room's sides of walls are that room's walls; sides of one room in one
+plane that touch are one wall (the hall's west wall runs on over the end of
+`Wall_G_Outer_Entrance_West`). The outside sides are the façades, one per compass side, in the
+outside's turn. A wall that runs along several rooms (`Wall_G_Inner_Hall_North`: office and hall on
+one side, living room and kitchen on the other) is cut where the rooms' floors begin and end, on
+load (`useHouseModel.js`). A wall's end that sticks out into the open goes with the façade. Window
+frames, doors and curtains go with the room side of their wall. A window (its pane) belongs to the
+room inside it. While a room is in focus the storeys above it are hidden, and on its storey the
+walls between the camera and the room, and the other rooms' inside walls, fold down.
+
+`house.glb` is the export of `3D-house-code.blend`.
 
 Export from Blender with **Apply Modifiers** on: the stairs and the front door's slats are arrays,
 and without it only their first step / slat comes along.

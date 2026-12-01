@@ -17,7 +17,9 @@ import { HandControls } from './HandControls'
 const BACKGROUND = '#0e1111'
 const SHADOW_REACH = Math.max(FOOTPRINT.width, FOOTPRINT.depth) / 2 + 4 // metres around the centre
 
-export function RoomScene({ config, glazing, selectedId, focusId, onSelect, canSelect, active = true }) {
+// sidePanel: the room is centred in the space next to the player's side panel
+// (off for dev mode, which has no panel).
+export function RoomScene({ config, glazing, selectedId, focusId, onSelect, canSelect, active = true, sidePanel = true }) {
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
@@ -49,7 +51,7 @@ export function RoomScene({ config, glazing, selectedId, focusId, onSelect, canS
 
       <CameraRig surfaces={SURFACES} selectedId={focusId} />
       <HandControls onSelect={onSelect} />
-      <PanelOffset />
+      {sidePanel && <PanelOffset />}
     </Canvas>
   )
 }

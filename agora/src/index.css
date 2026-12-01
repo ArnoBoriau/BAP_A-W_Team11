@@ -1057,6 +1057,22 @@ kbd {
   margin-bottom: 0.5rem;
 }
 
+/* Dev mode: under Restart, for testing the surfaces (ui/DevScreen.jsx). */
+.launcher__dev {
+  display: grid;
+}
+
+/* Dev mode's only sign: the material you hold, a small square bottom left. */
+.dev__swatch {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
 /* Restart: set apart at the bottom, below a line, so it isn't pressed by accident. */
 .launcher__restart {
   display: grid;

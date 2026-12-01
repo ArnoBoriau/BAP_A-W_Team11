@@ -20,9 +20,8 @@ export { particleMaterial }
 import { MATERIALS_BY_ID } from '../config/materials'
 
 // Every game material has its own particle reading (particles/catalogue.js).
-// The house's turns (config/room.js) → a room the particles know. The
-// storeys stand in with their main room until the model has rooms.
-const ROOM = { ground: 'living', upper: 'master', living: 'living', bathroom: 'bathroom', bedroom: 'master', kitchen: 'kitchen', hallway: 'hallway', outside: 'exterior' }
+// The house's rooms (config/room.js) → a room the particles know.
+const ROOM = { hall: 'hallway', office: 'living', landing: 'hallway', 'kids-room': 'children', storage: 'hallway', master: 'master', living: 'living', bathroom: 'bathroom', bedroom: 'master', kitchen: 'kitchen', hallway: 'hallway', outside: 'exterior' }
 
 // v3: a material that has no place yet (picked, sent or received), for the
 // turn's room. Same seed on both sides, so the giver's "sent" and the placer's

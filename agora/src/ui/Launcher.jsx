@@ -3,7 +3,8 @@
 //   Two MacBooks  → player A here, player B on the other MacBook, WebSocket relay
 // Either way, add particles screens: one more window each, for hall A or hall B,
 // showing what that player's choices do (as many as there are screens to fill).
-// Restarting the game happens here too, never on a player's screen.
+// Restarting the game happens here too, never on a player's screen. Below it,
+// dev mode: the house on its own, to test the surfaces (ui/DevScreen.jsx).
 
 import { useState } from 'react'
 import { GAME_CHANNEL, PLAYERS, newSeed } from '../state/game'
@@ -55,6 +56,7 @@ export function Launcher() {
       {mode === 'local' ? <LocalSetup /> : <NetworkSetup />}
 
       <RestartGame mode={mode} />
+      <DevMode />
     </main>
   )
 }
@@ -84,6 +86,18 @@ function RestartGame({ mode }) {
     <div className="launcher__restart">
       <button type="button" className="secondary" onClick={restart}>
         {done ? 'Restarted' : 'Restart game'}
+      </button>
+    </div>
+  )
+}
+
+// Dev mode in its own window: rapid-fire materials on the house.
+function DevMode() {
+  const open = () => window.open('?screen=dev', 'dev', 'popup,left=120,top=80,width=1280,height=800')
+  return (
+    <div className="launcher__dev">
+      <button type="button" className="secondary" onClick={open}>
+        Dev mode
       </button>
     </div>
   )

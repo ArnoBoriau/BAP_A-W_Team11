@@ -5,7 +5,6 @@
 // Stateless on purpose, so several houses can later be rendered side by side.
 
 import { materialOf } from '../config/materials'
-import { visibleIn } from '../config/room'
 import { Surface } from './Surface'
 import { Scenery } from './Scenery'
 import { useHouseModel } from './useHouseModel'
@@ -29,10 +28,8 @@ export function Room({
         <Surface
           key={surface.id}
           surface={surface}
-          geometries={geometriesOf(model, surface, 'meshes')}
-          attached={geometriesOf(model, surface, 'attached')}
+          parts={partsOf(model, surface)}
           definition={materialOf(glazing[surface.id] ?? config[surface.id])}
-          visible={visibleIn(surface.level, focusRoomId)}
           selected={surface.id === selectedId}
           onSelect={canSelect(surface) ? onSelect : undefined}
           focusRoomId={focusRoomId}
@@ -43,13 +40,22 @@ export function Room({
   )
 }
 
-// A stable array per surface, so Surface's memos hold.
-// which: 'meshes' (the surface itself) or 'attached' (scenery that goes with it)
+// A surface's parts with their geometries, stable per surface so Surface's
+// memos hold: [{ geometry, level, fold, attached: [geometry] }].
 const byModel = new WeakMap()
-function geometriesOf(model, surface, which) {
+function partsOf(model, surface) {
   let cache = byModel.get(model)
   if (!cache) byModel.set(model, (cache = new Map()))
-  const key = `${which}|${surface.id}`
-  if (!cache.has(key)) cache.set(key, (surface[which] ?? []).map((name) => model.get(name)).filter(Boolean))
-  return cache.get(key)
+  if (!cache.has(surface.id)) {
+    const parts = surface.parts
+      .filter((part) => model.has(part.mesh))
+      .map((part) => ({
+        geometry: model.get(part.mesh),
+        level: part.level,
+        fold: part.fold,
+        attached: part.attached.map((name) => model.get(name)).filter(Boolean),
+      }))
+    cache.set(surface.id, parts)
+  }
+  return cache.get(surface.id)
 }

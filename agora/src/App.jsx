@@ -3,6 +3,7 @@
 //   /?player=B          → player B's screen
 //   /?screen=particles&side=A  → hall A's particles: what player A's choices do
 //   /?screen=particles&side=B  → hall B's (as many of each as you like, they only listen)
+//   /?screen=dev        → dev mode: rapid-fire materials to test the surfaces
 //   /                   → launcher to open them
 //
 // The flow, per hall (as in the designer's wireframes):
@@ -28,6 +29,7 @@ import { Launcher } from './ui/Launcher'
 import { WaitingScreen } from './ui/WaitingScreen'
 import { useGame } from './state/GameState'
 import { ParticlesScreen } from './ui/ParticlesScreen'
+import { DevScreen } from './ui/DevScreen'
 import { Interlude } from './ui/Interlude'
 import { useInterlude } from './ui/useInterlude'
 import { Notices } from './ui/Notices'
@@ -40,6 +42,7 @@ const side = params.get('side')?.toUpperCase() === 'B' ? 'B' : 'A'
 
 export default function App() {
   if (screen === 'particles') return <ParticlesScreen side={side} />
+  if (screen === 'dev') return <DevScreen />
   if (!PLAYERS.includes(player)) return <Launcher />
 
   return (
