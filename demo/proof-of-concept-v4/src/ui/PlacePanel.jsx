@@ -19,9 +19,9 @@ import { isFinished, turnRoom } from '../state/game'
 import { swatchStyle } from './swatch'
 
 const CONTROLS = [
-  ['Drag', 'Rotate'],
-  ['Scroll', 'Zoom in / out'],
-  ['Click or pinch', 'Select a part'],
+  ['Pinch and move', 'Turn the house'],
+  ['Scroll', 'Look closer'],
+  ['Pinch', 'Choose a part'],
 ]
 
 export function PlacePanel({ selection }) {
@@ -29,7 +29,7 @@ export function PlacePanel({ selection }) {
   if (isFinished(game)) {
     return (
       <header className="place__head">
-        <h1 className="place__title">The house is finished</h1>
+        <h1 className="place__title">Together you finished this house. A new one is starting next door</h1>
       </header>
     )
   }
@@ -40,8 +40,8 @@ export function PlacePanel({ selection }) {
   return (
     <>
       <header className="place__head">
-        <span className="place__eyebrow">It’s your turn to design</span>
-        <h1 className="place__title">Design {room}.</h1>
+        <span className="place__eyebrow">They sent you a material</span>
+        <h1 className="place__title">Where would you place it in {room}?</h1>
       </header>
       {placing && <Materials selection={selection} />}
       <div className="place__action">{placing ? <Confirm selection={selection} /> : <Waiting />}</div>
@@ -103,7 +103,7 @@ function Confirm({ selection }) {
       disabled={!material || !surface}
       onClick={() => placeMaterial(material.id, surface.id)}
     >
-      Confirm
+      Place it here
     </button>
   )
 }
@@ -111,7 +111,7 @@ function Confirm({ selection }) {
 function Waiting() {
   return (
     <p className="place__waiting" role="status">
-      Waiting for a material
+      They’re choosing something for you. Take a look around
       <span className="waiting__dots" aria-hidden="true">
         <i />
         <i />

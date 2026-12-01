@@ -108,7 +108,7 @@ export function ParticlesScreen({ side }) {
       </section>
       {!trace && (
         <p className="particles__empty">
-          {link === 'offline' ? "Can't reach the server, retrying…" : 'Waiting for the first material'}
+          {link === 'offline' ? "Can't reach the server, retrying…" : 'Waiting for the first choice'}
         </p>
       )}
     </main>

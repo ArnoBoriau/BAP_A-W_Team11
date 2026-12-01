@@ -19,7 +19,7 @@ import { MATERIALS_BY_ID } from '../config/materials'
 import { OUTSIDE_ID } from '../config/room'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { useGame } from '../state/GameState'
-import { dealOffer, hallName, materialsWord, picksFor, turnRoom } from '../state/game'
+import { dealOffer, materialsWord, picksFor, turnRoom } from '../state/game'
 import { fitsLabel, swatchStyle } from './swatch'
 
 export function GiveScreen() {
@@ -29,7 +29,7 @@ export function GiveScreen() {
 }
 
 function Picker() {
-  const { game, opponent, sendMaterials, preview } = useGame()
+  const { game, sendMaterials, preview } = useGame()
   const needed = picksFor(game)
   // Local until they're sent: the other hall only sees the final choice.
   // Tied to the round, so a new turn starts without a choice.
@@ -59,14 +59,13 @@ function Picker() {
   // "a living room", but "the outside"
   const area = turnRoom(game)
   const room = area.id === OUTSIDE_ID ? 'the outside' : `a ${area.label.toLowerCase()}`
-  const what = single ? 'a material' : `${needed} materials`
 
   return (
     <>
       <header className="give__head">
-        <span className="give__eyebrow">It’s your turn to choose {what}</span>
+        <span className="give__eyebrow">Your turn</span>
         <h2 className="give__title">
-          Choose {what} for {room}.
+          What would you give them for {room}?
         </h2>
       </header>
 
@@ -103,7 +102,7 @@ function Picker() {
         <div className="give__picked" aria-live="polite">
           {chosen.length === 0 ? (
             <span className="give__hint">
-              Pick {materialsWord(needed)} for {room}. Tap a card to choose.
+              Pick the one you’re curious about
             </span>
           ) : (
             chosen.map((id) => (
@@ -123,7 +122,7 @@ function Picker() {
           )}
         </div>
         <button type="button" className="primary primary--action give__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
-          {full ? `Send to ${hallName(opponent)}` : `Choose ${materialsWord(needed)} to send`}
+          {full ? 'Send it to them' : `Choose ${materialsWord(needed)}`}
         </button>
       </footer>
     </>
@@ -137,7 +136,7 @@ function categoryNote(material) {
 }
 
 function Sent() {
-  const { game, opponent, computer } = useGame()
+  const { game } = useGame()
   const one = game.materialIds.length === 1
   return (
     <>
@@ -148,12 +147,9 @@ function Sent() {
               <span key={id} className="sent__swatch" style={swatchStyle(MATERIALS_BY_ID[id])} title={MATERIALS_BY_ID[id].label} />
             ))}
           </div>
-          <span className="give__eyebrow">
-            Sent to {hallName(opponent)}
-            {computer ? ' (computer)' : ''}
-          </span>
+          <span className="give__eyebrow">Sent</span>
           <h2 className="give__title">{one ? 'Your material is on its way' : 'Your materials are on their way'}</h2>
-          <p className="give__lead">Waiting for {hallName(opponent)} to design.</p>
+          <p className="give__lead">Curious where they’ll put it?</p>
           <span className="waiting__dots" aria-hidden="true">
             <i />
             <i />

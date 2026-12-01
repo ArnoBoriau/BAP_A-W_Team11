@@ -24,7 +24,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useGame } from '../state/GameState'
-import { COLORS, hallName, other } from '../state/game'
+import { COLORS, other } from '../state/game'
 import { startTracking } from '../presence/tracking'
 import { createPoseLink } from '../presence/poseLink'
 import { createFigure } from '../presence/figure'
@@ -41,7 +41,7 @@ const myHand = () => (handInput.present && handInput.hand ? handInput.hand.flatM
 const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
-  const { player, opponent, computer, setSeen, meter } = useGame()
+  const { player, computer, setSeen, meter } = useGame()
   const remoteCanvas = useRef(null)
   const selfCanvas = useRef(null)
   const computerRef = useRef(computer)
@@ -132,9 +132,9 @@ export function PresenceTile() {
   }, [player, setSeen, meter])
 
   return (
-    <section className="tile" aria-label={`${hallName(opponent)}, abstracted`}>
+    <section className="tile" aria-label="The other side, abstracted">
       <canvas ref={remoteCanvas} className="tile__remote" />
-      <canvas ref={selfCanvas} className="tile__self" title="What the other hall sees of you" />
+      <canvas ref={selfCanvas} className="tile__self" title="What the other side sees of you" />
     </section>
   )
 }
