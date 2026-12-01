@@ -1,7 +1,7 @@
 // Reads the house model (public/models/house.glb) and writes what the game
 // needs to know about it before it has loaded: every mesh's name and where it
 // is (its box in the world), plus the offset that puts the house on the
-// origin. A room's floor (Floor_G_…, Floor_U_…) also gets its footprint: its
+// origin. A room's floor (Floor_Living, …, not the storeys' slabs) also gets its footprint: its
 // triangles seen from above, as [x, z] corners, so the game knows exactly
 // where a room is (an L-shaped room isn't its box). src/config/room.js builds the surfaces and turns from this.
 //
@@ -24,7 +24,7 @@ const output = process.argv[3] ?? path.join(root, 'src/config/house.manifest.jso
 const SKIP = new Set(['Ground_Terrain', 'Unused_Hidden_Block'])
 
 const { json: gltf, bin } = readGlb(input)
-const FOOTPRINT = /^Floor_[GU]_/
+const FOOTPRINT = /^Floor_(?!Ground_Slab$|Upper_Slab$)/
 
 const meshes = []
 const visit = (index, parentMatrix) => {
@@ -53,7 +53,7 @@ const visit = (index, parentMatrix) => {
 for (const index of gltf.scenes[gltf.scene ?? 0].nodes) visit(index, new Matrix4())
 
 // The house goes on the origin: centred on its walls, standing on y = 0.
-const walls = meshes.filter((m) => m.name.startsWith('Wall_'))
+const walls = meshes.filter((m) => /^(Wall_|WallCore_|Facade_)/.test(m.name))
 const all = meshes.reduce((b, m) => b.union(m.box), new Box3())
 const wallBox = walls.reduce((b, m) => b.union(m.box), new Box3())
 const centre = wallBox.getCenter(new Vector3())

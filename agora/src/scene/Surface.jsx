@@ -18,7 +18,7 @@ import { LINE_COLOR, LINE_WIDTH, blueprintEdges } from './blueprintMaterial'
 import { OUTSIDE_ID, focusLevelOf, visibleIn } from '../config/room'
 import { handHover } from '../hands/handTracker'
 
-const CUT_HEIGHT = 0.12 // fraction of wall height left when cut away
+export const CUT_HEIGHT = 0.12 // fraction of wall height left when cut away
 const CUT_THRESHOLD = 0.3 // how far the camera must be "behind" a wall before it folds
 const SELECT_COLOR = '#9ec5ff' // agora. light blue: a thin line on the dark stage
 const HOVER_COLOR = '#8f8c86'
@@ -29,30 +29,31 @@ const WORLD_UV = [1, 1] // the model's UVs are in metres (see useHouseModel)
 
 const toCamera = new THREE.Vector3()
 
-// How tall a piece of wall stands (1) or folds down (CUT_HEIGHT), on the
-// storey of the room in focus (elsewhere it stands):
+// How tall a wall stands (1) or folds down (CUT_HEIGHT), on the storey of
+// the room in focus (elsewhere it stands). A part faces one way (fold.normal):
 //   a wall of the room in focus folds when the camera is behind it (outside
 //     the room), so the camera looks in over it;
-//   another room's inside wall folds, so the room in focus stands out;
-//   another room's outer wall folds when the camera is outside it.
+//   a façade folds when the camera is in front of it (outside), and so does
+//     another room's wall on the outside of the house (fold.outer), so the
+//     two faces of an outer wall go down together;
+//   another room's inside wall folds, so the room in focus stands out.
 function foldTarget(fold, level, focusRoomId, camera) {
   if (level !== focusLevelOf(focusRoomId)) return 1
   toCamera.set(camera.position.x - fold.centre[0], 0, camera.position.z - fold.centre[1]).normalize()
-  const towards = ([x, z]) => toCamera.x * x + toCamera.z * z
-  const mine = fold.sides.find((s) => s.owner === focusRoomId)
-  if (mine) return towards(mine.normal) < -CUT_THRESHOLD ? CUT_HEIGHT : 1
-  const outside = fold.sides.find((s) => s.owner === OUTSIDE_ID)
-  if (!outside) return CUT_HEIGHT
-  return towards(outside.normal) > CUT_THRESHOLD ? CUT_HEIGHT : 1
+  const facing = toCamera.x * fold.normal[0] + toCamera.z * fold.normal[1]
+  if (fold.owner === focusRoomId) return facing < -CUT_THRESHOLD ? CUT_HEIGHT : 1
+  if (fold.owner === OUTSIDE_ID) return facing > CUT_THRESHOLD ? CUT_HEIGHT : 1
+  if (!fold.outer) return CUT_HEIGHT
+  return facing < -CUT_THRESHOLD ? CUT_HEIGHT : 1
 }
 
 export function Surface({ surface, parts, definition, selected, onSelect, focusRoomId }) {
   const material = useSurfaceMaterial(definition, WORLD_UV)
 
   // Its outline: the line drawing while it's blank, the hover and selection
-  // line once it's filled in. A wall's side brings its own (useHouseModel.js).
+  // line once it's filled in.
   const blank = !!definition.blank
-  const outlines = useMemo(() => parts.map((p) => p.geometry.userData.outline ?? blueprintEdges(p.geometry)), [parts])
+  const outlines = useMemo(() => parts.map((p) => blueprintEdges(p.geometry)), [parts])
 
   // When the material changes, keep the old one around just long enough to fade it out.
   const [shown, setShown] = useState(definition)
