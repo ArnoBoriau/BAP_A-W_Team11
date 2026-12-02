@@ -17,12 +17,7 @@ import { OUTSIDE_ID, SURFACES_BY_ID } from '../config/room'
 import { useGame } from '../state/GameState'
 import { isFinished, turnRoom } from '../state/game'
 import { swatchStyle } from './swatch'
-
-const CONTROLS = [
-  ['Pinch and move', 'Turn the house'],
-  ['Scroll', 'Look closer'],
-  ['Pinch', 'Choose a part'],
-]
+import { Controls } from './Controls'
 
 export function PlacePanel({ selection }) {
   const { game } = useGame()
@@ -46,14 +41,7 @@ export function PlacePanel({ selection }) {
       </header>
       {placing && <Materials selection={selection} />}
       <div className="place__action">{placing ? <Confirm selection={selection} /> : <Waiting />}</div>
-      <dl className="controls" aria-label="How to move around">
-        {CONTROLS.map(([how, what]) => (
-          <div key={how}>
-            <dt>{how}</dt>
-            <dd>{what}</dd>
-          </div>
-        ))}
-      </dl>
+      <Controls for="house" />
     </>
   )
 }

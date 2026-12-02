@@ -234,6 +234,12 @@ button.place__card {
   font-size: 0.9375rem;
 }
 
+/* In the picker's bottom bar (GiveScreen.jsx): in the row, not over it. */
+.controls--inline {
+  position: static;
+  flex: none;
+}
+
 /* Finish grid */
 .finishes {
   display: grid;

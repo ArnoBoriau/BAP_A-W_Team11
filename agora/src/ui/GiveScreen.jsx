@@ -20,6 +20,7 @@ import { CATEGORIES_BY_ID } from '../config/categories'
 import { useGame } from '../state/GameState'
 import { dealOffer, materialsWord, picksFor, turnRoom } from '../state/game'
 import { fitsLabel, swatchStyle } from './swatch'
+import { Controls } from './Controls'
 
 export function GiveScreen() {
   const { game } = useGame()
@@ -98,6 +99,7 @@ function Picker() {
       </div>
 
       <footer className="give__bar">
+        <Controls for="picker" />
         <div className="give__picked" aria-live="polite">
           {chosen.length === 0 ? (
             <span className="give__hint">

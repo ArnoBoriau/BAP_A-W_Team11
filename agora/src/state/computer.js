@@ -6,8 +6,14 @@
 import { activePlayer, fits, offerFor, picksFor, shownMaterialId, turnRoom } from './game'
 import { SURFACES } from '../config/room'
 import { MATERIALS_BY_ID } from '../config/materials'
+import { REVEAL_MS } from '../ui/useInterlude'
 
 export const THINK_MS = [1200, 2400] // min, max pause before a move
+// Choosing the next material right after it placed one: the player first
+// watches where it went (the reveal, REVEAL_MS), then the computer takes as
+// long as a person would to choose, so its material doesn't arrive while the
+// player is still looking at the last one.
+export const CHOOSE_MS = [REVEAL_MS + 3000, REVEAL_MS + 6000]
 
 export function computerMove(game, player) {
   if (activePlayer(game) !== player) return null
