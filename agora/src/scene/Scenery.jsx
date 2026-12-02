@@ -1,8 +1,7 @@
 // Everything in the model that isn't a surface (stairs, railings, posts;
-// furniture is a surface, see config/room.js): always the line drawing,
-// quieter than the house itself, never filled in and never selectable. One
-// merged mesh and one set of lines per storey, so the pieces cost a few draw
-// calls.
+// furniture is a surface, see config/room.js): always white plaster, never
+// filled in and never selectable. One merged mesh per storey, so the pieces
+// cost a few draw calls.
 // A wall's doors and curtains are scenery too, but drawn with their wall
 // (Surface.jsx), so they fold down with it. The tops of a storey's walls
 // (WallCore_…) go down too, on the storey in focus, where the walls fold.
@@ -13,14 +12,10 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { LEVELS, SCENERY, focusLevelOf, visibleIn } from '../config/room'
 import { CUT_HEIGHT } from './Surface'
-import { LINE_COLOR, createBlueprintMaterial } from './blueprintMaterial'
-
-const EDGE_ANGLE = 30 // degrees: softer bevels don't get a line
-const LINE_OPACITY = 0.45
+import { createPlasterMaterial } from './plasterMaterial'
 
 // One look for all scenery, shared (lives as long as the page).
-const FACES = createBlueprintMaterial()
-const LINES = new THREE.LineBasicMaterial({ color: LINE_COLOR, transparent: true, opacity: LINE_OPACITY, toneMapped: false })
+const PLASTER = createPlasterMaterial()
 
 export function Scenery({ geometries, focusRoomId }) {
   const levels = useMemo(
@@ -59,27 +54,14 @@ function WallTops({ geometries, down }) {
   )
 }
 
-// Some pieces of scenery, merged into one drawing. Pass a stable array.
+// Some pieces of scenery, merged into one mesh. Pass a stable array.
 export function SceneryParts({ geometries }) {
-  const drawing = useMemo(() => {
-    if (!geometries.length) return null
-    const merged = mergeGeometries(geometries.map((g) => (g.index ? g.toNonIndexed() : g)))
-    return { merged, edges: new THREE.EdgesGeometry(merged, EDGE_ANGLE) }
-  }, [geometries])
-
-  useEffect(
-    () => () => {
-      drawing?.merged.dispose()
-      drawing?.edges.dispose()
-    },
-    [drawing],
+  const merged = useMemo(
+    () => (geometries.length ? mergeGeometries(geometries.map((g) => (g.index ? g.toNonIndexed() : g))) : null),
+    [geometries],
   )
+  useEffect(() => () => merged?.dispose(), [merged])
 
-  if (!drawing) return null
-  return (
-    <>
-      <mesh geometry={drawing.merged} material={FACES} raycast={() => null} />
-      <lineSegments geometry={drawing.edges} material={LINES} raycast={() => null} />
-    </>
-  )
+  if (!merged) return null
+  return <mesh geometry={merged} material={PLASTER} castShadow receiveShadow raycast={() => null} />
 }

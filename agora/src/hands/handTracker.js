@@ -6,6 +6,7 @@
 //   hand in view       move the cursor
 //   pinch + release    tap: press the button / select the part under the cursor
 //   pinch + drag       orbit the camera
+//   fist + move        pan the camera (grab the house and move it)
 //
 // Zoom is not a hand gesture yet (room-orbiter zoomed with two pinching hands;
 // that still needs a fix). Scroll / trackpad pinch still zoom.
@@ -23,6 +24,12 @@ const INDEX_MCP = 5
 const INDEX_TIP = 8
 const MIDDLE_MCP = 9
 const PINKY_MCP = 17
+const FINGERS = [
+  [INDEX_TIP, INDEX_MCP],
+  [12, MIDDLE_MCP],
+  [16, 13],
+  [20, PINKY_MCP],
+]
 
 export const handInput = {
   status: 'off', // off | loading | ready | error
@@ -30,9 +37,10 @@ export const handInput = {
   present: false, // is a hand in view (and this window focused)
   cursor: { x: 0, y: 0 }, // viewport px
   pinching: false,
+  fist: false,
   hand: null, // raw landmarks (mirrored, 0..1)
   stats: { fps: 0, inferenceMs: 0 },
-  // Current gesture: none | pinch (may become a tap) | drag. Readers compare
+  // Current gesture: none | pinch (may become a tap) | drag | grab (a fist). Readers compare
   // `id` to notice a new gesture starting.
   gesture: { id: 0, kind: 'none', start: { x: 0, y: 0 } },
 }
@@ -177,13 +185,20 @@ function updateStats(now, inferenceMs) {
 const filterX = oneEuro()
 const filterY = oneEuro()
 let pinched = false
+let fist = false
+// After a fist, a pinch only counts once thumb and index have come apart:
+// opening a fist passes through a pinch, and that's no tap.
+let pinchLocked = false
 
 // No hand (or not our window): drop everything, a half-done pinch is not a tap.
 function lose() {
   handInput.present = false
   handInput.pinching = false
+  handInput.fist = false
   handInput.hand = null
   pinched = false
+  fist = false
+  pinchLocked = false
   filterX.reset()
   filterY.reset()
   handInput.gesture.kind = 'none'
@@ -202,11 +217,28 @@ function update(result, aspect) {
   handInput.cursor = { x: filterX(raw.x, now), y: filterY(raw.y, now) }
   handInput.present = true
 
+  const g = handInput.gesture
+  const curl = curlRatio(hand, aspect)
+  fist = fist ? curl < HANDS.fistOff : curl < HANDS.fistOn
+  handInput.fist = fist
+  if (fist) {
+    // A fist ends a pinch or an orbit without a tap, and grabs.
+    if (g.kind !== 'grab') beginGesture('grab')
+    pinched = false
+    pinchLocked = true
+    handInput.pinching = false
+    return
+  }
+  if (g.kind === 'grab') endGesture()
+
   const ratio = pinchRatio(hand, aspect)
   pinched = pinched ? ratio < HANDS.pinchOff : ratio < HANDS.pinchOn
+  if (pinchLocked) {
+    if (ratio < HANDS.pinchOff) pinched = false
+    else pinchLocked = false
+  }
   handInput.pinching = pinched
 
-  const g = handInput.gesture
   if (pinched && g.kind === 'none') beginGesture('pinch')
   else if (!pinched && g.kind !== 'none') endGesture()
   else if (g.kind === 'pinch' && movedFromStart() > HANDS.tapMaxMove) {
@@ -247,6 +279,14 @@ function palm(h) {
 function pinchRatio(h, aspect) {
   const d = (a, b) => Math.hypot((a.x - b.x) * aspect, a.y - b.y)
   return d(h[THUMB_TIP], h[INDEX_TIP]) / Math.max(d(h[WRIST], h[MIDDLE_MCP]), 1e-6)
+}
+
+// How curled the four fingers are: each tip's distance to the wrist over its
+// knuckle's, averaged. Open hand about 2, fist about 1.
+function curlRatio(h, aspect) {
+  const d = (a, b) => Math.hypot((a.x - b.x) * aspect, a.y - b.y)
+  const ratios = FINGERS.map(([tip, mcp]) => d(h[tip], h[WRIST]) / Math.max(d(h[mcp], h[WRIST]), 1e-6))
+  return ratios.reduce((s, r) => s + r, 0) / ratios.length
 }
 
 // Camera space (0..1) → viewport px, through the active area.

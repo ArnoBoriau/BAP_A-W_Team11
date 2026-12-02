@@ -234,6 +234,57 @@ button.place__card {
   font-size: 0.9375rem;
 }
 
+/* Left, halfway down: the floor you look at (ui/FloorButtons.jsx; the
+   wireframe's layout in the black box style: panels like the controls,
+   square buttons, uppercase labels). Big enough for a pinch. */
+.floors {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.floors__pill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.625rem;
+  background: var(--panel);
+  backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--line);
+}
+
+.floors__button {
+  width: 7rem;
+  height: 4.5rem;
+  padding: 0;
+  border: none;
+  background: var(--surface-3);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background 0.15s;
+}
+
+.floors__button:not(:disabled):hover,
+.floors__button[data-hand-hover] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.floors__button:disabled {
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* In the picker's bottom bar (GiveScreen.jsx): in the row, not over it. */
 .controls--inline {
   position: static;

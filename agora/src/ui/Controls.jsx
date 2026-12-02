@@ -5,6 +5,7 @@
 const ROWS = {
   house: [
     ['Pinch and move', 'Turn the house'],
+    ['Fist and move', 'Move the house'],
     ['Scroll', 'Look closer'],
     ['Pinch', 'Choose a part'],
   ],

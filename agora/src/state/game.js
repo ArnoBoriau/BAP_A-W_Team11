@@ -6,15 +6,12 @@
 //      OFFER (4) the game deals them this turn (a full-screen picker: the giver
 //      doesn't see the room). See "The offer" below.
 //   2. the "placer" gets those materials, uses ONE of them and chooses where
-//      it goes in the room
-// The house starts as a drawing: no surface is filled in. The game works
-// through it room per room, in plan order and then the outside: it stays in a
-// room until every surface there is filled in, then moves on (see turnRoom).
-// When the outside is done too, the house is finished.
-// The giver knows which room the materials are for, the placer places one there.
+//      it goes: any part of the house, on any floor or outside
+// The house starts as a drawing: no surface is filled in. Once every surface
+// is, the house is finished (see isFinished).
 // Then the roles swap and the next turn starts (see SWAP_ROLES).
 
-import { AREAS, DEFAULT_GLAZING, DEFAULT_ROOM_CONFIG, SURFACES, SURFACES_BY_ID, overlaps } from '../config/room'
+import { DEFAULT_GLAZING, DEFAULT_ROOM_CONFIG, SURFACES, SURFACES_BY_ID, overlaps } from '../config/room'
 import { MATERIALS, MATERIALS_BY_ID } from '../config/materials'
 import { CATEGORIES } from '../config/categories'
 import { createRandom, hashSeed } from '../particles/engine/random'
@@ -76,15 +73,10 @@ export const placerOf = (game) => other(game.giver)
 // finish; null while it isn't filled in yet.
 export const shownMaterialId = ({ config, glazing }, surfaceId) => glazing[surfaceId] ?? config[surfaceId] ?? null
 
-// The surfaces of an area that aren't filled in yet.
-export const blanksIn = (game, areaId) =>
-  SURFACES.filter((s) => s.roomId === areaId && !shownMaterialId(game, s.id))
+// The surfaces that aren't filled in yet.
+export const blanks = (game) => SURFACES.filter((s) => !shownMaterialId(game, s.id))
 
-// The room this turn is about: the first one (plan order, then the outside)
-// that still has surfaces to fill in. null once the whole house is done.
-export const turnRoom = (game) => AREAS.find((area) => blanksIn(game, area.id).length > 0) ?? null
-
-export const isFinished = (game) => turnRoom(game) === null
+export const isFinished = (game) => blanks(game).length === 0
 
 // Glass from another room in the same wall (e.g. a window seen from the
 // façade side): a finish here goes around it, but there's no room for a
@@ -104,11 +96,10 @@ export function fits(game, material, surface) {
   return !(material.through && glassFromElsewhere(game, surface))
 }
 
-// Can this material go anywhere in this turn's room? (The giver only gets to
-// give materials the placer can actually use.)
-export function fitsRoom(game, material) {
-  const room = turnRoom(game)
-  return !!room && SURFACES.some((s) => s.roomId === room.id && fits(game, material, s))
+// Can this material go anywhere in the house? (The giver only gets to give
+// materials the placer can actually use.)
+export function fitsHouse(game, material) {
+  return !isFinished(game) && SURFACES.some((s) => fits(game, material, s))
 }
 
 // What a house looks like after a material goes on a surface. Pure; used for
@@ -136,7 +127,7 @@ export function applyPlacement({ config, glazing }, surfaceId, materialId) {
 //     offered goes to the back, and only comes back once the others in its
 //     category have been offered too. Offered is what counts, not picked, and
 //     a material already in the house can be offered again later.
-//   - only materials that fit somewhere in this turn's room
+//   - only materials that fit somewhere in the house
 // Ties (all never offered, at the start) are broken by a random number seeded
 // with the game's seed and the round, so it's a pure function of the game:
 // both windows, and the reducer checking the move, deal the same four.
@@ -151,7 +142,7 @@ export function dealOffer(game) {
       .sort((a, b) => a[0] - b[0] || a[1] - b[1])
       .map(([, , x]) => x)
 
-  const usable = MATERIALS.filter((m) => fitsRoom(game, m))
+  const usable = MATERIALS.filter((m) => fitsHouse(game, m))
   const inCategory = (category) => usable.filter((m) => m.categories.includes(category))
   const categories = byAge(
     CATEGORIES.map((c) => c.id).filter((c) => inCategory(c).length > 0),
@@ -166,7 +157,7 @@ export function dealOffer(game) {
     const [material] = byAge(inCategory(category).filter((m) => !taken(m)), seen.materials, (m) => m.id)
     if (material) offer.push({ materialId: material.id, category })
   }
-  // Fewer categories than OFFER fit this room: fill up with the longest-unseen of the rest.
+  // Fewer categories than OFFER fit: fill up with the longest-unseen of the rest.
   for (const material of byAge(usable.filter((m) => !taken(m)), seen.materials, (m) => m.id)) {
     if (offer.length === OFFER) break
     offer.push({ materialId: material.id, category: material.category })
@@ -180,7 +171,7 @@ export function dealOffer(game) {
 export const offerFor = (game) => dealOffer(game).map((o) => o.materialId)
 
 // How many materials the giver sends this turn: PICKS, or fewer if the offer
-// is smaller (fewer materials fit the turn's room).
+// is smaller (fewer materials fit).
 export const picksFor = (game) => Math.min(PICKS, offerFor(game).length)
 
 // Who has to act right now (nobody once the house is finished).
@@ -217,7 +208,7 @@ export function reducer(game, action) {
       if (game.phase !== 'place' || action.player !== placer) return game
       if (!game.materialIds.includes(action.materialId)) return game
       const surface = SURFACES_BY_ID[action.surfaceId]
-      if (!surface || surface.roomId !== turnRoom(game)?.id) return game
+      if (!surface) return game
       if (!fits(game, MATERIALS_BY_ID[action.materialId], surface)) return game
       // Placing the material ends the turn.
       return {

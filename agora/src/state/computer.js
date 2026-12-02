@@ -3,7 +3,7 @@
 // or null when it isn't its turn. GameState.jsx dispatches it after a short
 // "thinking" pause.
 
-import { activePlayer, fits, offerFor, picksFor, shownMaterialId, turnRoom } from './game'
+import { activePlayer, fits, offerFor, picksFor, shownMaterialId } from './game'
 import { SURFACES } from '../config/room'
 import { MATERIALS_BY_ID } from '../config/materials'
 import { REVEAL_MS } from '../ui/useInterlude'
@@ -27,11 +27,10 @@ export function computerMove(game, player) {
     return { type: 'sendMaterials', player, materialIds }
   }
 
-  // One of the materials it got, somewhere in this turn's room where it fits:
+  // One of the materials it got, somewhere in the house where it fits:
   // a surface that isn't filled in yet if there is one, else one it actually changes.
-  const room = turnRoom(game).id
   const options = game.materialIds.flatMap((materialId) =>
-    SURFACES.filter((s) => s.roomId === room && fits(game, MATERIALS_BY_ID[materialId], s)).map((s) => ({ materialId, s })),
+    SURFACES.filter((s) => fits(game, MATERIALS_BY_ID[materialId], s)).map((s) => ({ materialId, s })),
   )
   const blanks = options.filter(({ s }) => !shownMaterialId(game, s.id))
   const changes = options.filter(({ materialId, s }) => shownMaterialId(game, s.id) !== materialId)
