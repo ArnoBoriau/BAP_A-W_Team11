@@ -25,7 +25,7 @@
 //                            differ only in their number are one set and get
 //                            one material together (all six dining chairs).
 // What's left (doors, curtains, stairs, railings, posts) is scenery: always
-// drawn as the line drawing, never filled in.
+// drawn in white plaster, never filled in.
 //
 // A part can be filled in anywhere, any turn. The rooms (AREAS) are for the
 // camera and for what folds and hides around the room in focus.
@@ -466,7 +466,7 @@ export function placeName(surface) {
   return `the ${surface.label.toLowerCase()}`
 }
 
-// Each surface's own finish. The house starts as a blueprint: nothing filled in
+// Each surface's own finish. The house starts as white plaster: nothing filled in
 // yet (null), the players fill it in room by room. Glass isn't in here: see
 // DEFAULT_GLAZING.
 export const DEFAULT_ROOM_CONFIG = Object.fromEntries(SURFACES.map((s) => [s.id, null]))

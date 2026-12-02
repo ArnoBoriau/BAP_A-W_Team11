@@ -22,8 +22,8 @@
 //                         through both halves of the wall and fills it (see
 //                         DEFAULT_GLAZING in room.js)
 //
-// A surface nobody has filled in yet shows BLANK: an architectural line
-// drawing of the house in 3D (scene/blueprintMaterial.js). It isn't in MATERIALS, so
+// A surface nobody has filled in yet shows BLANK: white plaster, like an
+// architect's white model (scene/plasterMaterial.js). It isn't in MATERIALS, so
 // it can't be given or placed.
 
 import { CATEGORIES } from './categories'
@@ -94,8 +94,7 @@ export const BLANK = {
   blank: true,
   appliesTo: [],
   pattern: null,
-  castShadow: false,
-  swatch: '#141413', // the dark face of the line drawing; the swatch's rule draws its outline
+  swatch: '#e4e0d8', // the plaster (PLASTER_COLOR)
 }
 
 // A surface's material by id; no id (not filled in yet) is BLANK.

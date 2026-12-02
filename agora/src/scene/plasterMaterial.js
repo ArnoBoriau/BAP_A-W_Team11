@@ -1,51 +1,60 @@
-// The look of a surface nobody has filled in yet (BLANK in config/materials.js):
-// a clean architectural line drawing of the house in 3D, drawn in light on the
-// A@W black box. Dark faces, no texture and no shading, with crisp off-white
-// outlines (drawn in Surface.jsx) and the light wall tops of a section cut.
-// The faces are see-through: lines behind them show through, faded, like a
-// drawing on tracing paper.
+// The look of a surface nobody has filled in yet (BLANK in config/materials.js),
+// and of the scenery (furniture without a material, stairs, railings): white
+// plaster, like an architect's white model. Opaque and matte, lit and shadowed
+// like the finished parts, with a faint grain so it reads as plaster and not
+// as flat paint. No outlines: only the part you point at or picked gets one
+// (Surface.jsx), so the house stays calm.
 
 import * as THREE from 'three'
 
-export const LINE_COLOR = '#edeae4'
-export const LINE_WIDTH = 1.25 // pixels
-const FACE_OPACITY = 0.6 // 1 = solid, lower = more see-through
+export const PLASTER_COLOR = '#e4e0d8'
+const GRAIN_METRES = 0.5 // one repeat of the grain (the model's UVs are in metres)
+const GRAIN_BUMP = 0.6
 
-export function createBlueprintMaterial(overrides) {
-  return new THREE.MeshBasicMaterial({
-    color: '#141413',
-    toneMapped: false, // keeps its exact tone under the scene's tone mapping
-    transparent: true,
-    opacity: FACE_OPACITY,
-    depthWrite: false, // lines behind it stay visible through it
-    // Pushed back a hair, so the outlines on its edges never sink into it.
-    polygonOffset: true,
-    polygonOffsetFactor: 1,
-    polygonOffsetUnits: 1,
+export function createPlasterMaterial(overrides) {
+  return new THREE.MeshStandardMaterial({
+    color: PLASTER_COLOR,
+    roughness: 0.92,
+    metalness: 0,
+    envMapIntensity: 0.6,
+    bumpMap: grain(),
+    bumpScale: GRAIN_BUMP,
     ...overrides,
-    userData: { baseOpacity: FACE_OPACITY }, // the fade (Surface.jsx) fades from here
+    userData: { baseOpacity: 1 }, // the fade (Surface.jsx) fades from here
   })
 }
 
-// A blank surface's outline, as line segments ([x, y, z] pairs). For a wall,
-// without the edges on its back face: every wall is two half-thickness slabs
-// that meet on the wall's centre line, and the line between them isn't part
-// of the drawing.
+// Soft noise, made once and shared by every plaster surface.
+let grainTexture = null
+function grain() {
+  if (grainTexture) return grainTexture
+  const size = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')
+  const image = ctx.createImageData(size, size)
+  for (let i = 0; i < size * size; i++) {
+    const v = 118 + Math.random() * 20
+    image.data.set([v, v, v, 255], i * 4)
+  }
+  ctx.putImageData(image, 0, 0)
+  // blur it a little: plaster is grainy, not speckled
+  ctx.filter = 'blur(1px)'
+  ctx.drawImage(canvas, 0, 0)
+  grainTexture = new THREE.CanvasTexture(canvas)
+  grainTexture.wrapS = grainTexture.wrapT = THREE.RepeatWrapping
+  grainTexture.repeat.set(1 / GRAIN_METRES, 1 / GRAIN_METRES)
+  return grainTexture
+}
+
+// A part's outline (hover, selection), as line segments ([x, y, z] pairs).
 // `angle`: the least bend (degrees) that gets a line; furniture uses more, so
 // its rounded bevels don't turn into a scribble.
-export function blueprintEdges(geometry, { wall = false, angle = 15 } = {}) {
+export function outlineEdges(geometry, { angle = 15 } = {}) {
   const edges = new THREE.EdgesGeometry(geometry, angle)
   const from = edges.attributes.position.array
   edges.dispose()
-  let back = -Infinity
-  if (wall) {
-    geometry.computeBoundingBox()
-    back = geometry.boundingBox.min.z
-  }
   const points = []
-  for (let i = 0; i < from.length; i += 6) {
-    const onBack = Math.abs(from[i + 2] - back) < 1e-4 && Math.abs(from[i + 5] - back) < 1e-4
-    if (!onBack) points.push([from[i], from[i + 1], from[i + 2]], [from[i + 3], from[i + 4], from[i + 5]])
-  }
+  for (let i = 0; i < from.length; i += 6) points.push([from[i], from[i + 1], from[i + 2]], [from[i + 3], from[i + 4], from[i + 5]])
   return points
 }

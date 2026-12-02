@@ -4,13 +4,13 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { getPatternTexture } from '../textures/patterns'
-import { createBlueprintMaterial } from './blueprintMaterial'
+import { createPlasterMaterial } from './plasterMaterial'
 
 // `overrides` are extra material parameters (e.g. transparency for a fade);
 // pass a stable object, it is part of the memo key.
 export function useSurfaceMaterial(definition, [width, height], overrides) {
   const material = useMemo(() => {
-    if (definition.blank) return createBlueprintMaterial(overrides) // not filled in yet
+    if (definition.blank) return createPlasterMaterial(overrides) // not filled in yet: white plaster
     const MaterialClass = definition.physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial
     const material = new MaterialClass({ envMapIntensity: 0.9, ...definition.props, ...overrides })
 

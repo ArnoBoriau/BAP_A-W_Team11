@@ -24,7 +24,7 @@ what it is, so one mesh is one surface and the code doesn't cut or split anythin
 | `Floor_Ground_Slab`, `Floor_Upper_Slab` | the outside: foundation, canopy (the slabs under the room floors) |
 | `Roof`, `Parapet_Roof_*`, `Porch_*` + `Steps_Front_*`, `Terrace_Patio` | the outside: roof, parapets, porch, terrace |
 | furniture: everything else that isn't below (`Dining_Chair_O1`, `Kids_Bed`, `Outdoor_Table`…) | a surface in the room it stands in (outside when it's in none) that takes any material; pieces whose names differ only in their number (`Dining_Chair_O1` … `_W3`, `Kitchen_Stool_1` … `_3`) are one set and get one material together |
-| `Door_*`, `Curtain_*`, `Blind_*`, `Stairs*`, `Stairwell_*`, `Balcony_*`, `Support_Post_*` | scenery: always the line drawing; doors and curtains go with the nearest room wall and fold with it |
+| `Door_*`, `Curtain_*`, `Blind_*`, `Stairs*`, `Stairwell_*`, `Balcony_*`, `Support_Post_*` | scenery: always white plaster; doors and curtains go with the nearest room wall and fold with it |
 | `Ground_Terrain`, `Unused_Hidden_Block` | left out (the house stands on the plinth) |
 
 Room names in `Floor_`, `Wall_`, `Window_` and `Glass_` must match (`KidsRoom` everywhere). A new
@@ -84,7 +84,7 @@ tracker (presence, the figure) each run their own model on the same camera.
 v3 is v2 with the A@W look of our styleboard: the black box (near-black page, off-white text, thin
 rules, square shapes), agora. blue for the one action and the active turn, uppercase Poppins for
 titles and labels, Manrope for running text (bundled with `@fontsource`, so it works offline at the
-event). The house is a line drawing in light on the dark stage. The tokens match `BAP11_blog`
+event). The house is white plaster (an architect's white model) on the dark stage; only the part you point at or picked gets an outline. The tokens match `BAP11_blog`
 (`src/styles/global.css`).
 
 ### The flow (from the designer's wireframes)
