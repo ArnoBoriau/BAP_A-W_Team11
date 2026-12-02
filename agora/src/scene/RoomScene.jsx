@@ -20,7 +20,7 @@ const SHADOW_REACH = Math.max(FOOTPRINT.width, FOOTPRINT.depth) / 2 + 4 // metre
 // sidePanel: the room is centred in the space next to the player's side panel
 // (off for dev mode, which has no panel).
 // view: { id, n } chosen with the floor buttons (config/room.js VIEWS), or null to follow focusId.
-export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, active = true, sidePanel = true }) {
+export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, hint = false, active = true, sidePanel = true }) {
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
@@ -46,6 +46,7 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
           selectedId={selectedId}
           onSelect={onSelect}
           canSelect={canSelect}
+          hint={hint}
           focusRoomId={view?.id ?? SURFACES_BY_ID[focusId]?.roomId}
         />
       </Suspense>

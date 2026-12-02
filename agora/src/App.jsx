@@ -36,6 +36,8 @@ import { useInterlude } from './ui/useInterlude'
 import { Notices } from './ui/Notices'
 import { HandInput } from './hands/HandInput'
 
+const HINT_AFTER_MS = 12000 // nothing picked this long: the empty parts pulse
+
 const params = new URLSearchParams(location.search)
 const player = params.get('player')?.toUpperCase()
 const screen = params.get('screen')
@@ -90,6 +92,18 @@ function PlayerScreen({ player }) {
     if (placing) preview({ round: game.round, materialId: mine.materialId, surfaceId: selectedId })
   }, [preview, placing, game.round, mine.materialId, selectedId])
 
+  // Nothing picked for a while: the empty parts the material fits start to
+  // pulse (Surface.jsx), so a missing one is easy to find. Picking a part
+  // stops it; the next turn starts the wait again.
+  const [hintRound, setHintRound] = useState(-1)
+  const waiting = placing && !!material && !selectedId
+  useEffect(() => {
+    if (!waiting) return
+    const timer = setTimeout(() => setHintRound(game.round), HINT_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [waiting, game.round])
+  const hint = waiting && hintRound === game.round
+
   // Preview the chosen material on the selected surface.
   const house = material && selectedId ? applyPlacement(game, selectedId, material.id) : game
 
@@ -143,6 +157,7 @@ function PlayerScreen({ player }) {
           view={view}
           onSelect={placing && live ? selection.chooseSurface : undefined}
           canSelect={canSelect}
+          hint={hint}
         />
       </div>
       {!step && (

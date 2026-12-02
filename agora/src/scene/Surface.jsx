@@ -23,6 +23,9 @@ const CUT_THRESHOLD = 0.3 // how far the camera must be "behind" a wall before i
 const SELECT_COLOR = '#0072b6' // agora. blue: reads on the white plaster and on the dark stage
 const HOVER_COLOR = '#6f6c66'
 const FADE_SECONDS = 0.6
+const HINT_COLOR = '#0072b6' // agora. blue
+const HINT_STRENGTH = 0.6 // emissive at the top of a pulse
+const HINT_SECONDS = 1.8 // one pulse
 const FURNITURE_EDGE_ANGLE = 30 // degrees: rounded furniture gets fewer lines
 // The fading copy is drawn over the surface, pulled a hair towards the camera.
 const FADE_MATERIAL = { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }
@@ -48,8 +51,25 @@ function foldTarget(fold, level, focusRoomId, camera) {
   return facing < -CUT_THRESHOLD ? CUT_HEIGHT : 1
 }
 
-export function Surface({ surface, parts, definition, selected, onSelect, focusRoomId }) {
+export function Surface({ surface, parts, definition, selected, onSelect, focusRoomId, hint = false }) {
   const material = useSurfaceMaterial(definition, WORLD_UV)
+
+  // A hint (nothing picked for a while, see App.jsx): the empty parts glow
+  // softly in agora. blue, all in step, so the missing ones are easy to find.
+  const glowing = useRef(null)
+  useEffect(() => {
+    glowing.current = material
+  }, [material])
+  useFrame(({ clock }) => {
+    const m = glowing.current
+    if (!m?.emissive) return
+    if (!hint) {
+      if (m.emissiveIntensity !== 0) m.emissiveIntensity = 0
+      return
+    }
+    m.emissive.set(HINT_COLOR)
+    m.emissiveIntensity = HINT_STRENGTH * (0.5 - 0.5 * Math.cos((clock.elapsedTime * 2 * Math.PI) / HINT_SECONDS))
+  })
 
   // Its outline: only while you point at it or picked it.
   const angle = surface.kind === 'furniture' ? FURNITURE_EDGE_ANGLE : undefined

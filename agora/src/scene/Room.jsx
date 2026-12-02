@@ -18,6 +18,7 @@ export function Room({
   selectedId,
   onSelect,
   canSelect = () => true,
+  hint = false,
   focusRoomId,
   ...groupProps
 }) {
@@ -32,6 +33,7 @@ export function Room({
           definition={materialOf(glazing[surface.id] ?? config[surface.id])}
           selected={surface.id === selectedId}
           onSelect={canSelect(surface) ? onSelect : undefined}
+          hint={hint && !config[surface.id] && !glazing[surface.id] && canSelect(surface)}
           focusRoomId={focusRoomId}
         />
       ))}
