@@ -1,5 +1,5 @@
 // One configurable element of the house: a room's side of a wall, a façade,
-// a floor, a window, the roof… drawn from its parts in the designer's model
+// a floor, a window, the roof, a piece (or set) of furniture… drawn from its parts in the designer's model
 // (see config/room.js), already in world space (useHouseModel.js).
 // A part folds down with its piece of wall in the cutaway (see foldTarget)
 // and is hidden with the storeys above the room in focus (visibleIn).
@@ -23,6 +23,7 @@ const CUT_THRESHOLD = 0.3 // how far the camera must be "behind" a wall before i
 const SELECT_COLOR = '#9ec5ff' // agora. light blue: a thin line on the dark stage
 const HOVER_COLOR = '#8f8c86'
 const FADE_SECONDS = 0.6
+const FURNITURE_EDGE_ANGLE = 30 // degrees, as the scenery's (Scenery.jsx)
 // The fading copy is drawn over the surface, pulled a hair towards the camera.
 const FADE_MATERIAL = { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }
 const WORLD_UV = [1, 1] // the model's UVs are in metres (see useHouseModel)
@@ -53,7 +54,8 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
   // Its outline: the line drawing while it's blank, the hover and selection
   // line once it's filled in.
   const blank = !!definition.blank
-  const outlines = useMemo(() => parts.map((p) => blueprintEdges(p.geometry)), [parts])
+  const angle = surface.kind === 'furniture' ? FURNITURE_EDGE_ANGLE : undefined
+  const outlines = useMemo(() => parts.map((p) => blueprintEdges(p.geometry, { angle })), [parts, angle])
 
   // When the material changes, keep the old one around just long enough to fade it out.
   const [shown, setShown] = useState(definition)

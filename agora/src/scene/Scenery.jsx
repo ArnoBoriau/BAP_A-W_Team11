@@ -1,7 +1,8 @@
-// Everything in the model that isn't a surface (furniture, stairs,
-// railings…): always the line drawing, quieter than the house itself, never
-// filled in and never selectable. One merged mesh and one set of lines per
-// storey, so the ~100 pieces cost a few draw calls.
+// Everything in the model that isn't a surface (stairs, railings, posts;
+// furniture is a surface, see config/room.js): always the line drawing,
+// quieter than the house itself, never filled in and never selectable. One
+// merged mesh and one set of lines per storey, so the pieces cost a few draw
+// calls.
 // A wall's doors and curtains are scenery too, but drawn with their wall
 // (Surface.jsx), so they fold down with it. The tops of a storey's walls
 // (WallCore_…) go down too, on the storey in focus, where the walls fold.

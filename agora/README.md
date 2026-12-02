@@ -23,7 +23,8 @@ what it is, so one mesh is one surface and the code doesn't cut or split anythin
 | `WallCore_Ground`, `WallCore_Upper` | the tops of a storey's walls: scenery, down with the walls on the storey in focus |
 | `Floor_Ground_Slab`, `Floor_Upper_Slab` | the outside: foundation, canopy (the slabs under the room floors) |
 | `Roof`, `Parapet_Roof_*`, `Porch_*` + `Steps_Front_*`, `Terrace_Patio` | the outside: roof, parapets, porch, terrace |
-| everything else (furniture, doors, curtains, stairs…) | scenery: always the line drawing; doors and curtains go with the nearest room wall and fold with it |
+| furniture: everything else that isn't below (`Dining_Chair_O1`, `Kids_Bed`, `Outdoor_Table`…) | a surface in the room it stands in (outside when it's in none) that takes any material; pieces whose names differ only in their number (`Dining_Chair_O1` … `_W3`, `Kitchen_Stool_1` … `_3`) are one set and get one material together |
+| `Door_*`, `Curtain_*`, `Blind_*`, `Stairs*`, `Stairwell_*`, `Balcony_*`, `Support_Post_*` | scenery: always the line drawing; doors and curtains go with the nearest room wall and fold with it |
 | `Ground_Terrain`, `Unused_Hidden_Block` | left out (the house stands on the plinth) |
 
 Room names in `Floor_`, `Wall_`, `Window_` and `Glass_` must match (`KidsRoom` everywhere). A new

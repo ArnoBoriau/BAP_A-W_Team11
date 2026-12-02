@@ -31,8 +31,10 @@ export function createBlueprintMaterial(overrides) {
 // without the edges on its back face: every wall is two half-thickness slabs
 // that meet on the wall's centre line, and the line between them isn't part
 // of the drawing.
-export function blueprintEdges(geometry, { wall = false } = {}) {
-  const edges = new THREE.EdgesGeometry(geometry, 15)
+// `angle`: the least bend (degrees) that gets a line; furniture uses more, so
+// its rounded bevels don't turn into a scribble.
+export function blueprintEdges(geometry, { wall = false, angle = 15 } = {}) {
+  const edges = new THREE.EdgesGeometry(geometry, angle)
   const from = edges.attributes.position.array
   edges.dispose()
   let back = -Infinity

@@ -28,8 +28,9 @@ export function Interlude({ step }) {
     const move = game.lastMove
     const material = MATERIALS_BY_ID[move.materialId]
     const who = computer ? 'The computer' : 'They'
-    // "north wall", "floor", "north façade" (without the rooms behind it: the outline shows which)
-    const part = SURFACES_BY_ID[move.surfaceId].label.replace(/ \(.*\)$/, '').toLowerCase()
+    // "north wall", "floor", "north façade" (without the rooms behind it: the outline shows which), "dining chairs", "TV"
+    const label = SURFACES_BY_ID[move.surfaceId].label.replace(/ \(.*\)$/, '')
+    const part = /^[A-Z]{2}/.test(label) ? label : label[0].toLowerCase() + label.slice(1)
     return (
       <div className="interlude interlude--reveal" role="status">
         <header className="interlude__top">

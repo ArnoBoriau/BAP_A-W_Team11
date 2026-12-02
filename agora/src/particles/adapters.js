@@ -8,6 +8,7 @@
 //   PoC room   living, bathroom, bedroom, kitchen, hallway, outside
 //   surface    floor → floor · wall → wall · façade → outside_wall
 //              glass on a wall → the room's window (or opening): it filters
+//              furniture → the room's piece it's most like (see furnitureElement)
 //   material   the PoC id: its own reading (catalogue.js), or the hand-tuned one with the same id
 //
 // Used by ui/ParticlesScreen.jsx on every new placement. The seed comes from
@@ -33,7 +34,8 @@ export function fromPocMaterial(materialId, roomId, round) {
 export function fromPocMove(lastMove, surface) {
   const room = ROOM[surface.roomId] ?? 'living'
   let element = surface.kind === 'floor' ? 'floor' : surface.facade ? 'outside_wall' : 'wall'
-  if (surface.kind === 'window' || MATERIALS_BY_ID[lastMove.materialId]?.through) {
+  if (surface.kind === 'furniture') element = furnitureElement(room, surface.id)
+  else if (surface.kind === 'window' || MATERIALS_BY_ID[lastMove.materialId]?.through) {
     // a window, or glass through the wall: the room's filtering opening
     const opening = ROOMS_BY_ID[room].elements.find((e) => e.behaviour === 'filtering' && e.type === 'architectural')
     if (opening) element = opening.id
@@ -44,4 +46,46 @@ export function fromPocMove(lastMove, surface) {
     material: particleMaterial(lastMove.materialId),
     seed: hashSeed('poc', lastMove.round, lastMove.surfaceId),
   }
+}
+
+// A piece of furniture in the house (its set's name, Dining_Chair) → the
+// particle room's element it's most like: the first of its candidates that
+// room has. A piece none of them fits takes the room's first supporting
+// piece of furniture (outside: the terrace).
+const FURNITURE = [
+  [/sofa/, ['sofa']],
+  [/armchair/, ['armchair']],
+  [/stool/, ['bar_stool']],
+  [/bench/, ['bench']],
+  [/chair/, ['dining_chair', 'armchair', 'bench', 'desk']],
+  [/dining table/, ['dining_table', 'coffee_table']],
+  [/coffee table/, ['coffee_table']],
+  [/island/, ['kitchen_island']],
+  [/counter/, ['countertop', 'cabinets']],
+  [/tv|monitor/, ['tv_unit', 'desk', 'side_table']],
+  [/desk/, ['desk', 'side_table']],
+  [/table|barbecue/, ['dining_table', 'coffee_table', 'console_table', 'terrace']],
+  [/bookcase|shelving|rail|basket/, ['bookshelf', 'open_shelving', 'shelf_system', 'toy_shelf', 'storage_unit', 'shoe_cabinet']],
+  [/cabinet/, ['console_table', 'shoe_cabinet', 'storage_cabinet', 'cabinets']],
+  [/wardrobe/, ['wardrobe']],
+  [/nightstand/, ['nightstand']],
+  [/bed/, ['bed']],
+  [/rug/, ['rug', 'wall_finish', 'headboard']], // layering
+  [/mirror/, ['mirror']],
+  [/bathtub/, ['bathtub']],
+  [/shower/, ['shower_screen']],
+  [/vanity|toilet/, ['vanity', 'sink']],
+  [/plant/, ['side_table', 'reading_corner', 'room_divider']],
+]
+export function furnitureElement(room, setName) {
+  const elements = ROOMS_BY_ID[room]?.elements ?? []
+  const has = (id) => elements.some((e) => e.id === id)
+  const name = setName.replace(/_/g, ' ').toLowerCase()
+  const candidates = FURNITURE.find(([test]) => test.test(name))?.[1] ?? []
+  return (
+    candidates.find(has) ??
+    elements.find((e) => e.type === 'furniture' && e.behaviour === 'supporting')?.id ??
+    elements.find((e) => e.type === 'furniture')?.id ??
+    (has('terrace') ? 'terrace' : 'floor')
+  )
 }

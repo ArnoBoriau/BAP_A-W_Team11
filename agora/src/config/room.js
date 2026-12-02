@@ -19,8 +19,13 @@
 //                            which goes with the room's wall)
 //   WallCore_Ground          the tops of a storey's walls (scenery)
 // The roof, the parapets, the porch, the terrace, the foundation and the
-// canopy are surfaces of the outside. Everything else (furniture, doors,
-// stairs…) is scenery: always drawn as the line drawing, never filled in.
+// canopy are surfaces of the outside.
+//   Dining_Chair_O1          furniture: a surface too, in the room it stands
+//   Kitchen_Stool_2          in (outside when it's in none). Pieces whose names
+//                            differ only in their number are one set and get
+//                            one material together (all six dining chairs).
+// What's left (doors, curtains, stairs, railings, posts) is scenery: always
+// drawn as the line drawing, never filled in.
 //
 // A turn is about a room: the ground floor's rooms, the upper floor's, then
 // the outside.
@@ -133,6 +138,29 @@ const OUTSIDE_FLOORS = {
   Terrace_Patio: 'Terrace',
 }
 
+// Furniture (see the top of this file): everything in the model that isn't
+// a surface, isn't hung on a wall (doors, curtains, see HANGING) and isn't
+// part of the building itself.
+const BUILDING = /^(Stairs|Stairwell_|Balcony_|Support_Post_)/
+// A piece's set: its name without its number (Dining_Chair_O1, _W3 →
+// Dining_Chair; Storage_Shelving_West_2 → Storage_Shelving_West).
+const furnitureSet = (name) => name.replace(/_[A-Z]?\d+$/, '')
+// What the players read for a set: the room in its name goes (they're in that
+// room), a side comes first, several pieces are plural ("Dining chairs",
+// "East counter", "Nightstands"). A name that reads wrong that way goes here.
+const FURNITURE_LABELS = { Kitchen_Island: 'Kitchen island', Living_TV: 'TV', Living_TV_Unit: 'TV unit' }
+const IN_NAME = new Set(['Hall', 'Living', 'Kitchen', 'Office', 'Kids', 'Master', 'Bathroom', 'Storage', 'Outdoor'])
+function furnitureLabel(set, pieces) {
+  if (FURNITURE_LABELS[set]) return FURNITURE_LABELS[set]
+  let tokens = set.split('_')
+  if (tokens.length > 1 && IN_NAME.has(tokens[0])) tokens = tokens.slice(1)
+  const side = tokens.findIndex((t) => SIDES[t])
+  if (side > 0) tokens = [tokens[side], ...tokens.filter((_, i) => i !== side)]
+  let label = tokens.map((t) => words(t)).join(' ')
+  if (pieces > 1 && !/(s|ing)$/.test(label)) label += 's'
+  return capitalised(label)
+}
+
 // The walls' tops: drawn as scenery, but on the storey in focus they go down
 // with the walls (scene/Scenery.jsx).
 const WALL_TOPS = /^WallCore_/
@@ -220,9 +248,9 @@ const hanging = buildHanging()
 // Each surface is an independently configurable element: one or more parts
 // of the model.
 //   id, roomId        the surface and the area (turn) it belongs to
-//   kind              'wall' | 'floor' | 'window' (which materials fit, see
+//   kind              'wall' | 'floor' | 'window' | 'furniture' (which materials fit, see
 //                     fits in state/game.js)
-//   label             "North wall", "Kitchen floor", "East façade, upper floor"…
+//   label             "North wall", "Kitchen floor", "East façade, upper floor", "Dining chairs"…
 //   level             the (lowest) storey it stands on (see LEVELS)
 //   parts             what's drawn: [{ mesh, level, fold, attached }]
 //                       mesh      a mesh of the model
@@ -238,6 +266,7 @@ const hanging = buildHanging()
 function buildSurfaces() {
   const surfaces = new Map()
   const scenery = []
+  const furniture = {} // { [set]: [mesh] }
   const add = (surface) => surfaces.set(surface.id, surface)
   const base = { side: null, rotationY: null, facade: false }
   const walls = Object.fromEntries(WALLS.map((w) => [w.name, w]))
@@ -288,7 +317,25 @@ function buildSurfaces() {
       })
       continue
     }
-    scenery.push({ name, level, top: WALL_TOPS.test(name) })
+    if (WALL_TOPS.test(name) || BUILDING.test(name)) scenery.push({ name, level, top: WALL_TOPS.test(name) })
+    else (furniture[furnitureSet(name)] ??= []).push(mesh)
+  }
+
+  // The furniture, a set at a time: in the room under its middle (none: outside).
+  for (const [set, meshes] of Object.entries(furniture)) {
+    const box = union(meshes)
+    const level = levelAt(box.min[1])
+    const [cx, , cz] = centreOf(box)
+    add({
+      ...base,
+      id: set,
+      roomId: roomAt(cx, cz, level)?.id ?? OUTSIDE_ID,
+      kind: 'furniture',
+      label: furnitureLabel(set, meshes.length),
+      level,
+      parts: meshes.map((m) => ({ mesh: m.name, level, fold: null, attached: [] })),
+      box,
+    })
   }
 
   // A room's walls, with their window frames, doors and curtains.
