@@ -15,19 +15,19 @@
 import { MATERIALS_BY_ID } from '../config/materials'
 import { SURFACES_BY_ID } from '../config/room'
 import { useGame } from '../state/GameState'
-import { PICKS, hallName } from '../state/game'
+import { PICKS } from '../state/game'
 import { swatchStyle } from './swatch'
 import { REVEAL_MS } from './useInterlude'
 
 export function Interlude({ step }) {
   const { game, role, computer } = useGame()
   if (!step) return null
-  const next = role === 'placer' ? 'design' : PICKS === 1 ? 'choose a material' : 'choose materials'
+  const next = role === 'placer' ? 'design' : PICKS === 1 ? 'surprise them' : 'surprise them'
 
   if (step === 'reveal') {
     const move = game.lastMove
     const material = MATERIALS_BY_ID[move.materialId]
-    const who = computer ? 'The computer' : hallName(move.placer)
+    const who = computer ? 'The computer' : 'They'
     // "north wall", "floor", "north façade" (without the rooms behind it: the outline shows which)
     const part = SURFACES_BY_ID[move.surfaceId].label.replace(/ \(.*\)$/, '').toLowerCase()
     return (
@@ -35,7 +35,7 @@ export function Interlude({ step }) {
         <header className="interlude__top">
           <span className="interlude__swatch" style={swatchStyle(material)} />
           <h2>
-            {who} chose the {part}.
+            {who} gave your {material.label.toLowerCase()} a place on the {part}
           </h2>
         </header>
         <span className="interlude__bar" style={{ '--duration': `${REVEAL_MS}ms` }} />
@@ -46,7 +46,7 @@ export function Interlude({ step }) {
   return (
     <div className="interlude interlude--switch" role="status">
       <div className="waiting__card">
-        <h2>It’s your turn to {next}</h2>
+        <h2>Now it’s your turn to {next}</h2>
         <span className="waiting__dots" aria-hidden="true">
           <i />
           <i />
