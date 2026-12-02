@@ -234,6 +234,75 @@ button.place__card {
   font-size: 0.9375rem;
 }
 
+/* Left, halfway down: the floor you look at (ui/FloorButtons.jsx). As quiet
+   as the controls, big enough for a pinch. */
+.floors {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  transform: translateY(-50%);
+  width: 9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.floors button {
+  min-height: 4rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.floors button:not(:disabled):hover,
+.floors button[data-hand-hover] {
+  border-color: var(--line-strong);
+  background: var(--surface-3);
+}
+
+.floors button:disabled {
+  color: var(--muted);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.floors__step svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.floors__current {
+  padding: 0.25rem 0;
+  color: var(--text-soft);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.floors__outside {
+  margin-top: 0.5rem;
+}
+
+.floors__outside[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
 /* In the picker's bottom bar (GiveScreen.jsx): in the row, not over it. */
 .controls--inline {
   position: static;

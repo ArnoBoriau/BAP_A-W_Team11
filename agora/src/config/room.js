@@ -27,8 +27,8 @@
 // What's left (doors, curtains, stairs, railings, posts) is scenery: always
 // drawn as the line drawing, never filled in.
 //
-// A turn is about a room: the ground floor's rooms, the upper floor's, then
-// the outside.
+// A part can be filled in anywhere, any turn. The rooms (AREAS) are for the
+// camera and for what folds and hides around the room in focus.
 
 import MANIFEST from './house.manifest.json'
 
@@ -39,9 +39,9 @@ export const MODEL_OFFSET = MANIFEST.offset
 export const OUTSIDE_ID = 'outside'
 
 // What the players read for a room in the model (by the name in its floor,
-// Floor_KidsRoom: KidsRoom), and the order the game goes through a storey's
-// rooms in (see turnRoom in state/game.js). A room the model adds later
-// comes last on its storey, called by its name ("Guest room").
+// Floor_KidsRoom: KidsRoom), in plan order (the dev screen steps through
+// them). A room the model adds later comes last on its storey, called by its
+// name ("Guest room").
 const ROOM_LABELS = {
   Hall: 'Hall',
   Living: 'Living room',
@@ -419,8 +419,32 @@ export const OUTSIDE = outsideArea
 // Where the camera goes for an area: the room's floor, or the roof.
 export const areaFocusId = (areaId) => (areaId === OUTSIDE_ID ? 'Roof' : ROOMS.find((r) => r.id === areaId)?.floor)
 
-// The storey of the area in focus: null for the outside or no focus.
-export const focusLevelOf = (focusAreaId) => AREAS_BY_ID[focusAreaId]?.level ?? null
+// What the player can look at with the floor buttons (ui/FloorButtons.jsx),
+// bottom to top: a storey (the ones above hidden, its walls folded down, as
+// for a room on it) or the whole house from outside. A view's id works where
+// an area's does (focusRoomId): the outside view is the outside area.
+const STOREY_LABELS = { ground: 'Ground floor', upper: 'Upper floor' }
+export const VIEWS = [
+  ...Object.entries(STOREY_LABELS).map(([level, label]) => ({
+    id: `floor-${level}`,
+    label,
+    level,
+    x: OUTSIDE.x,
+    z: OUTSIDE.z,
+    eyeY: Math.min(...ROOMS.filter((r) => r.level === level).map((r) => r.box.max[1])) + EYE_HEIGHT,
+  })),
+  { ...OUTSIDE, label: 'Outside' },
+]
+export const VIEWS_BY_ID = Object.fromEntries(VIEWS.map((v) => [v.id, v]))
+
+// The view an area is seen in: its storey's, or the outside (also for no area).
+export const viewOf = (areaId) => {
+  const level = AREAS_BY_ID[areaId]?.level
+  return level ? `floor-${level}` : OUTSIDE_ID
+}
+
+// The storey of the area (or view) in focus: null for the outside or no focus.
+export const focusLevelOf = (focusAreaId) => (AREAS_BY_ID[focusAreaId] ?? VIEWS_BY_ID[focusAreaId])?.level ?? null
 
 // Is a storey shown while this area is in focus? The storeys above the
 // focused room's are hidden; the outside (or no focus) shows the whole house.

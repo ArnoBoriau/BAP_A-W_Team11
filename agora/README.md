@@ -28,9 +28,8 @@ what it is, so one mesh is one surface and the code doesn't cut or split anythin
 | `Ground_Terrain`, `Unused_Hidden_Block` | left out (the house stands on the plinth) |
 
 Room names in `Floor_`, `Wall_`, `Window_` and `Glass_` must match (`KidsRoom` everywhere). A new
-room in the model is a new floor plus its walls; it comes last on its storey unless it's added to
-`ROOM_LABELS` in `room.js`, which also holds the order of the turns: the ground floor's rooms, the
-upper floor's, then the outside.
+room in the model is a new floor plus its walls; its name on screen comes from
+`ROOM_LABELS` in `room.js` (else from the model's name).
 
 The faces are one-sided, so only their front shows. While a room is in focus the storeys above it are
 hidden, and on its storey the walls between the camera and the room fold down: the room's own walls
@@ -55,6 +54,13 @@ v4 is v3 played with one hand in the air instead of a mouse (the hand tracking f
 | Hold up a hand | a cursor follows your palm |
 | Pinch (thumb + index) and let go | press the button under the cursor, or select the part of the house under it |
 | Pinch and move | rotate the house (only when the pinch starts on the house, not on the panel) |
+| Close your hand (fist) and move | pan: the house follows your hand (only when the fist starts on the house); opening the fist is never a tap |
+
+On the left of the house, **floor buttons**: ▲ / ▼ step through the ground floor, the upper floor and
+the whole house from outside; **Outside** jumps straight there (`src/ui/FloorButtons.jsx`, the views
+are `VIEWS` in `src/config/room.js`). The placer can put the material on any part of the house, on any
+floor or outside; the house is finished once every part is filled in. A new turn starts from the
+whole house again (or from where the last material went). With the mouse, right-drag pans.
 
 Buttons and selectable parts show the same hover as with the mouse. Only **one hand** is tracked
 for now. **Zoom is not a hand gesture yet**: room-orbiter zoomed by pinching with both hands, which
@@ -238,8 +244,8 @@ There is no switch: the computer comes and goes on its own (`src/state/GameState
   pane; the finishes stay underneath (`game.glazing` is kept apart from `game.config`), so covering
   either side closes the glass and the other side gets its own material back. The rules live in
   `applyPlacement` (`src/state/game.js`). Windows can later reuse this as a smaller glazed opening.
-- `src/scene/`: the house. Only the placer can click surfaces, and only those in this turn's room
-  that the material fits. Walls facing the camera fold down, and so do interior walls of rooms that
+- `src/scene/`: the house. Only the placer can click surfaces, anywhere in the house, as long as
+  the material fits. Walls facing the camera fold down, and so do interior walls of rooms that
   aren't in focus, so the overview reads like a plan.
 - `src/presence/presence.js`: decides whether the player is really standing at the screen (the pulse
   mechanism). Its result (`here`) goes along with every game message.
