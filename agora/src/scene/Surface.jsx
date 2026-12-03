@@ -33,6 +33,12 @@ const WORLD_UV = [1, 1] // the model's UVs are in metres (see useHouseModel)
 
 const toCamera = new THREE.Vector3()
 
+// A part you can't pick still stops the pointer: what you see first takes the
+// click, so the floor you look at goes before the storey under it. (R3F only
+// hits meshes with handlers, so an inert part needs these to be in the way.)
+const stop = (e) => e.stopPropagation()
+const BLOCK = { onClick: stop, onPointerOver: stop }
+
 // How tall a wall stands (1) or folds down (CUT_HEIGHT), on the storey of
 // the room in focus (elsewhere it stands). A part faces one way (fold.normal):
 //   a wall of the room in focus folds when the camera is behind it (outside
@@ -91,7 +97,8 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
   const handHovered = useSyncExternalStore(handHover.subscribe, () => handHover.id === surface.id)
 
   // No onSelect = can't place here (not this player's turn, another room, or
-  // the material doesn't fit this surface): the surface is inert.
+  // the material doesn't fit this surface): the surface picks nothing, but
+  // still stops the pointer (BLOCK).
   const selectable = anyVisible && onSelect
   const handlers = selectable
     ? {
@@ -111,7 +118,7 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
           document.body.style.cursor = ''
         },
       }
-    : null
+    : BLOCK
 
   // Drop a stale hover when the surfaces become inert mid-hover.
   useEffect(() => {
