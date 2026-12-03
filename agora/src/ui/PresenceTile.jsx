@@ -34,6 +34,7 @@ import { createPresence } from '../presence/presence'
 import { drawComputer } from '../presence/computerFace'
 import { createGhost } from '../presence/ghost'
 import { handInput } from '../hands/handTracker'
+import { loading } from '../state/loading'
 
 const BACKGROUND = '#0e1111' // the app's background (--bg in index.css)
 const STALE_MS = 1000 // no pose for this long = nobody there
@@ -63,6 +64,7 @@ export function PresenceTile() {
 
     const stop = startTracking({
       onStatus: (status) => {
+        loading.body = status // for the loading bar (LoadingScreen.jsx)
         // No camera, no way to tell: don't lock this player out of the game.
         if (status === 'blocked') setSeen(true)
       },
