@@ -12,7 +12,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { LEVELS, SCENERY, focusLevelOf, visibleIn } from '../config/room'
 import { CUT_HEIGHT } from './Surface'
-import { BLOCK } from './pointer'
+import { BLOCK, raycastIf } from './pointer'
 import { createPlasterMaterial } from './plasterMaterial'
 
 // One look for all scenery, shared (lives as long as the page).
@@ -70,9 +70,5 @@ export function SceneryParts({ geometries, solid = true }) {
   useEffect(() => () => merged?.dispose(), [merged])
 
   if (!merged) return null
-  return solid ? (
-    <mesh geometry={merged} material={PLASTER} castShadow receiveShadow {...BLOCK} />
-  ) : (
-    <mesh geometry={merged} material={PLASTER} castShadow receiveShadow raycast={() => null} />
-  )
+  return <mesh geometry={merged} material={PLASTER} castShadow receiveShadow raycast={raycastIf(solid)} {...(solid ? BLOCK : null)} />
 }
