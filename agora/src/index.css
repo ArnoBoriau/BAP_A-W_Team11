@@ -753,6 +753,26 @@ kbd {
 
 /* The pulse, as in tests/pulse-presence: the outer layer fades in and out,
    the inner one breathes, so it never snaps on mid-breath. */
+/* The drifting constellations behind the waiting scenes (ui/Constellation.jsx).
+   Background only: around the text in the middle they all but fade away, and
+   they come up to full strength towards the edges. */
+.constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  --calm: radial-gradient(
+    ellipse 46% 40% at 50% 50%,
+    rgba(0, 0, 0, 0.12) 0%,
+    rgba(0, 0, 0, 0.12) 45%,
+    rgba(0, 0, 0, 0.6) 75%,
+    #000 100%
+  );
+  -webkit-mask-image: var(--calm);
+  mask-image: var(--calm);
+}
+
 .waiting__pulse {
   position: absolute;
   inset: 0;
