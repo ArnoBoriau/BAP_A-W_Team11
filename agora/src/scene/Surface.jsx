@@ -15,6 +15,7 @@ import { useSurfaceMaterial } from './useSurfaceMaterial'
 import { MirrorProbe } from './MirrorProbe'
 import { SceneryParts } from './Scenery'
 import { outlineEdges } from './plasterMaterial'
+import { BLOCK } from './pointer'
 import { OUTSIDE_ID, focusLevelOf, visibleIn } from '../config/room'
 import { handHover } from '../hands/handTracker'
 
@@ -32,12 +33,6 @@ const FADE_MATERIAL = { transparent: true, depthWrite: false, polygonOffset: tru
 const WORLD_UV = [1, 1] // the model's UVs are in metres (see useHouseModel)
 
 const toCamera = new THREE.Vector3()
-
-// A part you can't pick still stops the pointer: what you see first takes the
-// click, so the floor you look at goes before the storey under it. (R3F only
-// hits meshes with handlers, so an inert part needs these to be in the way.)
-const stop = (e) => e.stopPropagation()
-const BLOCK = { onClick: stop, onPointerOver: stop }
 
 // How tall a wall stands (1) or folds down (CUT_HEIGHT), on the storey of
 // the room in focus (elsewhere it stands). A part faces one way (fold.normal):
@@ -192,7 +187,7 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
               <Line points={outline} segments color={lineColor} lineWidth={lineWidth} raycast={() => null} />
             )}
             {outgoing && <FadeOut key={outgoing.id} definition={outgoing.definition} geometry={geometry} onDone={onFaded} />}
-            <SceneryParts geometries={attached} />
+            <SceneryParts geometries={attached} solid={visible} />
           </group>
         </group>
       </group>

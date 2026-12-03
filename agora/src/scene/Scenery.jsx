@@ -12,6 +12,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { LEVELS, SCENERY, focusLevelOf, visibleIn } from '../config/room'
 import { CUT_HEIGHT } from './Surface'
+import { BLOCK } from './pointer'
 import { createPlasterMaterial } from './plasterMaterial'
 
 // One look for all scenery, shared (lives as long as the page).
@@ -27,17 +28,20 @@ export function Scenery({ geometries, focusRoomId }) {
       })).filter(({ parts, tops }) => parts.length || tops.length),
     [geometries],
   )
-  return levels.map(({ level, parts, tops }) => (
-    <group key={level} visible={visibleIn(level, focusRoomId)}>
-      <SceneryParts geometries={parts} />
-      {tops.length > 0 && <WallTops geometries={tops} down={level === focusLevelOf(focusRoomId)} />}
-    </group>
-  ))
+  return levels.map(({ level, parts, tops }) => {
+    const visible = visibleIn(level, focusRoomId)
+    return (
+      <group key={level} visible={visible}>
+        <SceneryParts geometries={parts} solid={visible} />
+        {tops.length > 0 && <WallTops geometries={tops} down={level === focusLevelOf(focusRoomId)} solid={visible} />}
+      </group>
+    )
+  })
 }
 
 // A storey's wall tops: at the top of the walls, or down where the folded
 // walls end.
-function WallTops({ geometries, down }) {
+function WallTops({ geometries, down, solid }) {
   const ref = useRef()
   const base = useMemo(() => Math.min(...geometries.map((g) => g.boundingBox.min.y)), [geometries])
   useFrame((_, delta) => {
@@ -47,7 +51,7 @@ function WallTops({ geometries, down }) {
     <group position-y={base}>
       <group ref={ref}>
         <group position-y={-base}>
-          <SceneryParts geometries={geometries} />
+          <SceneryParts geometries={geometries} solid={solid} />
         </group>
       </group>
     </group>
@@ -55,7 +59,10 @@ function WallTops({ geometries, down }) {
 }
 
 // Some pieces of scenery, merged into one mesh. Pass a stable array.
-export function SceneryParts({ geometries }) {
+// solid: shown, so it's in the pointer's way (the stairs go before the floor
+// under the stairwell); hidden scenery lets it through (three.js would still
+// hit an invisible mesh).
+export function SceneryParts({ geometries, solid = true }) {
   const merged = useMemo(
     () => (geometries.length ? mergeGeometries(geometries.map((g) => (g.index ? g.toNonIndexed() : g))) : null),
     [geometries],
@@ -63,5 +70,9 @@ export function SceneryParts({ geometries }) {
   useEffect(() => () => merged?.dispose(), [merged])
 
   if (!merged) return null
-  return <mesh geometry={merged} material={PLASTER} castShadow receiveShadow raycast={() => null} />
+  return solid ? (
+    <mesh geometry={merged} material={PLASTER} castShadow receiveShadow {...BLOCK} />
+  ) : (
+    <mesh geometry={merged} material={PLASTER} castShadow receiveShadow raycast={() => null} />
+  )
 }
