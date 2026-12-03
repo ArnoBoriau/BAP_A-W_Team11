@@ -10,6 +10,9 @@ html {
 }
 
 :root {
+  /* The screen edge everything lines up on: 32 px all round at 1080p. */
+  --edge-x: 2rem;
+  --edge-y: 2rem;
   /* A@W's black box with our concept's palette (same tokens as BAP11_blog):
      near-black, off-white text, thin rules, and one blue for what needs attention.
      Square shapes, uppercase Poppins for titles and labels, Manrope for text. */
@@ -92,7 +95,7 @@ button {
   top: 1.75rem;
   left: 50%;
   transform: translateX(-50%);
-  width: calc(100% - 46rem); /* clear of the presence tile (and its mirror on the left) */
+  width: max(24rem, calc(100% - 2 * (var(--edge-x) + 38.5rem))); /* clear of the camera tiles (and their mirror on the left) */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -118,11 +121,20 @@ button {
   text-transform: uppercase;
 }
 
+/* Not enough room beside the camera tiles (a half-width window): the title
+   goes under them instead. */
+@media (max-width: 1400px) {
+  .place__head {
+    top: calc(var(--edge-y) + 15.3125rem);
+    width: calc(100% - 2rem);
+  }
+}
+
 /* The material that arrived: a card on the right, halfway down. */
 .place__materials {
   position: absolute;
   top: 50%;
-  right: 1rem;
+  right: var(--edge-x);
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
@@ -181,7 +193,7 @@ button.place__card {
 /* Bottom centre: Confirm, or the dark bar while the material is on its way. */
 .place__action {
   position: absolute;
-  bottom: 1.75rem;
+  bottom: var(--edge-y);
   left: 50%;
   transform: translateX(-50%);
 }
@@ -215,8 +227,8 @@ button.place__card {
    over the house. */
 .controls {
   position: absolute;
-  bottom: 1rem;
-  right: 1rem; /* under the material cards, as in the design */
+  bottom: var(--edge-y);
+  right: var(--edge-x); /* under the material cards, as in the design */
   margin: 0;
   padding: 0.9375rem 1.25rem;
   display: flex;
@@ -308,7 +320,7 @@ button.place__card {
 .floors {
   position: absolute;
   top: 50%;
-  left: 1rem;
+  left: var(--edge-x);
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
@@ -455,36 +467,92 @@ a:focus-visible {
 
 /* --- presence tile: the other player, abstracted -------------------------- */
 
+/* Two cameras side by side, top right (ui/PresenceTile.jsx; Figma 643:9880):
+   "You" 246 × 221, the other hall 333 × 221, 11 apart, on the screen edge. */
 .tile {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 20rem;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--surface-2);
-  box-shadow: 0 0 0 1px var(--line);
+  top: var(--edge-y);
+  right: var(--edge-x);
+  display: flex;
+  gap: 0.6875rem;
+  pointer-events: none;
 }
 
-.tile__remote {
+.tile__cam {
+  position: relative;
+  margin: 0;
+  height: 13.8125rem;
+  overflow: hidden;
+  border: 1px solid #666666;
+  border-radius: 0.9375rem;
+  background: var(--surface-2);
+}
+
+.tile__cam--self {
+  width: 15.3858rem;
+}
+
+.tile__cam--remote {
+  width: 20.8013rem;
+}
+
+.tile__cam canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* Yourself, small, bottom right: the same 16:9 as the feed. */
-.tile__self {
+/* The dark fade along the bottom, under the label. */
+.tile__cam::after {
+  content: '';
   position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
-  width: 28%;
-  aspect-ratio: 16 / 9;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  inset: auto 0 0;
+  height: 2.9198rem;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 17, 17, 0) 0%,
+    rgba(14, 17, 17, 0.3) 19.231%,
+    rgba(14, 17, 17, 0.5) 45.673%,
+    rgba(14, 17, 17, 0.8) 73.077%,
+    #0e1111 100%
+  );
+}
+
+.tile__label {
+  position: absolute;
+  left: 0;
+  bottom: 0.2rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.1875rem;
+  padding: 0.625rem 1.25rem;
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tile__live {
+  width: 0.4155rem;
+  height: 0.4155rem;
+  border-radius: 50%;
+  background: #8bff64;
 }
 
 @media (max-width: 640px) {
-  .tile {
-    width: 11rem;
+  .tile__cam {
+    height: 6.5rem;
+  }
+
+  .tile__cam--self {
+    width: 7.25rem;
+  }
+
+  .tile__cam--remote {
+    width: 9.75rem;
   }
 }
 
@@ -856,8 +924,8 @@ kbd {
 /* As tall as the presence tile, and clear of it on the right, so the rows
    below can run edge to edge. The small line and the title sit low. */
 .give__head {
-  min-height: 12.25rem;
-  padding: 1.75rem 24rem 1.5rem 3rem;
+  min-height: calc(var(--edge-y) + 13.8125rem); /* down to the bottom of the camera tiles */
+  padding: 1.75rem calc(var(--edge-x) + 39.5rem) 1.5rem var(--edge-x); /* clear of the camera tiles */
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -893,7 +961,7 @@ kbd {
    1080p screen). The only part that scrolls. */
 .give__grid {
   overflow-y: auto;
-  padding: 1.75rem 3rem 2.5rem;
+  padding: 1.75rem var(--edge-x) 2.5rem;
 }
 
 .gifts {
@@ -1029,7 +1097,7 @@ kbd {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 2rem;
-  padding: 0 3rem 2rem; /* no panel: straight on the page, as in the design */
+  padding: 0 var(--edge-x) var(--edge-y); /* no panel: straight on the page, as in the design */
 }
 
 .give__picked {
