@@ -6,8 +6,8 @@
 //   pinch tap         select that part
 // One hand only for now; zoom stays on scroll / trackpad pinch.
 //
-// Only selectable surfaces carry `userData.surfaceId` (see Surface.jsx), so a
-// part that can't be picked this turn is skipped, like the mouse skips it.
+// Only selectable surfaces carry `userData.surfaceId` (see Surface.jsx): a
+// part that can't be picked this turn is in the way but picks nothing.
 
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -111,9 +111,8 @@ function surfaceAt(x, y, { camera, scene, gl }) {
   const rect = gl.domElement.getBoundingClientRect()
   ndc.set(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1)
   raycaster.setFromCamera(ndc, camera)
-  for (const hit of raycaster.intersectObjects(scene.children, true)) {
-    const id = hit.object.userData.surfaceId
-    if (id) return id
-  }
-  return null
+  // Only the first thing the hand points at: a part that can't be picked is
+  // in the way, like for the mouse (Surface.jsx).
+  const [hit] = raycaster.intersectObjects(scene.children, true)
+  return hit?.object.userData.surfaceId ?? null
 }
