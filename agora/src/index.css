@@ -485,7 +485,7 @@ a:focus-visible {
   overflow: hidden;
   border: 1px solid #666666;
   border-radius: 0.9375rem;
-  background: var(--surface-2);
+  background: var(--bg);
 }
 
 .tile__cam--self {

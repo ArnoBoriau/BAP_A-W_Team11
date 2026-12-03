@@ -35,7 +35,7 @@ import { drawComputer } from '../presence/computerFace'
 import { createGhost } from '../presence/ghost'
 import { handInput } from '../hands/handTracker'
 
-const BACKGROUND = '#1d1d1b'
+const BACKGROUND = '#0e1111' // the app's background (--bg in index.css)
 const STALE_MS = 1000 // no pose for this long = nobody there
 
 // This player's hand from the hand tracker, flat [x, y] × 21, or null.
