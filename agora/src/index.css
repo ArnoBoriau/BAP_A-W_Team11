@@ -1248,12 +1248,12 @@ kbd {
 }
 
 /* A particles screen: the field full screen, black like the test it comes from
-   (tests/material-particles), with a quiet caption that says why it looks like this. */
+   (tests/material-particles), with a quiet caption that says why it looks like
+   this (hidden unless you press h). The mouse stays visible. */
 .particles {
   position: fixed;
   inset: 0;
   background: #000;
-  cursor: none;
 }
 
 .particles canvas {

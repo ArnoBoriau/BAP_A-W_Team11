@@ -7,7 +7,8 @@
 // answer with their state and their player's unsent pick, and from then on it
 // gets everything they send. The particles answer the players' choices,
 // nothing else: no mouse, no keys that change them.
-// Keys: f fullscreen · h hide the caption.
+// Keys: f fullscreen · h show / hide the caption (hidden by default: the
+// hall's status and why the particles look like this, for testing).
 
 import { useEffect, useRef, useState } from 'react'
 import { GAME_CHANNEL } from '../state/game'
@@ -21,7 +22,7 @@ export function ParticlesScreen({ side }) {
   const [trace, setTrace] = useState(null) // why it looks like this
   const [status, setStatus] = useState(null) // where the turn is, for this hall
   const [link, setLink] = useState('connecting')
-  const [bare, setBare] = useState(false)
+  const [bare, setBare] = useState(true) // the caption (top left) is hidden; h shows it, for testing
 
   useEffect(() => {
     document.title = `Particles · Hall ${side}`
