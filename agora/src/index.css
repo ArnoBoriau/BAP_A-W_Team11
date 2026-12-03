@@ -1023,7 +1023,7 @@ kbd {
 }
 
 /* Under the cards, on the page itself: send in the middle of the screen;
-   right: what you picked, then the hand controls. */
+   right: how many you picked (several only), then the hand controls. */
 .give__bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -1039,33 +1039,6 @@ kbd {
   display: flex;
   align-items: center;
   gap: 1.5rem;
-}
-
-.give__chip {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-}
-
-.give__chip-swatch {
-  width: 3.25rem;
-  height: 3.25rem;
-  flex: none;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
-.give__chip strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.give__chip small {
-  color: var(--muted);
-  font-size: 0.8125rem;
 }
 
 .give__count {
