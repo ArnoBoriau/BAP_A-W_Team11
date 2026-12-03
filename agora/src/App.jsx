@@ -17,13 +17,14 @@
 // Nobody in the other hall: the computer plays it (state/GameState.jsx).
 
 import { useEffect, useState } from 'react'
-import { PLAYERS, applyPlacement, fits, hallName, isFinished, turnRoom } from './state/game'
+import { PLAYERS, applyPlacement, fits, hallName, isFinished } from './state/game'
 import { MATERIALS_BY_ID } from './config/materials'
-import { SURFACES_BY_ID, areaFocusId } from './config/room'
+import { SURFACES_BY_ID, viewOf } from './config/room'
 import { GameProvider } from './state/GameState'
 import { RoomScene } from './scene/RoomScene'
 import { GiveScreen } from './ui/GiveScreen'
 import { PlacePanel } from './ui/PlacePanel'
+import { FloorButtons } from './ui/FloorButtons'
 import { PresenceTile } from './ui/PresenceTile'
 import { Launcher } from './ui/Launcher'
 import { WaitingScreen } from './ui/WaitingScreen'
@@ -34,6 +35,8 @@ import { Interlude } from './ui/Interlude'
 import { useInterlude } from './ui/useInterlude'
 import { Notices } from './ui/Notices'
 import { HandInput } from './hands/HandInput'
+
+const HINT_AFTER_MS = 12000 // nothing picked this long: the empty parts pulse
 
 const params = new URLSearchParams(location.search)
 const player = params.get('player')?.toUpperCase()
@@ -69,8 +72,8 @@ function PlayerScreen({ player }) {
   // Only one material came: nothing to choose, it's the one.
   if (placing && game.materialIds.length === 1) mine.materialId = game.materialIds[0]
   const material = mine.materialId ? MATERIALS_BY_ID[mine.materialId] : null
-  const room = turnRoom(game)?.id
-  const canSelect = (surface) => !!material && surface.roomId === room && fits(game, material, surface)
+  // Anywhere in the house it fits.
+  const canSelect = (surface) => !!material && fits(game, material, surface)
   const selectedId = mine.surfaceId
   const selection = {
     materialId: mine.materialId,
@@ -89,12 +92,33 @@ function PlayerScreen({ player }) {
     if (placing) preview({ round: game.round, materialId: mine.materialId, surfaceId: selectedId })
   }, [preview, placing, game.round, mine.materialId, selectedId])
 
+  // Nothing picked for a while: the empty parts the material fits start to
+  // pulse (Surface.jsx), so a missing one is easy to find. Picking a part
+  // stops it; the next turn starts the wait again.
+  const [hintRound, setHintRound] = useState(-1)
+  const waiting = placing && !!material && !selectedId
+  useEffect(() => {
+    if (!waiting) return
+    const timer = setTimeout(() => setHintRound(game.round), HINT_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [waiting, game.round])
+  const hint = waiting && hintRound === game.round
+
   // Preview the chosen material on the selected surface.
   const house = material && selectedId ? applyPlacement(game, selectedId, material.id) : game
 
-  // Where the camera looks: the picked surface; else, while placing, the
-  // turn's room; else where the last material went; finished: the whole house.
-  const focusId = finished ? null : (selectedId ?? (placing ? areaFocusId(room) : (game.lastMove?.surfaceId ?? null)))
+  // Where the camera looks: the picked surface; else where the last material
+  // went; at the start and once finished: the whole house.
+  const focusId = finished ? null : (selectedId ?? game.lastMove?.surfaceId ?? null)
+
+  // A floor (or the outside) the player chose with the floor buttons: goes
+  // before the focus until the next turn (picking a part keeps it, so you
+  // stay where you were looking).
+  // n counts the presses, so pressing the same view again glides back to it.
+  const [look, setLook] = useState({ round: 0, id: null, n: 0 })
+  const view = look.round === game.round && look.id ? { id: look.id, n: look.n } : null
+  const currentView = view?.id ?? viewOf(SURFACES_BY_ID[focusId]?.roomId)
+  const chooseView = (id) => setLook((l) => ({ round: game.round, id, n: l.n + 1 }))
 
   useEffect(() => {
     document.title = hallName(player)
@@ -130,13 +154,22 @@ function PlayerScreen({ player }) {
           glazing={house.glazing}
           selectedId={step === 'reveal' ? game.lastMove.surfaceId : selectedId}
           focusId={focusId}
+          view={view}
           onSelect={placing && live ? selection.chooseSurface : undefined}
           canSelect={canSelect}
+          hint={hint}
         />
       </div>
       {!step && (
         <div className="contents" inert={!live}>
-          {giving ? <GiveScreen /> : <PlacePanel selection={selection} />}
+          {giving ? (
+            <GiveScreen />
+          ) : (
+            <>
+              <PlacePanel selection={selection} />
+              <FloorButtons current={currentView} onChange={chooseView} />
+            </>
+          )}
         </div>
       )}
       <Interlude step={step} />

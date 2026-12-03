@@ -23,13 +23,13 @@ what it is, so one mesh is one surface and the code doesn't cut or split anythin
 | `WallCore_Ground`, `WallCore_Upper` | the tops of a storey's walls: scenery, down with the walls on the storey in focus |
 | `Floor_Ground_Slab`, `Floor_Upper_Slab` | the outside: foundation, canopy (the slabs under the room floors) |
 | `Roof`, `Parapet_Roof_*`, `Porch_*` + `Steps_Front_*`, `Terrace_Patio` | the outside: roof, parapets, porch, terrace |
-| everything else (furniture, doors, curtains, stairs…) | scenery: always the line drawing; doors and curtains go with the nearest room wall and fold with it |
+| furniture: everything else that isn't below (`Dining_Chair_O1`, `Kids_Bed`, `Outdoor_Table`…) | a surface in the room it stands in (outside when it's in none) that takes any material; pieces whose names differ only in their number (`Dining_Chair_O1` … `_W3`, `Kitchen_Stool_1` … `_3`) are one set and get one material together |
+| `Door_*`, `Curtain_*`, `Blind_*`, `Stairs*`, `Stairwell_*`, `Balcony_*`, `Support_Post_*` | scenery: always white plaster; doors and curtains go with the nearest room wall and fold with it |
 | `Ground_Terrain`, `Unused_Hidden_Block` | left out (the house stands on the plinth) |
 
 Room names in `Floor_`, `Wall_`, `Window_` and `Glass_` must match (`KidsRoom` everywhere). A new
-room in the model is a new floor plus its walls; it comes last on its storey unless it's added to
-`ROOM_LABELS` in `room.js`, which also holds the order of the turns: the ground floor's rooms, the
-upper floor's, then the outside.
+room in the model is a new floor plus its walls; its name on screen comes from
+`ROOM_LABELS` in `room.js` (else from the model's name).
 
 The faces are one-sided, so only their front shows. While a room is in focus the storeys above it are
 hidden, and on its storey the walls between the camera and the room fold down: the room's own walls
@@ -54,6 +54,13 @@ v4 is v3 played with one hand in the air instead of a mouse (the hand tracking f
 | Hold up a hand | a cursor follows your palm |
 | Pinch (thumb + index) and let go | press the button under the cursor, or select the part of the house under it |
 | Pinch and move | rotate the house (only when the pinch starts on the house, not on the panel) |
+| Close your hand (fist) and move | pan: the house follows your hand (only when the fist starts on the house); opening the fist is never a tap |
+
+On the left of the house, **floor buttons**: ▲ / ▼ step through the ground floor, the upper floor and
+the whole house from outside; **Outside** jumps straight there (`src/ui/FloorButtons.jsx`, the views
+are `VIEWS` in `src/config/room.js`). The placer can put the material on any part of the house, on any
+floor or outside; the house is finished once every part is filled in. A new turn starts from the
+whole house again (or from where the last material went). With the mouse, right-drag pans.
 
 Buttons and selectable parts show the same hover as with the mouse. Only **one hand** is tracked
 for now. **Zoom is not a hand gesture yet**: room-orbiter zoomed by pinching with both hands, which
@@ -77,7 +84,7 @@ tracker (presence, the figure) each run their own model on the same camera.
 v3 is v2 with the A@W look of our styleboard: the black box (near-black page, off-white text, thin
 rules, square shapes), agora. blue for the one action and the active turn, uppercase Poppins for
 titles and labels, Manrope for running text (bundled with `@fontsource`, so it works offline at the
-event). The house is a line drawing in light on the dark stage. The tokens match `BAP11_blog`
+event). The house is white plaster (an architect's white model) on the dark stage; only the part you point at or picked gets an outline. The tokens match `BAP11_blog`
 (`src/styles/global.css`).
 
 ### The flow (from the designer's wireframes)
@@ -237,8 +244,8 @@ There is no switch: the computer comes and goes on its own (`src/state/GameState
   pane; the finishes stay underneath (`game.glazing` is kept apart from `game.config`), so covering
   either side closes the glass and the other side gets its own material back. The rules live in
   `applyPlacement` (`src/state/game.js`). Windows can later reuse this as a smaller glazed opening.
-- `src/scene/`: the house. Only the placer can click surfaces, and only those in this turn's room
-  that the material fits. Walls facing the camera fold down, and so do interior walls of rooms that
+- `src/scene/`: the house. Only the placer can click surfaces, anywhere in the house, as long as
+  the material fits. Walls facing the camera fold down, and so do interior walls of rooms that
   aren't in focus, so the overview reads like a plan.
 - `src/presence/presence.js`: decides whether the player is really standing at the screen (the pulse
   mechanism). Its result (`here`) goes along with every game message.

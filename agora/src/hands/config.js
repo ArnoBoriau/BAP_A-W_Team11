@@ -17,6 +17,12 @@ export const HANDS = {
   pinchOn: 0.28,
   pinchOff: 0.42,
 
+  // Fist = all four fingers curled: their tips about as close to the wrist as
+  // their knuckles (tip-to-wrist / knuckle-to-wrist, averaged; an open hand is
+  // about 2). Two thresholds, like the pinch. A fist wins over a pinch.
+  fistOn: 1.25,
+  fistOff: 1.45,
+
   // A pinch that moves less than this (px) is a "tap" (select), more is a drag (orbit).
   tapMaxMove: 20,
 
@@ -27,6 +33,10 @@ export const HANDS = {
 
   // Orbit speed: radians per screen height of hand travel.
   orbitSpeed: Math.PI * 1.5,
+
+  // Pan speed: 1 = the house follows the hand cursor exactly (at the point
+  // the camera looks at).
+  panSpeed: 1,
 
   // Camera easing (seconds) while the hand drags. The normal glide is 0.35 s,
   // which feels like the room is trailing behind the hand.

@@ -1,11 +1,11 @@
 // One configurable element of the house: a room's side of a wall, a façade,
-// a floor, a window, the roof… drawn from its parts in the designer's model
+// a floor, a window, the roof, a piece (or set) of furniture… drawn from its parts in the designer's model
 // (see config/room.js), already in world space (useHouseModel.js).
 // A part folds down with its piece of wall in the cutaway (see foldTarget)
 // and is hidden with the storeys above the room in focus (visibleIn).
 // A new material doesn't snap in: the previous one fades out on top of it.
-// A surface that isn't filled in yet (BLANK) is drawn like an architectural
-// line drawing (see blueprintMaterial.js): dark faces with light outlines.
+// A surface that isn't filled in yet (BLANK) is white plaster (see
+// plasterMaterial.js). Only the part you point at or picked gets an outline.
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -14,15 +14,20 @@ import * as THREE from 'three'
 import { useSurfaceMaterial } from './useSurfaceMaterial'
 import { MirrorProbe } from './MirrorProbe'
 import { SceneryParts } from './Scenery'
-import { LINE_COLOR, LINE_WIDTH, blueprintEdges } from './blueprintMaterial'
+import { outlineEdges } from './plasterMaterial'
+import { BLOCK } from './pointer'
 import { OUTSIDE_ID, focusLevelOf, visibleIn } from '../config/room'
 import { handHover } from '../hands/handTracker'
 
 export const CUT_HEIGHT = 0.12 // fraction of wall height left when cut away
 const CUT_THRESHOLD = 0.3 // how far the camera must be "behind" a wall before it folds
-const SELECT_COLOR = '#9ec5ff' // agora. light blue: a thin line on the dark stage
-const HOVER_COLOR = '#8f8c86'
+const SELECT_COLOR = '#0072b6' // agora. blue: reads on the white plaster and on the dark stage
+const HOVER_COLOR = '#6f6c66'
 const FADE_SECONDS = 0.6
+const HINT_COLOR = '#0072b6' // agora. blue
+const HINT_STRENGTH = 0.6 // emissive at the top of a pulse
+const HINT_SECONDS = 1.8 // one pulse
+const FURNITURE_EDGE_ANGLE = 30 // degrees: rounded furniture gets fewer lines
 // The fading copy is drawn over the surface, pulled a hair towards the camera.
 const FADE_MATERIAL = { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }
 const WORLD_UV = [1, 1] // the model's UVs are in metres (see useHouseModel)
@@ -47,13 +52,29 @@ function foldTarget(fold, level, focusRoomId, camera) {
   return facing < -CUT_THRESHOLD ? CUT_HEIGHT : 1
 }
 
-export function Surface({ surface, parts, definition, selected, onSelect, focusRoomId }) {
+export function Surface({ surface, parts, definition, selected, onSelect, focusRoomId, hint = false }) {
   const material = useSurfaceMaterial(definition, WORLD_UV)
 
-  // Its outline: the line drawing while it's blank, the hover and selection
-  // line once it's filled in.
-  const blank = !!definition.blank
-  const outlines = useMemo(() => parts.map((p) => blueprintEdges(p.geometry)), [parts])
+  // A hint (nothing picked for a while, see App.jsx): the empty parts glow
+  // softly in agora. blue, all in step, so the missing ones are easy to find.
+  const glowing = useRef(null)
+  useEffect(() => {
+    glowing.current = material
+  }, [material])
+  useFrame(({ clock }) => {
+    const m = glowing.current
+    if (!m?.emissive) return
+    if (!hint) {
+      if (m.emissiveIntensity !== 0) m.emissiveIntensity = 0
+      return
+    }
+    m.emissive.set(HINT_COLOR)
+    m.emissiveIntensity = HINT_STRENGTH * (0.5 - 0.5 * Math.cos((clock.elapsedTime * 2 * Math.PI) / HINT_SECONDS))
+  })
+
+  // Its outline: only while you point at it or picked it.
+  const angle = surface.kind === 'furniture' ? FURNITURE_EDGE_ANGLE : undefined
+  const outlines = useMemo(() => parts.map((p) => outlineEdges(p.geometry, { angle })), [parts, angle])
 
   // When the material changes, keep the old one around just long enough to fade it out.
   const [shown, setShown] = useState(definition)
@@ -71,7 +92,8 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
   const handHovered = useSyncExternalStore(handHover.subscribe, () => handHover.id === surface.id)
 
   // No onSelect = can't place here (not this player's turn, another room, or
-  // the material doesn't fit this surface): the surface is inert.
+  // the material doesn't fit this surface): the surface picks nothing, but
+  // still stops the pointer (BLOCK).
   const selectable = anyVisible && onSelect
   const handlers = selectable
     ? {
@@ -91,7 +113,7 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
           document.body.style.cursor = ''
         },
       }
-    : null
+    : BLOCK
 
   // Drop a stale hover when the surfaces become inert mid-hover.
   useEffect(() => {
@@ -99,7 +121,7 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
   }, [selectable])
 
   const highlight = selected || ((hovered || handHovered) && selectable)
-  const [lineColor, lineWidth] = selected ? [SELECT_COLOR, 2.5] : highlight ? [HOVER_COLOR, 1] : [LINE_COLOR, LINE_WIDTH]
+  const [lineColor, lineWidth] = selected ? [SELECT_COLOR, 2.5] : [HOVER_COLOR, 1.5]
 
   // A mirror reflects the house around it (MirrorProbe), captured just in
   // front of its first part.
@@ -122,7 +144,7 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
           castShadow={definition.castShadow !== false}
           userData={selectable && visible[i] ? { surfaceId: surface.id } : {}} // what the hand can pick (HandControls)
           handlers={visible[i] ? handlers : null}
-          outline={(blank || highlight) && outlines[i]}
+          outline={highlight && outlines[i]}
           lineColor={lineColor}
           lineWidth={lineWidth}
           outgoing={outgoing}
@@ -165,7 +187,7 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
               <Line points={outline} segments color={lineColor} lineWidth={lineWidth} raycast={() => null} />
             )}
             {outgoing && <FadeOut key={outgoing.id} definition={outgoing.definition} geometry={geometry} onDone={onFaded} />}
-            <SceneryParts geometries={attached} />
+            <SceneryParts geometries={attached} solid={visible} />
           </group>
         </group>
       </group>

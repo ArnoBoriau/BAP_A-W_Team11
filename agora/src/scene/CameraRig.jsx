@@ -1,12 +1,14 @@
 // Orbit camera. When the focus changes, it glides to the storey the surface is
 // on, facing the selected wall (or looking down onto the floor). No focus:
-// back to an overview of the whole house.
+// back to an overview of the whole house. A view the player chose with the
+// floor buttons (config/room.js VIEWS) goes before the focus: the camera
+// glides to that storey (or the whole house) and keeps the angle it has.
 
 import { useEffect, useRef } from 'react'
 import { CameraControls } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { AREAS_BY_ID, OUTSIDE } from '../config/room'
+import { AREAS_BY_ID, OUTSIDE, OUTSIDE_ID, VIEWS_BY_ID } from '../config/room'
 
 const WALL_POLAR = 1.05 // radians from straight up
 const FLOOR_POLAR = 0.5
@@ -17,9 +19,11 @@ const OVERVIEW_DISTANCE = roomDistance(OUTSIDE) // the whole house
 // side) sees less across, so the camera stands further back.
 const WIDE_ASPECT = 1.5
 
-export function CameraRig({ surfaces, selectedId }) {
+// view: { id, n } (n: pressed again, so the same view glides back too) or null
+export function CameraRig({ surfaces, selectedId, view }) {
   const controls = useRef()
-  const previousId = useRef(selectedId)
+  const aim = view ? `view:${view.id}:${view.n}` : selectedId
+  const previousAim = useRef(aim)
   const { size } = useThree()
   const fit = Math.max(1, WIDE_ASPECT / (size.width / size.height))
 
@@ -29,8 +33,15 @@ export function CameraRig({ surfaces, selectedId }) {
 
   useEffect(() => {
     const c = controls.current
-    if (!c || previousId.current === selectedId) return
-    previousId.current = selectedId
+    if (!c || previousAim.current === aim) return
+    previousAim.current = aim
+
+    if (view) {
+      const v = VIEWS_BY_ID[view.id]
+      c.moveTo((v.x[0] + v.x[1]) / 2, v.eyeY, (v.z[0] + v.z[1]) / 2, true)
+      c.dollyTo((view.id === OUTSIDE_ID ? OVERVIEW_DISTANCE : roomDistance(v) * 0.8) * fit, true)
+      return
+    }
 
     const surface = surfaces.find((s) => s.id === selectedId)
     if (!surface) {
@@ -50,7 +61,7 @@ export function CameraRig({ surfaces, selectedId }) {
         THREE.MathUtils.euclideanModulo(surface.rotationY - c.azimuthAngle + Math.PI, Math.PI * 2) - Math.PI
       c.rotateTo(c.azimuthAngle + delta, WALL_POLAR, true)
     }
-  }, [selectedId, surfaces, fit])
+  }, [aim, view, selectedId, surfaces, fit])
 
   return (
     <CameraControls

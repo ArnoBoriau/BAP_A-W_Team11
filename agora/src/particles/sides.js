@@ -15,7 +15,7 @@
 // key changes, so sending what you picked doesn't restart it.
 
 import { SURFACES_BY_ID } from '../config/room'
-import { hallName, isFinished, other, turnRoom } from '../state/game'
+import { hallName, isFinished, other } from '../state/game'
 import { fromPocMaterial, fromPocMove } from './adapters'
 
 export function sideView(side, game, preview) {
@@ -29,12 +29,12 @@ export function sideView(side, game, preview) {
       }
     : { key: null, move: null }
 
-  const room = turnRoom(game)
-  if (isFinished(game) || !room) return { ...placed, status: 'The house is finished' }
+  if (isFinished(game)) return { ...placed, status: 'The house is finished' }
 
   const giving = game.giver === side
   const pick = preview?.round === game.round ? preview : null
-  const material = (id) => ({ key: `material|${game.round}|${id}`, move: fromPocMaterial(id, room.id, game.round) })
+  // A material without a place yet belongs to no room (the placer can put it anywhere).
+  const material = (id) => ({ key: `material|${game.round}|${id}`, move: fromPocMaterial(id, null, game.round) })
 
   if (game.phase === 'material') {
     if (giving && pick?.materialId) return { ...material(pick.materialId), status: `${me} is choosing materials` }

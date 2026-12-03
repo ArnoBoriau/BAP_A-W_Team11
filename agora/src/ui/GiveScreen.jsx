@@ -1,7 +1,7 @@
 // The giver's screen: full screen, no room. The game deals you OFFER (4)
 // materials, each from a different category (see dealOffer in state/game.js);
-// you choose PICKS of them FOR the other hall, for one room of the house (you
-// know which), and they dress the house with it. You never see the house while
+// you choose PICKS of them FOR the other hall, and they put it anywhere in
+// the house. You never see the house while
 // you choose; after they've placed it, you see what they did (ui/Interlude.jsx).
 // Little text: one small line, one title, the cards.
 //
@@ -18,8 +18,9 @@ import { useEffect, useState } from 'react'
 import { MATERIALS_BY_ID } from '../config/materials'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { useGame } from '../state/GameState'
-import { dealOffer, materialsWord, picksFor, turnRoom } from '../state/game'
+import { dealOffer, materialsWord, picksFor } from '../state/game'
 import { fitsLabel, swatchStyle } from './swatch'
+import { Controls } from './Controls'
 
 export function GiveScreen() {
   const { game } = useGame()
@@ -55,16 +56,13 @@ function Picker() {
     preview({ round: game.round, materialId: shownId })
   }, [preview, game.round, shownId])
 
-  // "the kitchen", "the outside"
-  const area = turnRoom(game)
-  const room = `the ${area.label.toLowerCase()}`
 
   return (
     <>
       <header className="give__head">
         <span className="give__eyebrow">Your turn</span>
         <h2 className="give__title">
-          What would you give them for {room}?
+          What would you give them?
         </h2>
       </header>
 
@@ -98,6 +96,7 @@ function Picker() {
       </div>
 
       <footer className="give__bar">
+        <Controls for="picker" />
         <div className="give__picked" aria-live="polite">
           {chosen.length === 0 ? (
             <span className="give__hint">
