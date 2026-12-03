@@ -284,7 +284,7 @@ button.place__card {
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* In the picker's bottom bar (GiveScreen.jsx): in the row, not over it. */
+/* In the giver's picker (GiveScreen.jsx): in the row under the cards, not over it. */
 .controls--inline {
   position: static;
   flex: none;
@@ -954,27 +954,23 @@ kbd {
   cursor: default;
 }
 
-/* The bar at the bottom: what you picked, and the one action. */
+/* Under the cards, on the page itself: send in the middle of the screen;
+   right: what you picked, then the hand controls. */
 .give__bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 2rem;
-  padding: 1.25rem 3rem;
-  background: var(--panel);
-  border-top: 1px solid var(--line-strong);
+  padding: 0 3rem 2rem; /* no panel: straight on the page, as in the design */
 }
 
 .give__picked {
-  flex: 1;
+  grid-column: 3;
+  justify-self: end;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 1.5rem;
-}
-
-.give__hint {
-  color: var(--muted);
-  font-size: 1rem;
 }
 
 .give__chip {
@@ -1010,7 +1006,7 @@ kbd {
 }
 
 .give__send {
-  flex: none;
+  grid-column: 2;
 }
 
 /* The one action on a player's screen (the giver's Send, the placer's

@@ -1,6 +1,6 @@
 // How to move around: a key, then what it does. On the placer's screen at the
 // bottom left over the house (PlacePanel.jsx), in the giver's picker at the
-// left of the bottom bar (GiveScreen.jsx), so the hand is explained on both.
+// right under the cards (GiveScreen.jsx), so the hand is explained on both.
 
 const ROWS = {
   house: [
