@@ -15,9 +15,3 @@ export function swatchStyle(material) {
       .join(', '),
   }
 }
-
-// Where a material can go, in words ("Walls only"), or null when it fits everywhere.
-export function fitsLabel(material) {
-  if (material.appliesTo.includes('wall') && material.appliesTo.includes('floor')) return null
-  return material.appliesTo.includes('wall') ? 'Walls only' : 'Floor only'
-}

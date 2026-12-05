@@ -19,7 +19,7 @@ import { SURFACES_BY_ID } from '../config/room'
 import { useGame } from '../state/GameState'
 import { isFinished } from '../state/game'
 import { CATEGORIES_BY_ID } from '../config/categories'
-import { fitsLabel, swatchStyle } from './swatch'
+import { swatchStyle } from './swatch'
 import { Controls } from './Controls'
 
 export function PlacePanel({ selection }) {
@@ -85,9 +85,9 @@ function Materials({ selection }) {
   )
 }
 
-// Under the name: its category and where it fits ("Wood • Floor only").
+// Under the name: its category ("Wood").
 function materialNote(material) {
-  return [CATEGORIES_BY_ID[material.categories[0]].label, fitsLabel(material)].filter(Boolean).join(' • ')
+  return CATEGORIES_BY_ID[material.categories[0]].label
 }
 
 function Confirm({ selection }) {

@@ -16,7 +16,8 @@
 //   bump                  relief strength derived from the texture
 //   physical              use MeshPhysicalMaterial (transmission / clearcoat)
 //   props                 Three.js material settings (roughness, metalness…)
-//   appliesTo             which surface kinds may use this finish
+//   appliesTo             the surface kinds the data lists for it (not enforced:
+//                         any material goes on any surface, see state/game.js fits)
 //   through               not a finish of one side but a fill for the whole wall
 //                         (glass): placed on a wall side, it opens that span
 //                         through both halves of the wall and fills it (see
@@ -100,6 +101,3 @@ export const BLANK = {
 // A surface's material by id; no id (not filled in yet) is BLANK.
 export const materialOf = (id) => (id ? MATERIALS_BY_ID[id] : BLANK)
 
-export function materialsFor(kind) {
-  return MATERIALS.filter((m) => m.appliesTo.includes(kind))
-}

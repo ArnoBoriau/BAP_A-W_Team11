@@ -38,7 +38,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { GAME_CHANNEL, initialGame, reducer, activePlayer, other } from './game'
-import { computerMove, CHOOSE_MS, THINK_MS } from './computer'
+import { computerMove, CHOOSE_MS, PLACE_MS, THINK_MS } from './computer'
 import { createTransport } from '../net/transport'
 
 const STALE_MS = 3000
@@ -195,7 +195,8 @@ export function GameProvider({ player, children }) {
     if (!computer || !playing) return
     const action = computerMove(game, opponent)
     if (!action) return
-    const [min, max] = game.phase === 'material' && game.lastMove ? CHOOSE_MS : THINK_MS
+    const [min, max] =
+      game.phase === 'place' ? PLACE_MS : game.phase === 'material' && game.lastMove ? CHOOSE_MS : THINK_MS
     const timer = setTimeout(() => dispatch(action), min + Math.random() * (max - min))
     return () => clearTimeout(timer)
   }, [computer, playing, game, opponent])
