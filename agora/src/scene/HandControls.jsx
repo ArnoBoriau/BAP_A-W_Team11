@@ -4,7 +4,14 @@
 //   pinch + drag      orbit
 //   fist + move       pan: the house follows the hand, as if grabbed
 //   pinch tap         select that part
-// One hand only for now; zoom stays on scroll / trackpad pinch.
+//   hand size         zoom: hand nearer to the webcam = camera nearer to the house
+// All with one hand.
+//
+// Zoom is absolute (see hands/config.js → zoom): at the home hand size the
+// camera stands where CameraRig framed it (scene/framing.js); nearer or further
+// zooms from there. While a hand is in view it sets the distance, so the
+// mouse wheel only zooms with no hand in view. When the hand leaves, the
+// camera stays where it was.
 //
 // Only selectable surfaces carry `userData.surfaceId` (see Surface.jsx): a
 // part that can't be picked this turn is in the way but picks nothing.
@@ -15,6 +22,7 @@ import * as THREE from 'three'
 import { HANDS } from '../hands/config'
 import { handHover, handInput, onHandEvent } from '../hands/handTracker'
 import { OUTSIDE } from '../config/room'
+import { MAX_DISTANCE, MIN_DISTANCE, framing } from './framing'
 
 const raycaster = new THREE.Raycaster()
 const ndc = new THREE.Vector2()
@@ -40,6 +48,7 @@ export function HandControls({ onSelect }) {
     up: new THREE.Vector3(),
     smoothTime: undefined,
   })
+  const zoom = useRef({ active: false, distance: 0 })
 
   useEffect(
     () =>
@@ -53,7 +62,7 @@ export function HandControls({ onSelect }) {
 
   useEffect(() => () => handHover.set(null), [])
 
-  useFrame(({ controls, camera }) => {
+  useFrame(({ controls, camera }, delta) => {
     const g = handInput.gesture
     // Inert room (waiting screen, interlude): the hand can't touch it, like the mouse.
     const usable = !gl.domElement.closest('[inert]')
@@ -62,6 +71,21 @@ export function HandControls({ onSelect }) {
 
     if (!controls) return
     const s = start.current
+
+    // Zoom. Eased here (not by the controls) so it keeps its own pace while a
+    // drag makes the controls snappy, and glides along when CameraRig frames
+    // another room. Starts from wherever the camera is, so nothing jumps
+    // when the hand comes in.
+    const z = zoom.current
+    if (usable && handInput.present && handInput.size > 0 && framing.distance) {
+      if (!z.active) z.distance = controls.distance
+      z.active = true
+      const wanted = distanceForSize(handInput.size, framing.distance)
+      z.distance += (wanted - z.distance) * (1 - Math.exp(-delta / HANDS.zoom.smoothTime))
+      controls.dollyTo(z.distance, false)
+    } else {
+      z.active = false
+    }
 
     // Remember where the camera was when this gesture (or phase of it) began.
     if (g.id !== s.id || g.kind !== s.kind) {
@@ -103,6 +127,16 @@ export function HandControls({ onSelect }) {
   })
 
   return null
+}
+
+// Hand size → camera distance, around the framed distance `home`. Apparent
+// size is 1 / distance to the webcam, so this works in ratios: hand 2× nearer
+// = house 2^gain × nearer (minus the dead zone around home).
+function distanceForSize(size, home) {
+  const { homeSize, gain, deadZone } = HANDS.zoom
+  const l = Math.log(size / homeSize)
+  const past = Math.sign(l) * Math.max(0, Math.abs(l) - Math.log(1 + deadZone))
+  return THREE.MathUtils.clamp(home * Math.exp(-past * gain), MIN_DISTANCE, MAX_DISTANCE)
 }
 
 // The selectable part under viewport point (x, y), or null.

@@ -7,9 +7,12 @@
 //   pinch + release    tap: press the button / select the part under the cursor
 //   pinch + drag       orbit the camera
 //   fist + move        pan the camera (grab the house and move it)
+//   hand nearer/further  zoom: the bigger the hand looks to the webcam, the
+//                        closer the camera (see `handSize`, HANDS.zoom)
 //
-// Zoom is not a hand gesture yet (room-orbiter zoomed with two pinching hands;
-// that still needs a fix). Scroll / trackpad pinch still zoom.
+// Zoom is absolute, not relative: one hand size ("home") gives the view the
+// camera framed (CameraRig), nearer zooms in, further zooms out. So the view
+// itself tells people where to stand. Tested in tests/room-orbiter-scroll.
 //
 // Both windows on one Mac share the webcam, so only the focused window reacts
 // to the hand (see `update`).
@@ -39,6 +42,9 @@ export const handInput = {
   pinching: false,
   fist: false,
   hand: null, // raw landmarks (mirrored, 0..1)
+  // Smoothed palm size, as a fraction of the camera image height (0 = no hand).
+  // Bigger = the hand is nearer to the webcam.
+  size: 0,
   stats: { fps: 0, inferenceMs: 0 },
   // Current gesture: none | pinch (may become a tap) | drag | grab (a fist). Readers compare
   // `id` to notice a new gesture starting.
@@ -184,6 +190,7 @@ function updateStats(now, inferenceMs) {
 
 const filterX = oneEuro()
 const filterY = oneEuro()
+const filterSize = oneEuro(() => HANDS.zoom.sizeSmoothing)
 let pinched = false
 let fist = false
 // After a fist, a pinch only counts once thumb and index have come apart:
@@ -196,11 +203,13 @@ function lose() {
   handInput.pinching = false
   handInput.fist = false
   handInput.hand = null
+  handInput.size = 0
   pinched = false
   fist = false
   pinchLocked = false
   filterX.reset()
   filterY.reset()
+  filterSize.reset()
   handInput.gesture.kind = 'none'
 }
 
@@ -209,13 +218,15 @@ function update(result, aspect) {
   if (!lm || !document.hasFocus()) return lose()
 
   // Mirror x so the screen behaves like a mirror.
-  const hand = lm.map((p) => ({ x: 1 - p.x, y: p.y }))
+  // z: depth relative to the wrist, roughly in the same scale as x.
+  const hand = lm.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }))
   handInput.hand = hand
 
   const now = performance.now() / 1000
   const raw = toScreen(palm(hand))
   handInput.cursor = { x: filterX(raw.x, now), y: filterY(raw.y, now) }
   handInput.present = true
+  handInput.size = filterSize(handSize(hand, aspect), now)
 
   const g = handInput.gesture
   const curl = curlRatio(hand, aspect)
@@ -275,6 +286,16 @@ function palm(h) {
   }
 }
 
+// Palm size in units of the image height: the three sides of the palm triangle
+// (wrist, index knuckle, pinky knuckle), summed. Measured in 3D (with MediaPipe's
+// relative z), so turning or tilting the hand barely changes it; only moving it
+// nearer to or further from the camera does. Knuckles, not fingertips, so a
+// pinch or a fist doesn't change it either.
+function handSize(h, aspect) {
+  const d = (a, b) => Math.hypot((a.x - b.x) * aspect, a.y - b.y, (a.z - b.z) * aspect)
+  return d(h[WRIST], h[INDEX_MCP]) + d(h[WRIST], h[PINKY_MCP]) + d(h[INDEX_MCP], h[PINKY_MCP])
+}
+
 // Thumb-index distance divided by palm size, so it works near and far from the camera.
 function pinchRatio(h, aspect) {
   const d = (a, b) => Math.hypot((a.x - b.x) * aspect, a.y - b.y)
@@ -301,7 +322,8 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2
 
 // One Euro filter (Casiez et al.): smooths jitter at rest, stays responsive when moving.
-function oneEuro() {
+// `settings` returns { minCutoff, beta }; defaults to the cursor's.
+function oneEuro(settings = () => HANDS) {
   let prev = null
   let dPrev = 0
   let tPrev = 0
@@ -317,7 +339,8 @@ function oneEuro() {
     tPrev = t
     const d = (value - prev) / dt
     dPrev += alpha(1, dt) * (d - dPrev)
-    const cutoff = HANDS.minCutoff + HANDS.beta * Math.abs(dPrev)
+    const { minCutoff, beta } = settings()
+    const cutoff = minCutoff + beta * Math.abs(dPrev)
     prev += alpha(cutoff, dt) * (value - prev)
     return prev
   }

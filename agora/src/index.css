@@ -1638,6 +1638,12 @@ button[data-hand-press] {
   z-index: 100;
 }
 
+.hand-status--calibrate {
+  top: 1rem;
+  bottom: auto;
+  font-variant-numeric: tabular-nums;
+}
+
 /* --- loading: while the camera, the trackers and the house load ------------
    (ui/LoadingScreen.jsx; the progress bar of Figma 660:4802: 476 × 6 px,
    white track, light blue fill, "Loading" in #ccc under it). */
