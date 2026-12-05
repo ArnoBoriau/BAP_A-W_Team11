@@ -1644,6 +1644,51 @@ button[data-hand-press] {
   font-variant-numeric: tabular-nums;
 }
 
+/* --- the gesture intro (ui/HandIntro.jsx) ----------------------------------
+   Over everything but the camera tiles, when someone arrives: a drawn hand in
+   the middle, one title under it at a time. Takes the clicks (and the hand's
+   taps) while it plays, so nothing underneath gets pressed. */
+.hand-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, #10222b 0%, var(--bg) 100%);
+}
+
+/* The hand and its title, together in the middle of the screen. */
+.hand-intro__hand {
+  width: min(60rem, 90vw);
+  height: 44vh;
+}
+
+/* Pulled up into the canvas's empty bottom, close under the wrist (the
+   canvas keeps that room for the zoom step, when the hand grows). */
+.hand-intro__titles {
+  display: grid;
+  margin-top: -9vh;
+}
+
+.hand-intro__title {
+  grid-area: 1 / 1;
+  margin: 0;
+  justify-self: center;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0;
+}
+
+/* Your own hand shows in the drawing: no cursor on top of it. */
+.hand-intro ~ .hand-cursor {
+  visibility: hidden;
+}
+
 /* --- loading: while the camera, the trackers and the house load ------------
    (ui/LoadingScreen.jsx; the progress bar of Figma 660:4802: 476 × 6 px,
    white track, light blue fill, "Loading" in #ccc under it). */

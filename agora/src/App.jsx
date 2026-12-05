@@ -36,6 +36,7 @@ import { useInterlude } from './ui/useInterlude'
 import { Notices } from './ui/Notices'
 import { HandInput } from './hands/HandInput'
 import { LoadingScreen } from './ui/LoadingScreen'
+import { HandIntro } from './ui/HandIntro'
 
 const HINT_AFTER_MS = 12000 // nothing picked this long: the empty parts pulse
 
@@ -176,6 +177,7 @@ function PlayerScreen({ player }) {
       <Interlude step={step} />
       <Notices placing={placing} />
       <WaitingScreen />
+      <HandIntro />
       <PresenceTile />
       <HandInput />
       <LoadingScreen />
