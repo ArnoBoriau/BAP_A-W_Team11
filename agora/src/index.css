@@ -10,6 +10,9 @@ html {
 }
 
 :root {
+  /* The screen edge everything lines up on: 32 px all round at 1080p. */
+  --edge-x: 2rem;
+  --edge-y: 2rem;
   /* A@W's black box with our concept's palette (same tokens as BAP11_blog):
      near-black, off-white text, thin rules, and one blue for what needs attention.
      Square shapes, uppercase Poppins for titles and labels, Manrope for text. */
@@ -92,7 +95,7 @@ button {
   top: 1.75rem;
   left: 50%;
   transform: translateX(-50%);
-  width: calc(100% - 46rem); /* clear of the presence tile (and its mirror on the left) */
+  width: max(24rem, calc(100% - 2 * (var(--edge-x) + 38.5rem))); /* clear of the camera tiles (and their mirror on the left) */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -118,27 +121,41 @@ button {
   text-transform: uppercase;
 }
 
+/* Not enough room beside the camera tiles (a half-width window): the title
+   goes under them instead. */
+@media (max-width: 1400px) {
+  .place__head {
+    top: calc(var(--edge-y) + 15.3125rem);
+    width: calc(100% - 2rem);
+  }
+}
+
 /* The material that arrived: a card on the right, halfway down. */
 .place__materials {
   position: absolute;
   top: 50%;
-  right: 1rem;
+  right: var(--edge-x);
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
+/* A material that arrived (Figma 610:7850): a rounded card, the texture big,
+   its name and a small line under it. The one you place is outlined in
+   agora. blue. */
 .place__card {
-  width: 12rem;
+  width: 14.125rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  background: var(--panel);
+  gap: 0.625rem;
+  padding: 1.25rem 1.1875rem; /* a 188 × 149 px texture in a 226 px card */
+  background: rgba(59, 59, 59, 0.4);
   backdrop-filter: blur(0.75rem);
-  border: 1px solid var(--line);
-  color: inherit;
+  border: 2px solid transparent;
+  border-radius: 1.25rem;
+  color: #ffffff;
+  font-family: var(--font-text);
   text-align: left;
 }
 
@@ -148,27 +165,35 @@ button.place__card {
 
 .place__card[data-chosen='true'] {
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: -0.25rem 0.25rem 1.25rem rgba(34, 148, 217, 0.2);
 }
 
 .place__swatch {
-  aspect-ratio: 1;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  height: 9.3125rem;
+  border-radius: 0.9375rem;
+}
+
+.place__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .place__material {
   overflow-wrap: anywhere;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.place__note {
+  color: #d2d2d2;
+  font-size: 0.875rem;
 }
 
 /* Bottom centre: Confirm, or the dark bar while the material is on its way. */
 .place__action {
   position: absolute;
-  bottom: 1.75rem;
+  bottom: var(--edge-y);
   left: 50%;
   transform: translateX(-50%);
 }
@@ -197,41 +222,96 @@ button.place__card {
 }
 
 /* Bottom left: how to move around. A key, then what it does. */
+/* How to move around (ui/Controls.jsx; Figma 650:510): a rounded card, a
+   row per gesture: its icon in a circle, then "Pinch • select". Bottom right
+   over the house. */
 .controls {
   position: absolute;
-  bottom: 1rem;
-  left: 1rem;
+  bottom: var(--edge-y);
+  right: var(--edge-x); /* under the material cards, as in the design */
   margin: 0;
-  padding: 0.625rem;
-  display: grid;
-  gap: 0.375rem;
-  background: var(--panel);
+  padding: 0.9375rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  background: rgba(59, 59, 59, 0.4);
   backdrop-filter: blur(0.75rem);
-  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  color: #ffffff;
+  font-family: var(--font-text);
+  white-space: nowrap;
   pointer-events: none;
 }
 
-.controls div {
-  display: grid;
-  grid-template-columns: 9rem auto;
+.controls__row {
+  display: flex;
   align-items: center;
-  gap: 0.75rem;
+}
+
+.controls__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.125rem;
+  height: 3.125rem;
+  margin-right: 0.9375rem;
+  flex: none;
+  border-radius: 100rem;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.controls__icon img {
+  display: block;
 }
 
 .controls dt {
-  padding: 0.375rem 0.75rem;
-  background: var(--surface-3);
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.controls dt::after {
+  content: ' • ';
+  white-space: pre;
+  font-size: 1.125rem;
 }
 
 .controls dd {
   margin: 0;
-  padding-right: 0.5rem;
-  color: var(--text-soft);
-  font-size: 0.9375rem;
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+/* The drag icon: a hand and four small arrows, placed as in the design. */
+.drag-icon {
+  position: relative;
+  display: block;
+}
+
+.drag-icon > img,
+.drag-icon__arrow {
+  position: absolute;
+}
+
+.drag-icon__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drag-icon__arrow > span {
+  position: relative;
+  flex: none;
+}
+
+.drag-icon__fill {
+  position: absolute;
+}
+
+.drag-icon__fill img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Left, halfway down: the floor you look at (ui/FloorButtons.jsx; the
@@ -240,52 +320,51 @@ button.place__card {
 .floors {
   position: absolute;
   top: 50%;
-  left: 1rem;
+  left: var(--edge-x);
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-}
-
-.floors__pill {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding: 0.625rem;
-  background: var(--panel);
+  width: 5.5rem; /* 88 × 260 px at 1080p (Figma 610:7857) */
+  background: rgba(59, 59, 59, 0.4);
   backdrop-filter: blur(0.75rem);
-  border: 1px solid var(--line);
+  border-radius: 100rem;
 }
 
 .floors__button {
-  width: 7rem;
-  height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 5.4167rem; /* a third of the pill */
   padding: 0;
   border: none;
-  background: var(--surface-3);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: background 0.15s;
+  border-radius: 100rem;
+  background: transparent;
+  color: #ffffff;
+  transition: background 0.15s, opacity 0.15s;
 }
 
-.floors__button:not(:disabled):hover,
-.floors__button[data-hand-hover] {
+.floors__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The view you're in. */
+.floors__button[aria-current] {
   background: var(--accent);
   color: var(--on-accent);
 }
 
-.floors__button:disabled {
-  background: transparent;
-  color: var(--muted);
-  opacity: 0.5;
-  cursor: default;
+.floors__button:not([aria-current]):hover,
+.floors__button:not([aria-current])[data-hand-hover] {
+  background: rgba(255, 255, 255, 0.12);
 }
 
-/* In the picker's bottom bar (GiveScreen.jsx): in the row, not over it. */
+/* In the giver's picker (GiveScreen.jsx): in the row under the cards, not over it. */
 .controls--inline {
   position: static;
   flex: none;
@@ -388,36 +467,92 @@ a:focus-visible {
 
 /* --- presence tile: the other player, abstracted -------------------------- */
 
+/* Two cameras side by side, top right (ui/PresenceTile.jsx; Figma 643:9880):
+   "You" 246 × 221, the other hall 333 × 221, 11 apart, on the screen edge. */
 .tile {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 20rem;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--surface-2);
-  box-shadow: 0 0 0 1px var(--line);
+  top: var(--edge-y);
+  right: var(--edge-x);
+  display: flex;
+  gap: 0.6875rem;
+  pointer-events: none;
 }
 
-.tile__remote {
+.tile__cam {
+  position: relative;
+  margin: 0;
+  height: 13.8125rem;
+  overflow: hidden;
+  border: 1px solid #666666;
+  border-radius: 0.9375rem;
+  background: var(--bg);
+}
+
+.tile__cam--self {
+  width: 15.3858rem;
+}
+
+.tile__cam--remote {
+  width: 20.8013rem;
+}
+
+.tile__cam canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* Yourself, small, bottom right: the same 16:9 as the feed. */
-.tile__self {
+/* The dark fade along the bottom, under the label. */
+.tile__cam::after {
+  content: '';
   position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
-  width: 28%;
-  aspect-ratio: 16 / 9;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  inset: auto 0 0;
+  height: 2.9198rem;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 17, 17, 0) 0%,
+    rgba(14, 17, 17, 0.3) 19.231%,
+    rgba(14, 17, 17, 0.5) 45.673%,
+    rgba(14, 17, 17, 0.8) 73.077%,
+    #0e1111 100%
+  );
+}
+
+.tile__label {
+  position: absolute;
+  left: 0;
+  bottom: 0.2rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.1875rem;
+  padding: 0.625rem 1.25rem;
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tile__live {
+  width: 0.4155rem;
+  height: 0.4155rem;
+  border-radius: 50%;
+  background: #8bff64;
 }
 
 @media (max-width: 640px) {
-  .tile {
-    width: 11rem;
+  .tile__cam {
+    height: 6.5rem;
+  }
+
+  .tile__cam--self {
+    width: 7.25rem;
+  }
+
+  .tile__cam--remote {
+    width: 9.75rem;
   }
 }
 
@@ -599,8 +734,7 @@ kbd {
   place-items: center;
   padding: 1rem;
   overflow: hidden;
-  background: rgba(14, 17, 17, 0.84);
-  backdrop-filter: blur(0.875rem) saturate(0.8);
+  background: var(--bg); /* the plain black of the app: nothing of it shows through */
   transition:
     opacity 0.8s ease,
     visibility 0s linear 0s;
@@ -618,6 +752,26 @@ kbd {
 
 /* The pulse, as in tests/pulse-presence: the outer layer fades in and out,
    the inner one breathes, so it never snaps on mid-breath. */
+/* The drifting constellations behind the waiting scenes (ui/Constellation.jsx).
+   Background only: around the text in the middle they all but fade away, and
+   they come up to full strength towards the edges. */
+.constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  --calm: radial-gradient(
+    ellipse 46% 40% at 50% 50%,
+    rgba(0, 0, 0, 0.12) 0%,
+    rgba(0, 0, 0, 0.12) 45%,
+    rgba(0, 0, 0, 0.6) 75%,
+    #000 100%
+  );
+  -webkit-mask-image: var(--calm);
+  mask-image: var(--calm);
+}
+
 .waiting__pulse {
   position: absolute;
   inset: 0;
@@ -789,8 +943,8 @@ kbd {
 /* As tall as the presence tile, and clear of it on the right, so the rows
    below can run edge to edge. The small line and the title sit low. */
 .give__head {
-  min-height: 12.25rem;
-  padding: 1.75rem 24rem 1.5rem 3rem;
+  min-height: calc(var(--edge-y) + 13.8125rem); /* down to the bottom of the camera tiles */
+  padding: 1.75rem calc(var(--edge-x) + 39.5rem) 1.5rem var(--edge-x); /* clear of the camera tiles */
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -826,7 +980,7 @@ kbd {
    1080p screen). The only part that scrolls. */
 .give__grid {
   overflow-y: auto;
-  padding: 1.75rem 3rem 2.5rem;
+  padding: 1.75rem var(--edge-x) 2.5rem;
 }
 
 .gifts {
@@ -955,54 +1109,23 @@ kbd {
   cursor: default;
 }
 
-/* The bar at the bottom: what you picked, and the one action. */
+/* Under the cards, on the page itself: send in the middle of the screen;
+   right: how many you picked (several only), then the hand controls. */
 .give__bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 2rem;
-  padding: 1.25rem 3rem;
-  background: var(--panel);
-  border-top: 1px solid var(--line-strong);
+  padding: 0 var(--edge-x) var(--edge-y); /* no panel: straight on the page, as in the design */
 }
 
 .give__picked {
-  flex: 1;
+  grid-column: 3;
+  justify-self: end;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 1.5rem;
-}
-
-.give__hint {
-  color: var(--muted);
-  font-size: 1rem;
-}
-
-.give__chip {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-}
-
-.give__chip-swatch {
-  width: 3.25rem;
-  height: 3.25rem;
-  flex: none;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
-.give__chip strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.give__chip small {
-  color: var(--muted);
-  font-size: 0.8125rem;
 }
 
 .give__count {
@@ -1011,7 +1134,7 @@ kbd {
 }
 
 .give__send {
-  flex: none;
+  grid-column: 2;
 }
 
 /* The one action on a player's screen (the giver's Send, the placer's
@@ -1144,12 +1267,12 @@ kbd {
 }
 
 /* A particles screen: the field full screen, black like the test it comes from
-   (tests/material-particles), with a quiet caption that says why it looks like this. */
+   (tests/material-particles), with a quiet caption that says why it looks like
+   this (hidden unless you press h). The mouse stays visible. */
 .particles {
   position: fixed;
   inset: 0;
   background: #000;
-  cursor: none;
 }
 
 .particles canvas {
@@ -1238,6 +1361,112 @@ kbd {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* A material came in (ui/Notices.jsx, Received; Figma 612:8292). The layout
+   only: GSAP animates it (lines drawing in and breathing, the glow, the
+   texture and its corners settling). Sizes in design pixels / 16. */
+.received {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgba(14, 17, 17, 0.8);
+  pointer-events: none;
+}
+
+/* A soft blue ellipse behind the middle (1533 × 295, blurred). */
+.received__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 95.8rem;
+  height: 18.44rem;
+  margin: -9.22rem 0 0 -47.9rem;
+  border-radius: 50%;
+  background: rgba(0, 114, 182, 0.6);
+  filter: blur(6.25rem);
+}
+
+/* The lines: the full width, their middle 5 px above the screen's. */
+.received__waves {
+  position: absolute;
+  top: calc(50% - 7.1875rem);
+  left: 0;
+  width: 100%;
+  height: 13.75rem;
+  overflow: visible;
+}
+
+/* The bright head that draws a line in. */
+.received__head {
+  fill: #e6f5ff;
+  filter: drop-shadow(0 0 0.375rem #9ed8ff) drop-shadow(0 0 1rem #3aa0e8);
+}
+
+/* The frame's centre sits 53.5 px above the screen's, as in the design. */
+.received__body {
+  position: absolute;
+  top: calc(50% - 9.0381rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6875rem;
+}
+
+.received__frame {
+  position: relative;
+  display: flex;
+  gap: 1.125rem;
+}
+
+.received__swatch {
+  width: 11.3886rem;
+  height: 11.3888rem;
+  border-radius: 0.625rem;
+  box-shadow: -0.25rem 0.25rem 1.25rem rgba(0, 0, 0, 0.3);
+}
+
+/* A corner: an L of 24 px, 2 px thick, 18 px outside the textures. */
+.received__corner {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0 solid #ffffff;
+}
+
+.received__corner--top-left {
+  top: -1.125rem;
+  left: -1.125rem;
+  border-width: 2px 0 0 2px;
+}
+
+.received__corner--top-right {
+  top: -1.125rem;
+  right: -1.125rem;
+  border-width: 2px 2px 0 0;
+}
+
+.received__corner--bottom-left {
+  bottom: -1.125rem;
+  left: -1.125rem;
+  border-width: 0 0 2px 2px;
+}
+
+.received__corner--bottom-right {
+  bottom: -1.125rem;
+  right: -1.125rem;
+  border-width: 0 2px 2px 0;
+}
+
+.received__title {
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 3.125rem;
+  font-weight: 700;
+  line-height: 1.144;
+  white-space: nowrap;
 }
 
 @keyframes notice {
@@ -1407,4 +1636,80 @@ button[data-hand-press] {
   font-size: 0.8125rem;
   pointer-events: none;
   z-index: 100;
+}
+
+.hand-status--calibrate {
+  top: 1rem;
+  bottom: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- loading: while the camera, the trackers and the house load ------------
+   (ui/LoadingScreen.jsx; the progress bar of Figma 660:4802: 476 × 6 px,
+   white track, light blue fill, "Loading" in #ccc under it). */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: var(--bg);
+  transition: opacity 0.6s ease;
+}
+
+.loading[data-leaving='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading__bar {
+  position: relative;
+  width: 29.776rem;
+  height: 0.3688rem;
+  overflow: hidden;
+  border-radius: 100rem;
+  background: #ffffff;
+}
+
+.loading__bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--progress, 0) * 100%);
+  border-radius: inherit;
+  background: #4da6dc;
+}
+
+.loading__label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #cccccc;
+  font-family: var(--font-text);
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.loading__dots {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.loading__dots i {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: #4da6dc;
+  animation: dot 1.2s ease-in-out infinite;
+}
+
+.loading__dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.loading__dots i:nth-child(3) {
+  animation-delay: 0.3s;
 }

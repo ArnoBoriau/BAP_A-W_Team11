@@ -15,7 +15,7 @@ import { useSurfaceMaterial } from './useSurfaceMaterial'
 import { MirrorProbe } from './MirrorProbe'
 import { SceneryParts } from './Scenery'
 import { outlineEdges } from './plasterMaterial'
-import { BLOCK } from './pointer'
+import { BLOCK, raycastIf } from './pointer'
 import { OUTSIDE_ID, focusLevelOf, visibleIn } from '../config/room'
 import { handHover } from '../hands/handTracker'
 
@@ -180,7 +180,7 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
               castShadow={castShadow}
               receiveShadow
               userData={userData}
-              raycast={visible ? undefined : () => null}
+              raycast={raycastIf(visible)}
               {...handlers}
             />
             {outline && outline.length > 0 && (

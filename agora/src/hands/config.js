@@ -41,4 +41,25 @@ export const HANDS = {
   // Camera easing (seconds) while the hand drags. The normal glide is 0.35 s,
   // which feels like the room is trailing behind the hand.
   cameraSmoothTime: 0.06,
+
+  // Zoom by hand size: move the hand (or yourself) nearer to the webcam to come
+  // closer to the house. Calibrate on the real setup with ?calibrate in the
+  // URL: it shows the live hand size. Stand where people should stand, hold
+  // up a hand, and put that number in `homeSize`.
+  zoom: {
+    // Palm size (fraction of the image height) that gives the view the camera
+    // framed. About 0.29 at 1 m from a laptop webcam, 0.19 at 1.5 m, 0.14 at 2 m.
+    homeSize: 0.2,
+    // How strongly size changes zoom. 1: hand twice as near = house twice as
+    // near. Higher = less leaning needed.
+    gain: 2.5,
+    // Size change (as a ratio, 0.08 = 8 %) around homeSize that does nothing,
+    // so the spot is steady and wobbles don't breathe the camera.
+    deadZone: 0.08,
+    // Smoothing of the size (One Euro, like the cursor). It's noisier than the
+    // cursor, so steadier.
+    sizeSmoothing: { minCutoff: 0.6, beta: 4 },
+    // Camera easing (seconds) towards the zoom the hand asks for.
+    smoothTime: 0.4,
+  },
 }

@@ -22,7 +22,7 @@ export const TUNING = {
   minShoulder: 0.1, // shoulder width as a fraction of frame width (≈ distance)
   maxSpeed: 0.35, // frame widths per second; faster than this = passing by
   enter: 1.5, // seconds of steady presence before we call it "present"
-  leave: 3, // seconds without a candidate before we call it "gone"
+  leave: 6, // seconds without a candidate before we call it "gone" (looking away for a while is fine)
 }
 
 export function createPresence(tuning = TUNING) {

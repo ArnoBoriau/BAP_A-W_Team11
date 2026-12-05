@@ -7,7 +7,9 @@
 //                 A bar runs out; then straight on: they already see the house
 //                 they design in
 //   the placer  → 'switch': "It's your turn to choose a material", with the
-//                 dots while the screen changes (from the house to the picker)
+//                 dots while the screen changes (from the house to the picker),
+//                 over drifting constellations in the mood of the material
+//                 just placed (Constellation.jsx)
 //
 // Only local timing (ui/useInterlude.js): the game itself has already moved
 // on, so if the other hall is quick, their materials are simply there when it ends.
@@ -18,6 +20,7 @@ import { useGame } from '../state/GameState'
 import { PICKS } from '../state/game'
 import { swatchStyle } from './swatch'
 import { REVEAL_MS } from './useInterlude'
+import { Constellation } from './Constellation'
 
 export function Interlude({ step }) {
   const { game, role, computer } = useGame()
@@ -46,6 +49,7 @@ export function Interlude({ step }) {
 
   return (
     <div className="interlude interlude--switch" role="status">
+      <Constellation materialId={game.lastMove?.materialId} />
       <div className="waiting__card">
         <h2>Now it’s your turn to {next}</h2>
         <span className="waiting__dots" aria-hidden="true">
