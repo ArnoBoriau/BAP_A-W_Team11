@@ -14,6 +14,9 @@ export const THINK_MS = [1200, 2400] // min, max pause before a move
 // long as a person would to choose, so its material doesn't arrive while the
 // player is still looking at the last one.
 export const CHOOSE_MS = [REVEAL_MS + 3000, REVEAL_MS + 6000]
+// Placing the material the player sent: as long as a person would take to
+// look at it and find a place, so it doesn't land the moment it's sent.
+export const PLACE_MS = [5000, 8000]
 
 export function computerMove(game, player) {
   if (activePlayer(game) !== player) return null
