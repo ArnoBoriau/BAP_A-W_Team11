@@ -129,14 +129,14 @@ export function HandControls({ onSelect }) {
   return null
 }
 
-// Hand size → camera distance, around the framed distance `home`. Apparent
+// Hand size → camera distance, from the distance CameraRig framed. Apparent
 // size is 1 / distance to the webcam, so this works in ratios: hand 2× nearer
 // = house 2^gain × nearer (minus the dead zone around home).
-function distanceForSize(size, home) {
-  const { homeSize, gain, deadZone } = HANDS.zoom
+function distanceForSize(size, framed) {
+  const { homeSize, homeDistance, gain, deadZone } = HANDS.zoom
   const l = Math.log(size / homeSize)
   const past = Math.sign(l) * Math.max(0, Math.abs(l) - Math.log(1 + deadZone))
-  return THREE.MathUtils.clamp(home * Math.exp(-past * gain), MIN_DISTANCE, MAX_DISTANCE)
+  return THREE.MathUtils.clamp(framed * homeDistance * Math.exp(-past * gain), MIN_DISTANCE, MAX_DISTANCE)
 }
 
 // The selectable part under viewport point (x, y), or null.

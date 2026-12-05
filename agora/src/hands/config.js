@@ -50,6 +50,9 @@ export const HANDS = {
     // Palm size (fraction of the image height) that gives the view the camera
     // framed. About 0.29 at 1 m from a laptop webcam, 0.19 at 1.5 m, 0.14 at 2 m.
     homeSize: 0.2,
+    // Where the camera stands at homeSize, times the distance CameraRig framed
+    // (the room, storey or whole house): a bit further back than the framing.
+    homeDistance: 1.2,
     // How strongly size changes zoom. 1: hand twice as near = house twice as
     // near. Higher = less leaning needed.
     gain: 2.5,

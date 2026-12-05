@@ -36,15 +36,19 @@ const toCamera = new THREE.Vector3()
 
 // How tall a wall stands (1) or folds down (CUT_HEIGHT), on the storey of
 // the room in focus (elsewhere it stands). A part faces one way (fold.normal):
-//   a wall of the room in focus folds when the camera is behind it (outside
-//     the room), so the camera looks in over it;
-//   a façade folds when the camera is in front of it (outside), and so does
+//   a wall of the room in focus folds when the camera looks from behind it,
+//     so the camera looks in over it;
+//   a façade folds when the camera looks from in front of it, and so does
 //     another room's wall on the outside of the house (fold.outer), so the
 //     two faces of an outer wall go down together;
 //   another room's inside wall folds, so the room in focus stands out.
+// "Looks from": the direction the camera looks in, not where it stands. So
+// zooming changes nothing: a camera zoomed in close (even inside the house)
+// gets the same cutaway as one far out, for the same angle.
 function foldTarget(fold, level, focusRoomId, camera) {
   if (level !== focusLevelOf(focusRoomId)) return 1
-  toCamera.set(camera.position.x - fold.centre[0], 0, camera.position.z - fold.centre[1]).normalize()
+  // Towards the camera = against the way it looks, flat on the floor.
+  camera.getWorldDirection(toCamera).negate().setY(0).normalize()
   const facing = toCamera.x * fold.normal[0] + toCamera.z * fold.normal[1]
   if (fold.owner === focusRoomId) return facing < -CUT_THRESHOLD ? CUT_HEIGHT : 1
   if (fold.owner === OUTSIDE_ID) return facing > CUT_THRESHOLD ? CUT_HEIGHT : 1
