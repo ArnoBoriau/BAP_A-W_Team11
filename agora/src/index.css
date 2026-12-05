@@ -1662,11 +1662,14 @@ button[data-hand-press] {
 /* The hand and its title, together in the middle of the screen. */
 .hand-intro__hand {
   width: min(60rem, 90vw);
-  height: 40vh;
+  height: 44vh;
 }
 
+/* Pulled up into the canvas's empty bottom, close under the wrist (the
+   canvas keeps that room for the zoom step, when the hand grows). */
 .hand-intro__titles {
   display: grid;
+  margin-top: -9vh;
 }
 
 .hand-intro__title {

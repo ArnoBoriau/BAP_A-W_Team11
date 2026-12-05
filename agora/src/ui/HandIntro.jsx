@@ -56,7 +56,7 @@ const MOTIONS = {
   zoom: (pose) =>
     gsap
       .timeline()
-      .to(pose, { scale: 1.7, duration: 0.8, ease: 'power2.inOut' })
+      .to(pose, { scale: 1.5, duration: 0.8, ease: 'power2.inOut' })
       .to(pose, { scale: 1, duration: 0.8, ease: 'power2.inOut' }, '+=0.2'),
   fist: (pose) =>
     gsap
@@ -68,7 +68,10 @@ const MOTIONS = {
       .to(pose, { fist: 0, duration: 0.3, ease: 'power2.inOut' }),
 }
 
-const UNIT = 0.15 // one palm length, as a fraction of the canvas height
+const UNIT = 0.18 // one palm length, as a fraction of the canvas height
+// The drawn hand reaches further up (fingers) than down (wrist): shift it so it
+// looks centred in the canvas, in palm lengths.
+const LIFT = 0.35
 const TRAIL = 6 // ghost hands behind the hand
 const TRAIL_EVERY = 0.06 // seconds between two ghosts
 const CAMERA_ASPECT = 4 / 3 // the hand tracker's 640 × 480
@@ -129,7 +132,7 @@ function Sequence({ onDone }) {
       const ctx = c.getContext('2d')
       ctx.clearRect(0, 0, w, h)
       const unit = h * UNIT
-      const toPx = ([x, y]) => [w / 2 + x * unit, h / 2 + y * unit]
+      const toPx = ([x, y]) => [w / 2 + x * unit, h / 2 + (y + LIFT) * unit]
       for (let i = trail.length - 1; i > 0; i--) {
         const fade = 1 - i / (TRAIL + 1)
         drawHand(ctx, trail[i].map(toPx), unit, `rgba(237, 234, 228, ${0.14 * fade})`, `rgba(237, 234, 228, ${0.3 * fade})`)
