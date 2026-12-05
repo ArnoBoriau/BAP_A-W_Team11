@@ -20,7 +20,7 @@ import { MATERIALS_BY_ID } from '../config/materials'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { useGame } from '../state/GameState'
 import { dealOffer, materialsWord, picksFor } from '../state/game'
-import { fitsLabel, swatchStyle } from './swatch'
+import { swatchStyle } from './swatch'
 import { Controls } from './Controls'
 
 export function GiveScreen() {
@@ -88,7 +88,7 @@ function Picker() {
                 </span>
                 <span className="gift__label">{material.label}</span>
                 <span className="gift__note">
-                  {[CATEGORIES_BY_ID[category].label, fitsLabel(material)].filter(Boolean).join(' · ')}
+                  {CATEGORIES_BY_ID[category].label}
                 </span>
               </button>
             )
