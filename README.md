@@ -31,6 +31,7 @@ always go back and see what worked.
 ```
 BAP_code/
 ├── agora/            the installation: current version, the one to run
+├── archive/          the website for afterwards: the houses built at the event (Supabase)
 ├── demo/             the proofs of concept that led to agora, oldest first
 │   ├── proof-of-concept      v1: one room, take turns choosing a place and a material
 │   ├── proof-of-concept-v2   giver/placer roles, a house of five rooms, room per room

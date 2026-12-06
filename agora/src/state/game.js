@@ -36,6 +36,10 @@ export const OFFER = 4
 // A fresh seed for the offer's randomness (a new game deals differently).
 export const newSeed = () => Math.floor(Math.random() * 2 ** 32)
 
+// A fresh id for a house: every game builds one, and the archive keeps it under
+// this id (see state/saveHouse.js).
+export const newHouseId = () => crypto.randomUUID()
+
 // What the screens call each side: the players stand in two halls.
 export const hallName = (player) => `Hall ${player}`
 
@@ -51,6 +55,7 @@ export const SWAP_ROLES = true
 export const COLORS = { A: '#9ec5ff', B: '#edeae4' }
 
 export const initialGame = {
+  houseId: newHouseId(), // like the seed: the first move settles it between the windows
   version: 0, // bumped on every change; the highest version wins between windows
   round: 1,
   giver: 'A', // who picks the material this turn
@@ -59,6 +64,11 @@ export const initialGame = {
   config: DEFAULT_ROOM_CONFIG, // each surface's finish: { [surfaceId]: materialId | null }
   glazing: DEFAULT_GLAZING, // glass through the wall: { [surfaceId]: materialId } (see room.js)
   lastMove: null, // { round, giver, placer, materialIds, materialId, surfaceId } (materialId: the one used)
+  // Every placement of this house, in order: the archive replays them.
+  // [{ round, giver, placer, materialId, surfaceId, at, computer }]
+  //   at        when (ISO time)
+  //   computer  the hall the computer played ('A' | 'B'), or null: two people
+  moves: [],
   // The offer (see offerFor): the seed it deals with, and the round each
   // category and material was last offered in (missing: never yet).
   // Two windows that load at once each start with their own seed; the first
@@ -226,13 +236,30 @@ export function reducer(game, action) {
           materialId: action.materialId,
           surfaceId: action.surfaceId,
         },
+        moves: [
+          ...game.moves,
+          {
+            round: game.round,
+            giver: game.giver,
+            placer,
+            materialId: action.materialId,
+            surfaceId: action.surfaceId,
+            at: action.at ?? null,
+            computer: action.computer ?? null,
+          },
+        ],
       }
     }
 
-    // A new game deals differently: the seed comes with the action, so the
-    // reducer stays pure.
+    // A new game deals differently and builds another house: the seed and the
+    // house's id come with the action, so both windows start the same one.
     case 'reset':
-      return { ...initialGame, version: game.version + 1, seed: action.seed ?? newSeed() }
+      return {
+        ...initialGame,
+        version: game.version + 1,
+        seed: action.seed ?? newSeed(),
+        houseId: action.houseId ?? newHouseId(),
+      }
 
     // A newer state arrived from the other window.
     case 'sync':

@@ -38,6 +38,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { GAME_CHANNEL, initialGame, reducer, activePlayer, other } from './game'
+import { saveHouse } from './saveHouse'
 import { computerMove, CHOOSE_MS, PLACE_MS, THINK_MS } from './computer'
 import { createTransport } from '../net/transport'
 
@@ -45,6 +46,8 @@ const STALE_MS = 3000
 const FALLBACK_MS = 6000 // alone this long, the computer joins
 const BRIEF_MS = 5000 // "Hall B has joined!" and how a round works
 const NOTICE_MS = 4000 // "Hall B left, the computer takes over"
+
+const now = () => new Date().toISOString()
 
 const GameContext = createContext(null)
 
@@ -124,6 +127,11 @@ export function GameProvider({ player, children }) {
     channel.current?.send({ from: player, type: 'state', game, ...meRef.current })
   }, [game, player])
 
+  // Every placement goes to the archive.
+  useEffect(() => {
+    saveHouse(game)
+  }, [game])
+
   // Tell the other window right away when this player arrives or leaves, or
   // the computer takes over.
   useEffect(() => {
@@ -141,7 +149,7 @@ export function GameProvider({ player, children }) {
         // Anyone else (a particles screen) only listens: give it the state,
         // but it isn't the other player, so it doesn't count for presence.
         if (msg.from !== other(player)) {
-          if (msg.type === 'reset') dispatch({ type: 'reset', seed: msg.seed })
+          if (msg.type === 'reset') dispatch({ type: 'reset', seed: msg.seed, houseId: msg.houseId })
           if (msg.type === 'hello') {
             say('state', { game: gameRef.current })
             say('preview', { preview: previewRef.current })
@@ -197,7 +205,7 @@ export function GameProvider({ player, children }) {
     if (!action) return
     const [min, max] =
       game.phase === 'place' ? PLACE_MS : game.phase === 'material' && game.lastMove ? CHOOSE_MS : THINK_MS
-    const timer = setTimeout(() => dispatch(action), min + Math.random() * (max - min))
+    const timer = setTimeout(() => dispatch({ ...action, at: now(), computer: opponent }), min + Math.random() * (max - min))
     return () => clearTimeout(timer)
   }, [computer, playing, game, opponent])
 
@@ -239,7 +247,8 @@ export function GameProvider({ player, children }) {
       // full-screen material picker, the placer gets the room.
       role: game.giver === player ? 'giver' : 'placer',
       sendMaterials: (materialIds) => dispatch({ type: 'sendMaterials', player, materialIds }),
-      placeMaterial: (materialId, surfaceId) => dispatch({ type: 'placeMaterial', player, materialId, surfaceId }),
+      placeMaterial: (materialId, surfaceId) =>
+        dispatch({ type: 'placeMaterial', player, materialId, surfaceId, at: now(), computer: computer ? opponent : null }),
     }),
     [game, player, opponent, opponentOnline, opponentHere, link, here, computer, replaced, together, playing, brief, notice, meter, toggleFake, preview],
   )
