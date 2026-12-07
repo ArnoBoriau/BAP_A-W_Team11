@@ -19,7 +19,7 @@
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
-body { margin: 0; font: 1rem/1.5 var(--font-text); }
+body { margin: 0; overscroll-behavior: none; font: 1rem/1.5 var(--font-text); }
 h1, p, ol { margin: 0; padding: 0; }
 ol { list-style: none; }
 a { color: inherit; text-decoration: none; }
@@ -55,19 +55,22 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
 
 .loading { position: absolute; top: 0; left: 0; height: 2px; background: var(--accent-text); transition: width 0.3s; }
 
-/* All houses */
-.home { display: grid; grid-template-columns: 3fr 2fr; height: 100%; }
-.home__stage { position: relative; min-width: 0; min-height: 0; }
-.home__stage canvas { pointer-events: none; }
-.home__list { overflow-y: auto; padding: clamp(2rem, 7vh, 5rem) var(--edge) var(--edge); }
-.home h1 { margin: 0.5rem 0 3rem; font-size: clamp(2rem, 3.6vw, 4rem); }
+/* The street */
+.street { position: relative; height: 100%; height: 100dvh; overflow: hidden; }
+.street__stage { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.street__head { position: absolute; inset: 0 0 auto; padding: var(--edge); pointer-events: none; }
+.street__head h1 { max-width: 12em; margin-top: 0.5rem; font-size: clamp(2rem, 3.6vw, 4rem); }
+.street__foot { position: absolute; inset: auto 0 0; display: flex; justify-content: center; align-items: center; gap: 1.5rem; padding: 4rem var(--edge) var(--edge); background: linear-gradient(transparent, rgba(14, 17, 17, 0.85)); pointer-events: none; }
+.street__foot > * { pointer-events: auto; }
+.street__step { justify-content: center; min-width: 2.75rem; font-size: 1.25rem; }
+.street__step:hover { text-decoration: none; }
+.street__step:disabled { opacity: 0.25; cursor: default; }
+.street__house { min-width: 13rem; text-align: center; }
+.street__name { display: block; font: 600 1.5rem/1.2 var(--font-display); }
+.street__house:hover .street__name { color: var(--accent-text); }
+.street__meta { color: var(--text-soft); font-size: 0.875rem; }
 
-.houses li { border-top: 1px solid var(--line); }
-.houses a { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.75rem 1rem; padding: 1.25rem 0 1.5rem; }
-.houses__name { font: 500 1.25rem var(--font-display); }
-.houses a:hover .houses__name { color: var(--accent-text); }
-.houses__meta { color: var(--muted); font-size: 0.875rem; }
-.houses .strip { grid-column: 1 / -1; height: 1.5rem; }
+.strip { grid-column: 1 / -1; height: 1.5rem; }
 
 .strip { display: flex; width: 100%; }
 .strip > span { flex: 1; }
@@ -125,9 +128,30 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
 .timeline__track input::-moz-range-thumb { width: 3px; height: 3rem; border: 0; border-radius: 0; background: #fff; }
 
 @media (max-width: 760px) {
-  .home { display: block; height: auto; }
-  .home__stage { display: block; height: 48vh; height: 48svh; }
-  .home__list { overflow: visible; padding-top: 1rem; }
-  .home h1 { margin-bottom: 2rem; }
   .told__swatch { width: 4rem; height: 4rem; }
+}
+
+/* A phone, upright: the floors on a row under the title, off the house. The
+   stage ends above the timeline. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .floors { top: 5rem; left: 50%; transform: translateX(-50%); flex-direction: row; width: auto; }
+  .floors__button { width: 3.25rem; }
+  .visit__stage { inset: 8rem 0 9rem; }
+  .street__foot { gap: 0; justify-content: space-between; }
+  .street__house { min-width: 0; }
+}
+
+/* A phone on its side: hardly any height. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .street__head { padding-top: 0.75rem; }
+  .street__head h1 { max-width: none; margin-top: 0; font-size: 1.5rem; }
+  .street__foot { padding-bottom: 0.5rem; }
+  .street__name { font-size: 1.125rem; }
+  .visit__head { padding-top: 0.25rem; }
+  .visit__foot { padding-bottom: 0.75rem; }
+  .visit__stage { inset: 0 0 4rem; }
+  .floors { left: auto; right: var(--edge); }
+  .told { max-width: 50%; margin-bottom: 0.75rem; }
+  .told__swatch { width: 3rem; height: 3rem; }
+  .told__material { font-size: 1.125rem; }
 }

@@ -1,13 +1,16 @@
 // The archive: the houses people built together at ARCHITECT@WORK, to look
 // back on afterwards.
 //
-//   #/     all houses, with the newest one turning next to the list
+//   #/     the street: every house, and it grows while you watch
 //   #/7    visiting house 7 (a link to keep or share)
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { loadHouses } from './data/houses'
-import { HouseList } from './ui/HouseList'
+import { loadHouses, refreshHouses } from './data/houses'
+import { place } from './street/layout'
+import { Street } from './street/Street'
 import { Visit } from './ui/Visit'
+
+const REFRESH_MS = 15000 // how often the street looks for new houses
 
 const subscribe = (fn) => {
   window.addEventListener('hashchange', fn)
@@ -29,6 +32,26 @@ export default function App() {
       })
   }, [])
 
+  // On the street, new houses come in by themselves.
+  useEffect(() => {
+    if (!houses || number) return
+    let gone = false
+    const timer = setInterval(() => {
+      if (document.hidden) return
+      refreshHouses(houses)
+        .then((next) => !gone && setHouses(next))
+        .catch(() => {}) // no internet for a moment: next time
+    }, REFRESH_MS)
+    return () => {
+      gone = true
+      clearInterval(timer)
+    }
+  }, [houses, number])
+
+  useEffect(() => {
+    if (number) place.number = number
+  }, [number])
+
   useEffect(() => {
     document.title = number ? `House ${number}, agora.` : 'agora. The archive'
   }, [number])
@@ -39,9 +62,8 @@ export default function App() {
 
   const index = houses.findIndex((h) => h.number === number)
   if (number && index < 0) return <Message title={`There is no house ${number}.`} back />
-  if (!number) return <HouseList houses={houses} />
-  // Houses are newest first: the next one is before it in the list.
-  return <Visit key={number} house={houses[index]} previous={houses[index + 1]} next={houses[index - 1]} />
+  if (!number) return <Street houses={houses} />
+  return <Visit key={number} house={houses[index]} previous={houses[index - 1]} next={houses[index + 1]} />
 }
 
 function Message({ title, retry, back }) {
@@ -55,7 +77,7 @@ function Message({ title, retry, back }) {
       )}
       {back && (
         <a className="quiet" href="#/">
-          All houses
+          The street
         </a>
       )}
     </main>

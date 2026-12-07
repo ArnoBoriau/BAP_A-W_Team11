@@ -1,6 +1,7 @@
 # agora. The archive
 
-The website for after ARCHITECT@WORK: look back at the houses people built together. Turn a house
+The website for after ARCHITECT@WORK: a street of all the houses people built together. Walk past them
+(scroll, drag or ← →) and click one to visit it: turn it
 around, go through its floors, click a part to see who chose it, and watch it being built again.
 
 ```
@@ -37,10 +38,16 @@ One game is one house, saved after every placement, so a house nobody finished i
 house is its list of moves (`moves`): the archive replays them, that's how it can show any moment.
 No names, camera images or other personal data are saved. Each house has its own link: `#/7`.
 
+## The street
+
+Every house in a row, oldest first, with an empty plot at the end for the next one. While it's open
+it looks for new houses every 15 seconds: a new one rises out of the ground, and one that's still
+being built changes along. Only the houses in sight are drawn, so it can get as long as it likes.
+
 ## The house model and materials
 
 `src/house/` and `public/models/` are copies from agora. Changed the model or the materials there?
-`npm run sync` copies them again. Saved houses refer to parts and materials by their id: **renaming
+`npm run sync` copies them again. It also makes the model ten times smaller (0.8 MB), for phones. Saved houses refer to parts and materials by their id: **renaming
 or removing one in agora drops it from the houses already saved.**
 
 ## Put it online
