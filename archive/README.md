@@ -47,7 +47,7 @@ being built changes along. Only the houses in sight are drawn, so it can get as 
 ## The house model and materials
 
 `src/house/` and `public/models/` are copies from agora. Changed the model or the materials there?
-`npm run sync` copies them again. Saved houses refer to parts and materials by their id: **renaming
+`npm run sync` copies them again. It also makes the model ten times smaller (0.8 MB), for phones. Saved houses refer to parts and materials by their id: **renaming
 or removing one in agora drops it from the houses already saved.**
 
 ## Put it online

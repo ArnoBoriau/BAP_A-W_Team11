@@ -7,6 +7,7 @@
 //  ═══════════════════════════════════════════   road
 //                           ▲ camera
 
+import { HANDHELD } from '../device'
 import { FOOTPRINT } from '../house/config/room'
 
 export const PLOT = { width: FOOTPRINT.width + 1.4, depth: FOOTPRINT.depth + 1.4, height: 0.35 }
@@ -20,14 +21,18 @@ export const FAR_PAVEMENT_Z = ROAD.z + 3.5 + 1.2
 
 // How many houses on either side of the one you're at are really there: the
 // rest is out of sight, so the street can get as long as it likes.
-export const IN_SIGHT = { before: 5, after: 2 }
+export const IN_SIGHT = HANDHELD ? { before: 3, after: 1 } : { before: 5, after: 2 }
 
 // The camera, standing at `x` along the street: across the road, looking back
-// along the row. `back`: how much further away (narrow screens).
-export const viewFrom = (x, back) => ({
-  position: [x + 13 * back, 8 + 4 * back, FAR_PAVEMENT_Z + 20 * back],
-  target: [x - 4 / back, 3.4, 2],
-})
+// along the row. On a tall screen (a phone) higher up and more along the
+// street, so the row runs up the screen.
+const WIDE = { position: [13, 12, FAR_PAVEMENT_Z + 20], target: [-4, 3.4, 2] }
+const TALL = { position: [27, 27, FAR_PAVEMENT_Z + 27], target: [-1, 2, 1] }
+export const viewFrom = (x, aspect) => {
+  const tall = Math.min(1, Math.max(0, (1.6 - aspect) / 1.1))
+  const mix = (key) => WIDE[key].map((v, i) => v + (TALL[key][i] - v) * tall + (i ? 0 : x))
+  return { position: mix('position'), target: mix('target') }
+}
 
 // Which house you were at (its number), to come back to after a visit.
 export const place = { number: null }

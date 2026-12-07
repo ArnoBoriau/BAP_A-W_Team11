@@ -8,6 +8,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Edges } from '@react-three/drei'
 import * as THREE from 'three'
+import { DPR, HANDHELD } from '../device'
 import { dateOf, timeOf } from '../data/houses'
 import { FOOTPRINT } from '../house/config/room'
 import { Loading, Reflections } from '../scene/HouseScene'
@@ -17,9 +18,10 @@ import { StreetHouse } from './StreetHouse'
 const BACKGROUND = '#0e1111'
 const WHEEL = 0.02 // metres per pixel scrolled
 const DRAG = 0.04 // metres per pixel dragged
+const SWIPE = 0.6 // of the screen's width: a swipe that long is one house
+const FLICK = 30 // px: any swipe longer than this goes at least to the next house
 const CLICK = 6 // px: moved less than this, it's a click
 const GLIDE = 4 // higher = the camera follows faster
-const WIDE_ASPECT = 1.6 // narrower than this, the camera stands further back
 const SHADOW_REACH = LOT * 2.4
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -88,15 +90,31 @@ export function Street({ houses }) {
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
   }, [walkTo])
+  // A swipe ends at a house: where it got to, or else the next one that way.
+  const drop = (e) => {
+    const d = drag.current
+    if (!d || !e.isPrimary) return
+    drag.current = null
+    if (!d.touch || Math.abs(d.dx) < FLICK) return
+    const start = Math.round(d.from / LOT)
+    const got = Math.round((d.from - d.dx * d.speed) / LOT)
+    walkTo(houseX(got === start ? start - Math.sign(d.dx) : got))
+  }
   const dragging = {
-    onPointerDown: (e) => (drag.current = { x: e.clientX, from: walk.current.to }),
-    onPointerMove: (e) => {
-      if (!drag.current) return
-      if (!e.buttons) drag.current = null
-      else walkTo(drag.current.from - (e.clientX - drag.current.x) * DRAG)
+    onPointerDown: (e) => {
+      if (!e.isPrimary) return // a second finger
+      const touch = e.pointerType === 'touch'
+      drag.current = { x: e.clientX, dx: 0, touch, from: walk.current.to, speed: touch ? LOT / (window.innerWidth * SWIPE) : DRAG }
     },
-    onPointerUp: () => (drag.current = null),
-    onPointerCancel: () => (drag.current = null),
+    onPointerMove: (e) => {
+      const d = drag.current
+      if (!d || !e.isPrimary) return
+      if (!e.buttons) return void (drag.current = null)
+      d.dx = e.clientX - d.x
+      walkTo(d.from - d.dx * d.speed)
+    },
+    onPointerUp: drop,
+    onPointerCancel: drop,
   }
 
   const house = houses[focus]
@@ -106,7 +124,7 @@ export function Street({ houses }) {
       <div className="street__stage" ref={stage} {...dragging}>
         <Canvas
           shadows="soft"
-          dpr={[1, 2]}
+          dpr={DPR}
           camera={{ fov: 35, far: 260 }}
           onCreated={({ gl }) => {
             gl.toneMapping = THREE.NeutralToneMapping
@@ -169,8 +187,7 @@ function Walker({ walk }) {
     const { to } = walk.current
     at.current = at.current === null || still.matches ? to : THREE.MathUtils.damp(at.current, to, GLIDE, delta)
     const x = at.current
-    const back = Math.max(1, WIDE_ASPECT / (size.width / size.height))
-    const view = viewFrom(x, Math.min(back, 2.2))
+    const view = viewFrom(x, size.width / size.height)
     camera.position.set(...view.position)
     camera.lookAt(...view.target)
     const l = light.current
@@ -186,7 +203,7 @@ function Walker({ walk }) {
         intensity={2.2}
         color="#fffaf2"
         castShadow
-        shadow-mapSize={[4096, 4096]}
+        shadow-mapSize={HANDHELD ? [2048, 2048] : [4096, 4096]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
         shadow-camera-left={-SHADOW_REACH}

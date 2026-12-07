@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { CameraControls, Environment, Lightformer, useProgress } from '@react-three/drei'
 import * as THREE from 'three'
+import { DPR } from '../device'
 import { FOOTPRINT, OUTSIDE_ID, SURFACES, VIEWS_BY_ID } from '../house/config/room'
 import { Room } from '../house/scene/Room'
 
@@ -15,13 +16,16 @@ const SHADOW_REACH = SPAN / 2 + 4
 const OVERVIEW = { id: OUTSIDE_ID, n: 0 }
 const DISTANCE = 5 + 1.4 * SPAN // the whole house, on a wide screen
 const WIDE_ASPECT = 1.5 // narrower than this, the camera stands further back
+// On a tall screen (a phone): more from the front and from above, where the house
+// is narrower, so it can be closer.
+const TALL = { azimuth: 0.42, polar: 0.8, closer: 0.8 }
 
 export function HouseScene({ config, glazing, view = OVERVIEW, selectedId, onSelect }) {
   return (
     <>
       <Canvas
         shadows="soft"
-        dpr={[1, 2]}
+        dpr={DPR}
         camera={{ position: [14, 12.5, 17], fov: 35, far: 200 }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.NeutralToneMapping
@@ -57,11 +61,13 @@ function Camera({ view }) {
     const c = ref.current
     if (!c) return
     const v = VIEWS_BY_ID[view.id]
-    const fit = Math.max(1, WIDE_ASPECT / aspect)
+    const tall = aspect < 1
+    const fit = Math.max(1, WIDE_ASPECT / aspect) * (tall ? TALL.closer : 1)
+    if (tall && !placed.current) c.rotateTo(TALL.azimuth, TALL.polar, false)
     const glide = placed.current && !still.current
     placed.current = true
     c.moveTo((v.x[0] + v.x[1]) / 2, v.eyeY, (v.z[0] + v.z[1]) / 2, glide)
-    c.dollyTo(DISTANCE * fit * (view.id === OUTSIDE_ID ? 1 : 0.8), glide)
+    c.dollyTo(DISTANCE * fit * (view.id === OUTSIDE_ID || aspect > 2.2 ? 1 : 0.8), glide)
   }, [view, aspect])
 
   return (
