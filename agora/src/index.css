@@ -1242,6 +1242,24 @@ kbd {
   display: grid;
 }
 
+/* Deleting every house: asked twice, the question over its two buttons. */
+.launcher__clear {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.launcher__clear p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.secondary.danger {
+  border-color: #c8402f;
+  background: #c8402f;
+  color: #ffffff;
+}
+
 /* Dev mode's only sign: the material you hold, a small square bottom left. */
 .dev__swatch {
   position: absolute;

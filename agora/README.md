@@ -42,6 +42,21 @@ into its flat stretches of wall (one object per plane, the window reveals with t
 Export from Blender with **Apply Modifiers** on: the stairs and the front door's slats are arrays,
 and without it only their first step / slat comes along.
 
+## Saving houses for the archive
+
+Every placement is saved to Supabase, so the archive website ([`../archive`](../archive/README.md),
+which has the setup) can show the house. Copy `.env.example` to `.env.local` and fill it in; without
+it the game plays as always and saves nothing.
+
+- `src/state/saveHouse.js`: after each placement, the player window posts the house to `/api/house`.
+- `house-store.js`: the dev server writes it to Supabase with the secret key, so the key never
+  reaches a browser. A copy goes into `houses/` first: no internet at the event means it's sent
+  later, also after a restart.
+
+One game is one house: **Restart game** on the launcher starts the next one. **Restart and clear
+archive** also deletes every saved house (it asks twice, and only works on the Mac that runs the
+dev server); the next house is number 1 again.
+
 ---
 
 # Proof of concept v4: Room, together, by hand
