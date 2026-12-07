@@ -9,7 +9,7 @@
 //   Move closer to zoom        it comes towards you and back
 //   Fist to drag               it closes and moves
 //
-// About 11 s, no skipping. It covers whatever is on screen (waiting or in a
+// About 22 s (see SPEED), no skipping. It covers whatever is on screen (waiting or in a
 // game) except the camera tiles, and takes no input meanwhile. The person
 // leaving stops it; the next one gets it from the start.
 //
@@ -31,6 +31,11 @@ const STEPS = [
   { id: 'zoom', title: 'Move closer to zoom' },
   { id: 'fist', title: 'Fist to drag' },
 ]
+
+// The pace: calm, for people who have never used their hands like this.
+const SPEED = 0.7 // of the movements below: 1 = as written, lower = slower
+const READ = 0.5 // seconds to read the title before the hand moves
+const HOLD = 0.3 // seconds of rest after it moved
 
 // The hand's movements, one per step: a timeline on `pose`.
 const MOTIONS = {
@@ -147,8 +152,8 @@ function Sequence({ onDone }) {
       STEPS.forEach((step, i) => {
         tl.addLabel(step.id, i ? '-=0.1' : '-=0.2')
         tl.fromTo(titles[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, step.id)
-        tl.add(MOTIONS[step.id](pose), `${step.id}+=0.25`)
-        tl.to(titles[i], { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' }, '>')
+        tl.add(MOTIONS[step.id](pose).timeScale(SPEED), `${step.id}+=${READ}`)
+        tl.to(titles[i], { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' }, `>${HOLD}`)
       })
       tl.to(root.current, { opacity: 0, duration: 0.5, ease: 'power1.in' }, '-=0.1')
     }, root)
