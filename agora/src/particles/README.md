@@ -15,10 +15,14 @@ What's new here, not in the test (yet):
 - A move without an element: a material that has no place yet. Its behaviour is `material`
   (`data/behaviours.js`), a pattern that fills the screen (`engine/patterns.js`), and
   `resolve`/`explain` accept it. `adapters.js` has `fromPocMaterial` for it.
-- `render/canvas.js` moves the particles (after `tests/dots-lines`): a spring to their home plus a
-  flow field, tight right after a choice and loose while nothing happens, and lines between dots
+- `render/swarm.js` moves the particles (after `tests/dots-lines`): a spring to their home plus a
+  flow field, tight right after a choice and loose while nothing happens, and lines between particles
   that drift close. The constants at the top (`GATHER`, `LOOSEN`, `SPRING`, `DAMPING`, `FLOW`,
-  `REACH`) are the ones to tune. `dispose()` lets React unmount it.
+  `REACH`, `ROWS`) are the ones to tune.
+- `render/canvas.js` draws them as square pixels on a grid. Sending or receiving a material plays a
+  laser over the whole screen that replaces them (`swoosh`; tune `WAKE`, `DRAG`), together with the one
+  on the player's screen (the timing is shared: `src/config/laser.js`); any other
+  choice is a morph (`show`). `dispose()` lets React unmount it.
 
 When you tune the test, port the changes by hand rather than copying the folders over, or these get
 lost.

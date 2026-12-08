@@ -246,7 +246,7 @@ export function GameProvider({ player, children }) {
       // This turn's role decides the whole screen: the giver gets the
       // full-screen material picker, the placer gets the room.
       role: game.giver === player ? 'giver' : 'placer',
-      sendMaterials: (materialIds) => dispatch({ type: 'sendMaterials', player, materialIds }),
+      sendMaterials: (materialIds) => dispatch({ type: 'sendMaterials', player, materialIds, at: now() }),
       placeMaterial: (materialId, surfaceId) =>
         dispatch({ type: 'placeMaterial', player, materialId, surfaceId, at: now(), computer: computer ? opponent : null }),
     }),

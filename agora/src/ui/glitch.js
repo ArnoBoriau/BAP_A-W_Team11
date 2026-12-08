@@ -1,0 +1,87 @@
+// Glitches over the laser animation (MaterialLaser.jsx): torn strips in cyan
+// and red that jump, split and drop out, in short bursts. Between bursts only the
+// two streaks of the design are left (Figma 733:18128, 733:18129), twitching.
+
+const CYAN = 'rgba(0, 229, 255, '
+const RED = 'rgba(255, 26, 51, '
+// [x, y] in the design (1920 × 1080), where its streaks are
+const STREAKS = [
+  { x: 800, y: 300, width: 760, color: CYAN },
+  { x: 1390, y: 775, width: 420, color: RED },
+]
+const CALM_STEP = 0.13 // seconds a frame of the glitch stays: it jumps, it never glides
+const BURST_STEP = 0.08
+const EXTRA = 3 // streaks more at the height of a burst
+
+// The same number (0…1) for the same step, strip and salt.
+const chance = (a, b, c) => {
+  const n = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453
+  return n - Math.floor(n)
+}
+
+// How hard it glitches at time t, 0…1. bursts: [[start, duration]]
+export function glitchPower(bursts, t) {
+  const burst = bursts.find(([start, duration]) => t >= start && t < start + duration)
+  return burst ? 1 - ((t - burst[0]) / burst[1]) * 0.6 : 0
+}
+
+export function drawGlitch(canvas, t, power) {
+  const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2))
+  const h = Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 2))
+  if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
+  const ctx = canvas.getContext('2d')
+  ctx.clearRect(0, 0, w, h)
+  if (!w || !h) return
+  ctx.globalCompositeOperation = 'lighter' // where cyan and red overlap: white
+
+  const step = Math.floor(t / (power ? BURST_STEP : CALM_STEP))
+  const extra = Math.round(power * EXTRA)
+  for (let c = 0; c < STREAKS.length + extra; c++) {
+    const r = (salt) => chance(step, c, salt)
+    if (r(0) < (power ? 0.15 : 0.35)) continue // dropped out
+    const home = STREAKS[c] ?? { x: r(1) * 1920, y: r(2) * 1080, width: 120 + r(3) * 380, color: r(4) < 0.6 ? CYAN : RED }
+    tear(ctx, w / 1920, h / 1080, home, power, (salt) => r(10 + salt))
+  }
+  ctx.globalCompositeOperation = 'source-over'
+}
+
+// One torn streak: a few strips side by side and on top of each other, each
+// with a ghost in the other colour, and loose blocks at its ends.
+function tear(ctx, sx, sy, { x, y, width, color }, power, r) {
+  const other = color === CYAN ? RED : CYAN
+  const jump = (r(0) - 0.5) * (40 + power * 110) // the whole streak, sideways
+  const split = (3 + r(1) * 18) * (0.4 + power)
+  const alpha = 0.16 + power * 0.16
+  const rect = (fill, a, left, top, wide, high) => {
+    ctx.fillStyle = `${fill}${a.toFixed(2)})`
+    ctx.fillRect(left * sx, top * sy, wide * sx, high * sy)
+  }
+
+  const strips = 3 + Math.floor(r(2) * 4)
+  for (let i = 0; i < strips; i++) {
+    const s = (salt) => r(20 + i * 7 + salt)
+    const wide = width * (0.12 + s(0) * 0.5)
+    const high = 2 + s(1) ** 3 * (5 + power * 7)
+    const left = x - width / 2 + jump + s(2) * (width - wide) + (s(3) - 0.5) * power * 40
+    const top = y + (s(4) - 0.5) * (14 + power * 26)
+    rect(color, alpha, left - split, top, wide, high)
+    rect(other, alpha * (0.35 + power * 0.4), left + split, top, wide * 0.8, Math.max(2, high * 0.6))
+  }
+  for (let i = 0; i < 5; i++) {
+    const s = (salt) => r(80 + i * 3 + salt)
+    const side = s(0) < 0.5 ? -1 : 1
+    rect(color, alpha, x + jump + side * (width / 2 + s(1) * 70), y + Math.floor((s(2) - 0.5) * 6) * 10, 8, 8)
+  }
+}
+
+// The title and the material tear along: what to set on them. Calm: nothing.
+export function glitchShift(t, power) {
+  const step = Math.floor(t / BURST_STEP)
+  if (!power || chance(step, 1, 1) < 0.3) return { shadow: 'none', transform: 'none' }
+  const dx = (chance(step, 2, 1) - 0.5) * 6 * power
+  const split = (1 + chance(step, 3, 1) * 2) * power
+  return {
+    shadow: `${-split}px 0 ${RED}0.6), ${split}px 0 ${CYAN}0.6)`,
+    transform: `translateX(${dx.toFixed(1)}px) skewX(${((chance(step, 4, 1) - 0.5) * 2 * power).toFixed(1)}deg)`,
+  }
+}
