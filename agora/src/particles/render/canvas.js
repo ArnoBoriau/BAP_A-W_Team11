@@ -1,7 +1,7 @@
 // Draws the particles on a 2D canvas, as square pixels on a grid: white for the
 // particles, light blue for their trails and the lines between them (the designers' new style,
 // the same pixels as in ui/MaterialLaser.jsx). The particles themselves are
-// in swarm.js.
+// in swarm.js, and the recognition boxes over them in tracker.js.
 //
 // A new choice comes in one of two ways:
 //   show()    a morph: the particles that are there gather into the new form
@@ -14,6 +14,7 @@
 import { END_SPEED, LASER, LEAD, SWEEP, sweepEase } from '../../config/laser.js'
 import { createRandom } from '../engine/random.js'
 import { ROWS, createSwarm } from './swarm.js'
+import { createTracker } from './tracker.js'
 
 export const COLORS = { bg: '#0e1111', white: [255, 255, 255], blue: [158, 197, 255] }
 const LEVELS = 6 // brightness steps: one path each, much faster than one per pixel
@@ -59,10 +60,12 @@ export function createRenderer(canvas) {
     ctx.fillRect(0, 0, W, H)
   }
 
+  const tracked = (next, now) => Object.assign(next, { tracker: createTracker(next, now) })
+
   function show(recipe, now) {
     // the laser is about to bring something new: let it bring this
     if (laser && !laser.moving) laser.recipe = recipe
-    else swarm = createSwarm(recipe, W / H, now, swarm)
+    else swarm = tracked(createSwarm(recipe, W / H, now, swarm), now)
   }
 
   // mode: 'in' | 'out'. startedAt: when the material was sent
@@ -85,16 +88,18 @@ export function createRenderer(canvas) {
     last = now
     if (laser) sweep(now)
     if (!swarm) return
-    swarm.step(now, dt)
-    laser?.old?.step(now, dt)
+    for (const s of [swarm, laser?.old]) {
+      s?.step(now, dt)
+      s?.tracker.step(now)
+    }
 
     clear()
-    if (!laser?.power) return drawPixels(swarm)
+    if (!laser?.power) return drawSwarm(swarm, now)
     const { dir, x, old, moving, power } = laser
-    if (!moving) drawPixels(swarm, (col) => (col - x) * dir, BREAK * power, true)
+    if (!moving) drawSwarm(swarm, now, (col) => (col - x) * dir, BREAK * power, true)
     else {
-      if (old) drawPixels(old, (col) => (col - x) * dir, BREAK, true)
-      drawPixels(swarm, (col) => (x - col) * dir, SPARKLE, false)
+      if (old) drawSwarm(old, now, (col) => (col - x) * dir, BREAK, true)
+      drawSwarm(swarm, now, (col) => (x - col) * dir, SPARKLE, false)
     }
     drawLaser()
   }
@@ -108,7 +113,7 @@ export function createRenderer(canvas) {
     if (t >= 0 && !laser.moving) {
       laser.moving = true
       laser.old = swarm
-      swarm = createSwarm(laser.recipe, W / H, now, 'home')
+      swarm = tracked(createSwarm(laser.recipe, W / H, now, 'home'), now)
     }
     const cols = (W / H) * ROWS
     const along = sweepEase(t / SWEEP) + Math.max(0, t / SWEEP - 1) * END_SPEED
@@ -119,6 +124,11 @@ export function createRenderer(canvas) {
     const x = laser.dir > 0 ? along * cols : (1 - along) * cols
     if (laser.moving && laser.x !== null) swarm.kick(laser.x / ROWS, x / ROWS, DRAG * laser.dir)
     laser.x = x
+  }
+
+  function drawSwarm(which, now, from, zone, breaking) {
+    drawPixels(which, from, zone, breaking)
+    which.tracker.draw(ctx, H, now, from)
   }
 
   // A swarm's lit pixels. With `from` (a column's distance to the laser): only

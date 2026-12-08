@@ -23,6 +23,8 @@ What's new here, not in the test (yet):
   laser over the whole screen that replaces them (`swoosh`; tune `WAKE`, `DRAG`), together with the one
   on the player's screen (the timing is shared: `src/config/laser.js`); any other
   choice is a morph (`show`). `dispose()` lets React unmount it.
+- `render/tracker.js` puts recognition boxes on the particles, as if a computer is looking at them. How
+  many, how big and how long: `KINDS`.
 
 When you tune the test, port the changes by hand rather than copying the folders over, or these get
 lost.
