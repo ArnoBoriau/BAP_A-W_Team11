@@ -1,0 +1,1778 @@
+/* Interface sizes are in rem, so the whole UI scales with the root font size
+   (1rem = 16px at full size). Hairlines (≤ 2px) and breakpoints stay in px.
+   The 3D canvas isn't affected, so clicking surfaces stays exact. */
+/* The root size follows the screen: 16px on a 1920 × 1080 screen (1rem =
+   1/120 of the width, or 1/67.5 of the height, whichever is smaller), 32px on
+   a 4K TV. So the layout is the same on both, just sharper on 4K. Never under
+   14px, so a laptop window stays readable. */
+html {
+  font-size: max(14px, min(0.8333vw, 1.4815vh));
+}
+
+:root {
+  /* The screen edge everything lines up on: 48 px all round at 1080p. */
+  --edge-x: 3rem;
+  --edge-y: 3rem;
+  /* A@W's black box with our concept's palette (same tokens as BAP11_blog):
+     near-black, off-white text, thin rules, and one blue for what needs attention.
+     Square shapes, uppercase Poppins for titles and labels, Manrope for text. */
+  color-scheme: dark;
+
+  --bg: #0e1111;
+  --panel: rgba(20, 20, 19, 0.94);
+  --surface-2: #1d1d1b;
+  --surface-3: #2a2a27;
+  --text: #edeae4;
+  --text-soft: #c9c6bf;
+  --muted: #8f8c86;
+  --line: rgba(237, 234, 228, 0.1);
+  --line-strong: rgba(237, 234, 228, 0.24);
+  --accent: #0072b6; /* agora. blue: fills, borders, outlines, large text */
+  --accent-text: #9ec5ff; /* agora. light blue: small accent text on the dark page */
+  --on-accent: #ffffff;
+  --ink: #0e1111;
+  --radius: 0;
+
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-text: 'Manrope', system-ui, sans-serif;
+
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The running text size goes on body, not :root: on :root it would also set
+   the root size (rem) and override the screen-following size on html. */
+body {
+  font: 0.875rem/1.5 var(--font-text);
+}
+
+/* Titles and labels: uppercase Poppins, as on the A@W pages. */
+h1,
+h2 {
+  font-family: var(--font-display);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.primary,
+.segmented button {
+  font-family: var(--font-display);
+}
+
+.app {
+  position: relative;
+  height: 100%;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+}
+
+/* --- placer: the screen over the room (ui/PlacePanel.jsx) ------------------ */
+/* As in the wireframes: the title top centre, the material on the right, the
+   action bottom centre, the controls bottom left. The house fills the rest. */
+
+.place__head {
+  position: absolute;
+  top: calc(var(--edge-y) - 0.25rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(24rem, calc(100% - 2 * (var(--edge-x) + 38.5rem))); /* clear of the camera tiles (and their mirror on the left) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.place__eyebrow {
+  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.place__title {
+  margin: 0;
+  font-size: 3.25rem;
+  font-weight: 700;
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+
+/* Not enough room beside the camera tiles (a half-width window): the title
+   goes under them instead. */
+@media (max-width: 1400px) {
+  .place__head {
+    top: calc(var(--edge-y) + 15.3125rem);
+    width: calc(100% - 2rem);
+  }
+}
+
+/* The material that arrived: a card on the right, halfway down. */
+.place__materials {
+  position: absolute;
+  top: 50%;
+  right: var(--edge-x);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* A material that arrived (Figma 610:7850): a rounded card, the texture big,
+   its name and a small line under it. The one you place is outlined in
+   agora. blue. */
+.place__card {
+  width: 14.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1.25rem 1.1875rem; /* a 188 × 149 px texture in a 226 px card */
+  background: rgba(59, 59, 59, 0.4);
+  backdrop-filter: blur(0.75rem);
+  border: 2px solid transparent;
+  border-radius: 1.25rem;
+  color: #ffffff;
+  font-family: var(--font-text);
+  text-align: left;
+}
+
+button.place__card {
+  cursor: pointer;
+}
+
+.place__card[data-chosen='true'] {
+  border-color: var(--accent);
+  box-shadow: -0.25rem 0.25rem 1.25rem rgba(34, 148, 217, 0.2);
+}
+
+.place__swatch {
+  height: 9.3125rem;
+  border-radius: 0.9375rem;
+}
+
+.place__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.place__material {
+  overflow-wrap: anywhere;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.place__note {
+  color: #d2d2d2;
+  font-size: 0.875rem;
+}
+
+/* Bottom centre: Confirm, or the dark bar while the material is on its way. */
+.place__action {
+  position: absolute;
+  bottom: var(--edge-y);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.place__waiting {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: 0 1.75rem;
+  background: var(--panel);
+  backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.place__waiting .waiting__dots {
+  --me: var(--muted);
+  height: auto;
+}
+
+/* Bottom left: how to move around. A key, then what it does. */
+/* How to move around (ui/Controls.jsx; Figma 650:510): a rounded card, a
+   row per gesture: its icon in a circle, then "Pinch • select". Bottom right
+   over the house. */
+.controls {
+  position: absolute;
+  bottom: var(--edge-y);
+  right: var(--edge-x); /* under the material cards, as in the design */
+  margin: 0;
+  padding: 0.9375rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  background: rgba(59, 59, 59, 0.4);
+  backdrop-filter: blur(0.75rem);
+  border-radius: 1.25rem;
+  color: #ffffff;
+  font-family: var(--font-text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.controls__row {
+  display: flex;
+  align-items: center;
+}
+
+.controls__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.125rem;
+  height: 3.125rem;
+  margin-right: 0.9375rem;
+  flex: none;
+  border-radius: 100rem;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.controls__icon img {
+  display: block;
+}
+
+.controls dt {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.controls dt::after {
+  content: ' • ';
+  white-space: pre;
+  font-size: 1.125rem;
+}
+
+.controls dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+/* The drag icon: a hand and four small arrows, placed as in the design. */
+.drag-icon {
+  position: relative;
+  display: block;
+}
+
+.drag-icon > img,
+.drag-icon__arrow {
+  position: absolute;
+}
+
+.drag-icon__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drag-icon__arrow > span {
+  position: relative;
+  flex: none;
+}
+
+.drag-icon__fill {
+  position: absolute;
+}
+
+.drag-icon__fill img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Left, halfway down: the floor you look at (ui/FloorButtons.jsx; the
+   wireframe's layout in the black box style: panels like the controls,
+   square buttons, uppercase labels). Big enough for a pinch. */
+.floors {
+  position: absolute;
+  top: 50%;
+  left: var(--edge-x);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  width: 5.5rem; /* 88 × 260 px at 1080p (Figma 610:7857) */
+  background: rgba(59, 59, 59, 0.4);
+  backdrop-filter: blur(0.75rem);
+  border-radius: 100rem;
+}
+
+.floors__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 5.4167rem; /* a third of the pill */
+  padding: 0;
+  border: none;
+  border-radius: 100rem;
+  background: transparent;
+  color: #ffffff;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.floors__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The view you're in. */
+.floors__button[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.floors__button:not([aria-current]):hover,
+.floors__button:not([aria-current])[data-hand-hover] {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* In the giver's picker (GiveScreen.jsx): in the row under the cards, not over it. */
+.controls--inline {
+  position: static;
+  flex: none;
+}
+
+/* Finish grid */
+.finishes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.finish {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+.finish__swatch {
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 0.15s;
+}
+
+.finish:hover .finish__swatch,
+.finish[data-hand-hover] .finish__swatch {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.finish[aria-pressed='true'] .finish__swatch {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 0.25rem var(--accent);
+}
+
+.finish__label {
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.finish[aria-pressed='true'] .finish__label {
+  font-weight: 600;
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 0.1875rem;
+}
+
+.link:hover,
+.link[data-hand-hover] {
+  color: var(--text);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* --- small screens: panel becomes a bottom sheet -------------------------- */
+
+@media (max-width: 640px) {
+  .controls {
+    display: none;
+  }
+
+  .place__head {
+    width: calc(100% - 2rem);
+    top: calc(var(--edge-y) + 11rem);
+  }
+
+  .place__card {
+    width: 7rem;
+  }
+
+  .finishes {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .finish__label {
+    font-size: 0.625rem;
+  }
+}
+
+/* Current finish of the surface: quiet ring, not the accent (that's for actions). */
+.finish[aria-current='true'] .finish__swatch {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 0.1875rem var(--muted);
+}
+
+/* --- presence tile: the other player, abstracted -------------------------- */
+
+/* Two cameras side by side, top right (ui/PresenceTile.jsx; Figma 643:9880):
+   "You" 246 × 221, the other hall 333 × 221, 11 apart, on the screen edge. */
+.tile {
+  position: absolute;
+  top: var(--edge-y);
+  right: var(--edge-x);
+  display: flex;
+  gap: 0.6875rem;
+  pointer-events: none;
+}
+
+.tile__cam {
+  position: relative;
+  margin: 0;
+  height: 13.8125rem;
+  overflow: hidden;
+  border: 1px solid #666666;
+  border-radius: 0.9375rem;
+  background: var(--bg);
+}
+
+.tile__cam--self {
+  width: 15.3858rem;
+}
+
+.tile__cam--remote {
+  width: 20.8013rem;
+}
+
+.tile__cam canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The dark fade along the bottom, under the label. */
+.tile__cam::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.9198rem;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 17, 17, 0) 0%,
+    rgba(14, 17, 17, 0.3) 19.231%,
+    rgba(14, 17, 17, 0.5) 45.673%,
+    rgba(14, 17, 17, 0.8) 73.077%,
+    #0e1111 100%
+  );
+}
+
+.tile__label {
+  position: absolute;
+  left: 0;
+  bottom: 0.2rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.1875rem;
+  padding: 0.625rem 1.25rem;
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tile__live {
+  width: 0.4155rem;
+  height: 0.4155rem;
+  border-radius: 50%;
+  background: #8bff64;
+}
+
+@media (max-width: 640px) {
+  .tile__cam {
+    height: 6.5rem;
+  }
+
+  .tile__cam--self {
+    width: 7.25rem;
+  }
+
+  .tile__cam--remote {
+    width: 9.75rem;
+  }
+}
+
+/* --- launcher -------------------------------------------------------------- */
+
+.launcher {
+  height: 100%;
+  max-width: 28.75rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.launcher h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.launcher p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.launcher__links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.launcher__links a {
+  padding: 0.875rem;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.launcher__links a:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-3);
+}
+
+/* The one action: a solid agora. blue block with white caps. */
+.primary {
+  min-height: 2.75rem;
+  padding: 0.75rem 1.125rem;
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.primary:not(:disabled):hover,
+.primary[data-hand-hover] {
+  background: #0a80c7;
+}
+
+.note {
+  font-size: 0.75rem;
+}
+
+/* Connection mode: quiet, it's a setting, not the title. */
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface-2);
+}
+
+/* Like the A@W tab bar, quieter: a setting, not the title. */
+.segmented button {
+  padding: 0.4375rem 0.625rem;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.segmented button:hover,
+.segmented button[data-hand-hover] {
+  color: var(--text);
+}
+
+.segmented button[aria-checked='true'] {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.steps ol {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.steps li {
+  padding-left: 0.25rem;
+}
+
+.steps li > span:first-child {
+  display: block;
+  margin-bottom: 0.375rem;
+}
+
+.steps .primary {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.steps pre,
+.copy code {
+  font: 0.75rem ui-monospace, monospace;
+}
+
+.steps pre {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.copy {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.copy code {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+kbd {
+  padding: 1px 0.3125rem;
+  border: 1px solid var(--line-strong);
+  font: 0.6875rem ui-monospace, monospace;
+}
+
+/* --- waiting screen: the game waits until both players are here ------------ */
+
+/* Keeps the wrapped panel positioned against .app; only there for `inert`. */
+.contents {
+  display: contents;
+}
+
+/* Over the room and the panel, under the presence tile (later in the DOM). */
+.waiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow: hidden;
+  background: var(--bg); /* the plain black of the app: nothing of it shows through */
+  transition:
+    opacity 0.8s ease,
+    visibility 0s linear 0s;
+}
+
+.waiting[data-open='false'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* hold "Both here" for a beat, then fade out */
+  transition:
+    opacity 0.8s ease 0.9s,
+    visibility 0s linear 1.7s;
+}
+
+/* The pulse, as in tests/pulse-presence: the outer layer fades in and out,
+   the inner one breathes, so it never snaps on mid-breath. */
+/* The drifting constellations behind the waiting scenes (ui/Constellation.jsx).
+   Background only: around the text in the middle they all but fade away, and
+   they come up to full strength towards the edges. */
+.constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  --calm: radial-gradient(
+    ellipse 46% 40% at 50% 50%,
+    rgba(0, 0, 0, 0.12) 0%,
+    rgba(0, 0, 0, 0.12) 45%,
+    rgba(0, 0, 0, 0.6) 75%,
+    #000 100%
+  );
+  -webkit-mask-image: var(--calm);
+  mask-image: var(--calm);
+}
+
+.waiting__pulse {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+
+.waiting__pulse::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  background: radial-gradient(circle at 50% 50%, var(--glow) 0%, transparent 62%);
+  animation: breathe 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.waiting[data-pulsing='true'] .waiting__pulse {
+  opacity: 1;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+.waiting__card {
+  position: relative;
+  max-width: 40rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  text-align: center;
+}
+
+.waiting h2 {
+  margin: 0;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+/* "We see you, hold still": fills while the presence timer runs. */
+.waiting__ring {
+  width: 3rem;
+  height: 3rem;
+  transform: rotate(-90deg);
+}
+
+.waiting__ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.waiting__ring circle:first-child {
+  stroke: var(--line-strong);
+}
+
+.waiting__ring circle:last-child {
+  stroke: var(--me);
+  stroke-linecap: butt;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--progress, 0));
+}
+
+/* Waiting on the other side: three soft dots. */
+.waiting__dots {
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+
+.waiting__dots i {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--me);
+  animation: dot 1.4s ease-in-out infinite;
+}
+
+.waiting__dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.waiting__dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting__pulse::before {
+    animation-duration: 4.8s;
+  }
+
+  .waiting__dots i {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 640px) {
+  .waiting h2 {
+    font-size: 1.375rem;
+  }
+
+  /* leave room for the tile at the top */
+  .waiting__card {
+    margin-top: 7.5rem;
+  }
+}
+
+.segmented--small button {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.6875rem;
+}
+
+/* --- v2: two different screens --------------------------------------------- */
+
+/* The giver never sees the room. It stays mounted (paused) behind, so keep
+   its size instead of display: none, which would resize the canvas to 0. */
+.viewport[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.primary:disabled {
+  background: var(--surface-3);
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Giver: the full screen, no room (ui/GiveScreen.jsx). Three rows: a header
+   as tall as the presence tile (top right), the offer over the full width,
+   and a bar with what you picked and the send button. Sized for 1920 × 1080
+   (and 4K: see html). */
+.give {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--bg);
+}
+
+.give--sent {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* As tall as the presence tile, and clear of it on the right, so the rows
+   below can run edge to edge. The small line and the title sit low. */
+.give__head {
+  min-height: calc(var(--edge-y) + 13.8125rem); /* down to the bottom of the camera tiles */
+  padding: 1.75rem calc(var(--edge-x) + 39.5rem) 1.5rem var(--edge-x); /* clear of the camera tiles */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.give__eyebrow {
+  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.give__title {
+  margin: 0;
+  font-size: 3.25rem;
+  font-weight: 700;
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+
+.give__lead {
+  margin: 0.25rem 0 0;
+  max-width: 60ch;
+  color: var(--text-soft);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+/* The materials: the full width, as many columns as fit (about nine on a
+   1080p screen). The only part that scrolls. */
+.give__grid {
+  overflow-y: auto;
+  padding: 1.75rem var(--edge-x) 2.5rem;
+}
+
+.gifts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1.75rem 1.25rem;
+}
+
+.gifts__empty {
+  margin: 0;
+  padding: 4rem 0;
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+  font-size: 1rem;
+  text-align: center;
+}
+
+.gift {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gift__swatch {
+  position: relative;
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 0.15s;
+}
+
+.gift:hover .gift__swatch,
+.gift[data-hand-hover] .gift__swatch {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.gift[aria-pressed='true'] .gift__swatch,
+.gift[aria-checked='true'] .gift__swatch {
+  box-shadow:
+    0 0 0 0.1875rem var(--bg),
+    0 0 0 0.375rem var(--accent);
+}
+
+.gift__label {
+  overflow-wrap: anywhere; /* "POLYTETRAFLUOROETHYLENE" doesn't fit a card in one word */
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.gift[aria-pressed='true'] .gift__label,
+.gift[aria-checked='true'] .gift__label {
+  color: var(--accent-text);
+}
+
+.gift__note {
+  margin-top: -0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* The offer: four large cards side by side, filling the width, centred in
+   the height that's left. Nothing to scroll or browse: just the choice. */
+.give__grid--offer {
+  display: flex;
+  align-items: center;
+}
+
+.gifts--offer {
+  flex: 1;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.5rem;
+}
+
+.gifts--offer .gift {
+  gap: 0.75rem;
+}
+
+.gifts--offer .gift__swatch {
+  aspect-ratio: 4 / 3;
+}
+
+.gifts--offer .gift__label {
+  font-size: 1.25rem;
+}
+
+.gifts--offer .gift__note {
+  font-size: 1rem;
+}
+
+/* Fits nowhere in this turn's room (e.g. glass when every wall already has a window from the other side). */
+.gift:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.gift:disabled .gift__swatch {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Which of the three it is: 1, 2, 3, in the order they were chosen. */
+.gift__order {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Three chosen: the others wait quietly until one is taken off. */
+.gift[data-full='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Under the cards, on the page itself: send in the middle of the screen;
+   right: how many you picked (several only), then the hand controls. */
+.give__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  padding: 0 var(--edge-x) var(--edge-y); /* no panel: straight on the page, as in the design */
+}
+
+.give__picked {
+  grid-column: 3;
+  justify-self: end;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.give__count {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.give__send {
+  grid-column: 2;
+}
+
+/* The one action on a player's screen (the giver's Send, the placer's
+   Confirm): the same size on both, big enough to find at a glance. */
+.primary--action {
+  min-width: 20rem;
+  min-height: 4rem;
+  padding: 1.25rem 3rem;
+  font-size: 1.125rem;
+}
+
+/* Sent: the material, big, in the middle, while the other hall designs. */
+.give__body {
+  display: grid;
+  place-items: center;
+  padding: 2rem 3rem 6rem;
+}
+
+.sent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.sent__swatches {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.sent__swatch {
+  width: 14rem;
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.sent .waiting__dots {
+  --me: var(--muted);
+}
+
+/* A small window (two side by side on a laptop): the tile sits on top. */
+@media (max-width: 900px) {
+  .give__head {
+    min-height: 0;
+    padding: 13rem 1rem 1rem;
+  }
+
+  .give__title {
+    font-size: 1.75rem;
+  }
+
+  .give__grid {
+    padding: 1rem;
+  }
+
+  .gifts {
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .gifts--offer {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .give__bar {
+    padding: 0.75rem 1rem;
+  }
+}
+
+/* --- v3: particles screens -------------------------------------------------- */
+
+/* Second action on the launcher: an outline, so "Open both windows" stays the one to press. */
+.secondary {
+  min-height: 2.75rem;
+  padding: 0.75rem 1.125rem;
+  border: 1px solid var(--line-strong);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.secondary:hover,
+.secondary[data-hand-hover] {
+  border-color: var(--text-soft);
+}
+
+.launcher__particles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.steps .launcher__particles {
+  margin-bottom: 0.5rem;
+}
+
+/* Dev mode: under Restart, for testing the surfaces (ui/DevScreen.jsx). */
+.launcher__dev {
+  display: grid;
+}
+
+/* Deleting every house: asked twice, the question over its two buttons. */
+.launcher__clear {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.launcher__clear p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.secondary.danger {
+  border-color: #c8402f;
+  background: #c8402f;
+  color: #ffffff;
+}
+
+/* Dev mode's only sign: the material you hold, a small square bottom left. */
+.dev__swatch {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+/* Restart: set apart at the bottom, below a line, so it isn't pressed by accident. */
+.launcher__restart {
+  display: grid;
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.steps li > .note {
+  display: block;
+  margin-bottom: 0.375rem;
+}
+
+/* A particles screen: the field full screen, black like the test it comes from
+   (tests/material-particles), with a quiet caption that says why it looks like
+   this (hidden unless you press h). The mouse stays visible. */
+.particles {
+  position: fixed;
+  inset: 0;
+  background: #000;
+}
+
+.particles canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+.particles__trace {
+  position: fixed;
+  top: 1.5rem;
+  left: 1.5rem;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+  text-transform: uppercase;
+}
+
+.particles__trace p {
+  margin: 0;
+}
+
+.particles__trace .particles__hall {
+  margin-bottom: 0.5rem;
+  color: var(--accent-text);
+}
+
+.particles__trace p:nth-child(3) {
+  color: var(--accent-text);
+}
+
+.particles__trace p:nth-child(4) {
+  color: var(--muted);
+}
+
+.particles[data-bare='true'] .particles__trace {
+  opacity: 0;
+}
+
+.particles__empty {
+  position: fixed;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* --- the flow between turns (wireframes) ------------------------------------ */
+
+/* Something happened that doesn't stop the game: "Materials have arrived",
+   "Hall B left". Centre of the screen, gone after a few seconds. */
+.notice {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 22rem;
+  padding: 1.5rem 2.5rem;
+  background: var(--panel);
+  backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--accent);
+  text-align: center;
+  pointer-events: none;
+  animation: notice 0.3s ease-out;
+}
+
+.notice strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* A material came in (ui/Notices.jsx, Received; Figma 612:8292). The layout
+   only: GSAP animates it (lines drawing in and breathing, the glow, the
+   texture and its corners settling). Sizes in design pixels / 16. */
+.received {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgba(14, 17, 17, 0.8);
+  pointer-events: none;
+}
+
+/* A soft blue ellipse behind the middle (1533 × 295, blurred). */
+.received__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 95.8rem;
+  height: 18.44rem;
+  margin: -9.22rem 0 0 -47.9rem;
+  border-radius: 50%;
+  background: rgba(0, 114, 182, 0.6);
+  filter: blur(6.25rem);
+}
+
+/* The lines: the full width, their middle 5 px above the screen's. */
+.received__waves {
+  position: absolute;
+  top: calc(50% - 7.1875rem);
+  left: 0;
+  width: 100%;
+  height: 13.75rem;
+  overflow: visible;
+}
+
+/* The bright head that draws a line in. */
+.received__head {
+  fill: #e6f5ff;
+  filter: drop-shadow(0 0 0.375rem #9ed8ff) drop-shadow(0 0 1rem #3aa0e8);
+}
+
+/* The frame's centre sits 53.5 px above the screen's, as in the design. */
+.received__body {
+  position: absolute;
+  top: calc(50% - 9.0381rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6875rem;
+}
+
+.received__frame {
+  position: relative;
+  display: flex;
+  gap: 1.125rem;
+}
+
+.received__swatch {
+  width: 11.3886rem;
+  height: 11.3888rem;
+  border-radius: 0.625rem;
+  box-shadow: -0.25rem 0.25rem 1.25rem rgba(0, 0, 0, 0.3);
+}
+
+/* A corner: an L of 24 px, 2 px thick, 18 px outside the textures. */
+.received__corner {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0 solid #ffffff;
+}
+
+.received__corner--top-left {
+  top: -1.125rem;
+  left: -1.125rem;
+  border-width: 2px 0 0 2px;
+}
+
+.received__corner--top-right {
+  top: -1.125rem;
+  right: -1.125rem;
+  border-width: 2px 2px 0 0;
+}
+
+.received__corner--bottom-left {
+  bottom: -1.125rem;
+  left: -1.125rem;
+  border-width: 0 0 2px 2px;
+}
+
+.received__corner--bottom-right {
+  bottom: -1.125rem;
+  right: -1.125rem;
+  border-width: 0 2px 2px 0;
+}
+
+.received__title {
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 3.125rem;
+  font-weight: 700;
+  line-height: 1.144;
+  white-space: nowrap;
+}
+
+@keyframes notice {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 0.5rem));
+  }
+}
+
+.interlude {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* What the other hall did with your material: the room, with the title
+   above and a bar below that runs out. */
+.interlude--reveal {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.125rem 19.75rem 2.125rem 2.125rem;
+}
+
+/* The material, next to the line that says where it went. */
+.interlude__swatch {
+  flex: none;
+  width: 6rem;
+  height: 6rem;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.interlude__top h2 {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* The caption sits on the room: a soft shade behind it keeps it readable. */
+.interlude--reveal::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16rem;
+  background: linear-gradient(rgba(14, 17, 17, 0.85), transparent);
+  pointer-events: none;
+}
+
+.interlude__top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.interlude__bar {
+  position: relative;
+  align-self: center;
+  width: 18rem;
+  height: 4px;
+  background: var(--line-strong);
+}
+
+.interlude__bar::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--accent-text);
+  transform-origin: left;
+  animation: fill var(--duration) linear forwards;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The roles swap: a short card over everything, like the waiting screen. */
+.interlude--switch {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--bg);
+  animation: notice-fade 0.4s ease-out;
+}
+
+.interlude--switch .waiting__card {
+  max-width: 40rem;
+  gap: 0.625rem;
+}
+
+.interlude--switch h2 {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+@keyframes notice-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .interlude--reveal {
+    padding: 12.5rem 1rem 1.5rem;
+  }
+}
+
+/* --- hand input (src/hands/) ----------------------------------------------
+   Buttons answer the hand cursor like the mouse ([data-hand-hover] sits next
+   to every :hover above); a pinch presses them. Sized in rem, so the cursor
+   scales with the screen (1080p → 4K). */
+
+button[data-hand-press] {
+  transform: scale(0.97);
+}
+
+.hand-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -1.25rem 0 0 -1.25rem;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  background: rgba(237, 234, 228, 0.12);
+  box-shadow: 0 0 0 1px rgba(14, 17, 17, 0.6);
+  pointer-events: none;
+  z-index: 100;
+  transition:
+    width 0.12s,
+    height 0.12s,
+    margin 0.12s,
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+.hand-cursor[data-pinching='true'] {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.75rem 0 0 -0.75rem;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.hand-cursor[hidden] {
+  display: none;
+}
+
+.hand-status {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.hand-status--calibrate {
+  top: 1rem;
+  bottom: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- the gesture intro (ui/HandIntro.jsx) ----------------------------------
+   Over everything but the camera tiles, when someone arrives: a drawn hand in
+   the middle, one title under it at a time. Takes the clicks (and the hand's
+   taps) while it plays, so nothing underneath gets pressed. */
+.hand-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, #10222b 0%, var(--bg) 100%);
+}
+
+/* The hand and its title, together in the middle of the screen. */
+.hand-intro__hand {
+  width: min(60rem, 90vw);
+  height: 44vh;
+}
+
+/* Pulled up into the canvas's empty bottom, close under the wrist (the
+   canvas keeps that room for the zoom step, when the hand grows). */
+.hand-intro__titles {
+  display: grid;
+  margin-top: -9vh;
+}
+
+.hand-intro__title {
+  grid-area: 1 / 1;
+  margin: 0;
+  justify-self: center;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0;
+}
+
+/* Your own hand shows in the drawing: no cursor on top of it. */
+.hand-intro ~ .hand-cursor {
+  visibility: hidden;
+}
+
+/* --- loading: while the camera, the trackers and the house load ------------
+   (ui/LoadingScreen.jsx; the progress bar of Figma 660:4802: 476 × 6 px,
+   white track, light blue fill, "Loading" in #ccc under it). */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: var(--bg);
+  transition: opacity 0.6s ease;
+}
+
+.loading[data-leaving='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading__bar {
+  position: relative;
+  width: 29.776rem;
+  height: 0.3688rem;
+  overflow: hidden;
+  border-radius: 100rem;
+  background: #ffffff;
+}
+
+.loading__bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--progress, 0) * 100%);
+  border-radius: inherit;
+  background: #4da6dc;
+}
+
+.loading__label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #cccccc;
+  font-family: var(--font-text);
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.loading__dots {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.loading__dots i {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: #4da6dc;
+  animation: dot 1.2s ease-in-out infinite;
+}
+
+.loading__dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.loading__dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}

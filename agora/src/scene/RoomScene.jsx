@@ -1,0 +1,115 @@
+// Canvas, lighting and staging (from tests/room-changer).
+// Only the placer sees the house (the giver gets the full-screen material
+// picker). The placer's screen passes in what to show: the house (finishes +
+// glass) with the received material previewed on the selected surface, and which
+// surfaces can be clicked (the ones in this turn's room that material fits).
+
+import { Suspense, useLayoutEffect } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { Environment, Lightformer } from '@react-three/drei'
+import * as THREE from 'three'
+import { FOOTPRINT, SURFACES, SURFACES_BY_ID } from '../config/room'
+import { Room } from './Room'
+import { CameraRig } from './CameraRig'
+import { HandControls } from './HandControls'
+
+// The A@W black box: the house is a model standing in a dark room.
+const BACKGROUND = '#0e1111'
+const SHADOW_REACH = Math.max(FOOTPRINT.width, FOOTPRINT.depth) / 2 + 4 // metres around the centre
+
+// sidePanel: the room is centred in the space next to the player's side panel
+// (off for dev mode, which has no panel).
+// view: { id, n } chosen with the floor buttons (config/room.js VIEWS), or null to follow focusId.
+export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, hint = false, active = true, sidePanel = true }) {
+  return (
+    <Canvas
+      frameloop={active ? 'always' : 'never'}
+      shadows="soft"
+      dpr={[1, 2]}
+      camera={{ position: [14, 12.5, 17], fov: 35 }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.NeutralToneMapping
+      }}
+    >
+      <color attach="background" args={[BACKGROUND]} />
+      <fog attach="fog" args={[BACKGROUND, 40, 70]} />
+
+      <Lighting />
+      <Plinth />
+
+      {/* The model loads from public/models: the stage shows until it's there. */}
+      <Suspense fallback={null}>
+        <Room
+          surfaces={SURFACES}
+          config={config}
+          glazing={glazing}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          canSelect={canSelect}
+          hint={hint}
+          focusRoomId={view?.id ?? SURFACES_BY_ID[focusId]?.roomId}
+        />
+      </Suspense>
+
+      <CameraRig surfaces={SURFACES} selectedId={focusId} view={view} />
+      <HandControls onSelect={onSelect} />
+      {sidePanel && <PanelOffset />}
+    </Canvas>
+  )
+}
+
+// Shift the projection so the room is centred in the free space next to the side panel.
+const PANEL_SPACE = 22 // panel width + margins, rem (see .panel in index.css)
+
+function PanelOffset() {
+  const { camera, size } = useThree()
+  useLayoutEffect(() => {
+    // The UI scales with the root font size, so the panel's width does too.
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    // Wide: panel on the left. Narrow: panel is a bottom sheet (~half the height).
+    const [x, y] = size.width > 640 ? [(-PANEL_SPACE * rem) / 2, 0] : [0, size.height * 0.22]
+    camera.setViewOffset(size.width, size.height, x, y, size.width, size.height)
+  }, [camera, size])
+  return null
+}
+
+function Lighting() {
+  return (
+    <>
+      <hemisphereLight args={['#ffffff', '#3a3a36', 1.2]} />
+      <directionalLight
+        position={[6, 10, 4]}
+        intensity={2.2}
+        color="#fffaf2"
+        castShadow
+        shadow-mapSize={[4096, 4096]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+        shadow-camera-left={-SHADOW_REACH}
+        shadow-camera-right={SHADOW_REACH}
+        shadow-camera-top={SHADOW_REACH}
+        shadow-camera-bottom={-SHADOW_REACH}
+      />
+      {/* Studio-style reflections without downloading an HDRI. */}
+      <Environment resolution={256}>
+        <Lightformer form="rect" intensity={2} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} />
+        <Lightformer form="rect" intensity={1.2} position={[-8, 2, 4]} rotation-y={Math.PI / 2} scale={[10, 4, 1]} />
+        <Lightformer form="rect" intensity={0.8} position={[8, 2, -4]} rotation-y={-Math.PI / 2} scale={[10, 4, 1]} />
+        <Lightformer form="ring" color="#fff4e6" intensity={1.5} position={[4, 5, 8]} scale={3} />
+      </Environment>
+    </>
+  )
+}
+
+// A raised base under the house, like a physical architecture model: a dark
+// plinth, one step up from the black box. The house stands on its top (y = 0).
+function Plinth() {
+  const margin = 1.4
+  const height = 0.35
+  return (
+    <mesh position={[FOOTPRINT.centre[0], -height / 2, FOOTPRINT.centre[1]]} receiveShadow>
+      <boxGeometry args={[FOOTPRINT.width + margin, height, FOOTPRINT.depth + margin]} />
+      <meshStandardMaterial color="#1d1d1b" roughness={0.9} />
+    </mesh>
+  )
+}
