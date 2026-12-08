@@ -6,6 +6,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { loadHouses, refreshHouses } from './data/houses'
+import { opened, reached } from './loading'
 import { place } from './street/layout'
 import { Street } from './street/Street'
 import { Visit } from './ui/Visit'
@@ -25,7 +26,10 @@ export default function App() {
 
   useEffect(() => {
     loadHouses()
-      .then(setHouses)
+      .then((loaded) => {
+        reached(0.9)
+        setHouses(loaded)
+      })
       .catch((error) => {
         console.error(error)
         setFailed(true)
@@ -57,7 +61,7 @@ export default function App() {
   }, [number])
 
   if (failed) return <Message title="The houses can't be reached right now." retry />
-  if (!houses) return <Message title="Opening the archive…" />
+  if (!houses) return null // the loading screen is still there
   if (!houses.length) return <Message title="The first house is still being built." />
 
   const index = houses.findIndex((h) => h.number === number)
@@ -67,6 +71,7 @@ export default function App() {
 }
 
 function Message({ title, retry, back }) {
+  useEffect(opened, [])
   return (
     <main className="message">
       <h1>{title}</h1>

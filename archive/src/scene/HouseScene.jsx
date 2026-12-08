@@ -4,11 +4,12 @@
 
 import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
-import { CameraControls, Environment, Lightformer, useProgress } from '@react-three/drei'
+import { CameraControls, Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { DPR } from '../device'
 import { FOOTPRINT, OUTSIDE_ID, SURFACES, VIEWS_BY_ID } from '../house/config/room'
 import { Room } from '../house/scene/Room'
+import { Opened } from './Opened'
 
 const BACKGROUND = '#0e1111'
 const SPAN = Math.max(FOOTPRINT.width, FOOTPRINT.depth)
@@ -22,32 +23,30 @@ const TALL = { azimuth: 0.42, polar: 0.8, closer: 0.8 }
 
 export function HouseScene({ config, glazing, view = OVERVIEW, selectedId, onSelect }) {
   return (
-    <>
-      <Canvas
-        shadows="soft"
-        dpr={DPR}
-        camera={{ position: [14, 12.5, 17], fov: 35, far: 200 }}
-        onCreated={({ gl }) => {
-          gl.toneMapping = THREE.NeutralToneMapping
-        }}
-      >
-        <color attach="background" args={[BACKGROUND]} />
-        <Lighting />
-        <Plinth />
-        <Suspense fallback={null}>
-          <Room
-            surfaces={SURFACES}
-            config={config}
-            glazing={glazing}
-            selectedId={selectedId}
-            onSelect={onSelect}
-            focusRoomId={view.id}
-          />
-        </Suspense>
-        <Camera view={view} />
-      </Canvas>
-      <Loading />
-    </>
+    <Canvas
+      shadows="soft"
+      dpr={DPR}
+      camera={{ position: [14, 12.5, 17], fov: 35, far: 200 }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.NeutralToneMapping
+      }}
+    >
+      <color attach="background" args={[BACKGROUND]} />
+      <Lighting />
+      <Plinth />
+      <Suspense fallback={null}>
+        <Room
+          surfaces={SURFACES}
+          config={config}
+          glazing={glazing}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          focusRoomId={view.id}
+        />
+        <Opened />
+      </Suspense>
+      <Camera view={view} />
+    </Canvas>
   )
 }
 
@@ -81,13 +80,6 @@ function Camera({ view }) {
       smoothTime={0.35}
     />
   )
-}
-
-// The model is a few MB: a line along the top while it comes in.
-export function Loading() {
-  const { active, progress } = useProgress()
-  if (!active) return null
-  return <div className="loading" role="progressbar" aria-label="Loading the house" style={{ width: `${progress}%` }} />
 }
 
 function Lighting() {

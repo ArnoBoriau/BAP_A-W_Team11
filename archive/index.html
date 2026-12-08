@@ -6,9 +6,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0e1111" />
     <title>agora. The archive</title>
+    <!-- the house is needed on every page: don't wait for the code to ask for it -->
+    <link rel="preload" href="/models/house.glb" as="fetch" crossorigin="anonymous" />
+    <!-- the loading screen's styles are here, so it shows before anything else is in (src/loading.js) -->
+    <style>
+      html { background: #0e1111; }
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        background: #0e1111;
+        color: #cccccc;
+        font: 500 1.125rem/1.5 'Manrope', system-ui, sans-serif;
+        text-align: center;
+        transition: opacity 0.6s ease;
+      }
+      #loading[data-leaving] { opacity: 0; pointer-events: none; }
+      #loading p { margin: 0; }
+      #loading a { color: #9ec5ff; }
+      #loading-track { width: min(29.75rem, 70vw); height: 6px; overflow: hidden; border-radius: 6px; background: #ffffff; }
+      #loading-bar { height: 100%; border-radius: inherit; background: #4da6dc; transform: scaleX(0); transform-origin: left; animation: loading 12s cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
+      @keyframes loading { to { transform: scaleX(0.5); } }
+      .loading-dot { display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: #4da6dc; animation: loading-dot 1.2s ease-in-out infinite; }
+      @keyframes loading-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div id="loading" role="status">
+      <div id="loading-track"><div id="loading-bar"></div></div>
+      <p id="loading-text">
+        Loading the houses<i class="loading-dot"></i><i class="loading-dot" style="animation-delay: 0.15s"></i><i class="loading-dot" style="animation-delay: 0.3s"></i>
+      </p>
+    </div>
+    <script>
+      // It goes wrong while loading: say so, instead of loading forever.
+      function loadingFailed() {
+        var text = document.getElementById('loading-text')
+        if (text) text.innerHTML = 'Something went wrong. <a href="" onclick="location.reload(); return false">Try again</a>'
+      }
+      addEventListener('error', loadingFailed)
+      addEventListener('unhandledrejection', loadingFailed)
+    </script>
+    <script type="module" src="/src/main.jsx" onerror="loadingFailed()"></script>
   </body>
 </html>

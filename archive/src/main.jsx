@@ -9,9 +9,12 @@ import './decoder'
 import { ArchiveQr } from './ui/ArchiveQr'
 import { fetchMaterials } from './data/materials'
 import { loadCatalogue } from './house/data/catalogue'
+import { reached } from './loading'
 
 // The materials first: the app builds on them as soon as it's imported.
+reached(0.6)
 await loadCatalogue(fetchMaterials)
+reached(0.75)
 const { default: App } = await import('./App.jsx')
 
 createRoot(document.getElementById('root')).render(

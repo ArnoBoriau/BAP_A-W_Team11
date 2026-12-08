@@ -11,7 +11,8 @@ import * as THREE from 'three'
 import { DPR, HANDHELD } from '../device'
 import { dateOf, timeOf } from '../data/houses'
 import { FOOTPRINT } from '../house/config/room'
-import { Loading, Reflections } from '../scene/HouseScene'
+import { Reflections } from '../scene/HouseScene'
+import { Opened } from '../scene/Opened'
 import { FAR_PAVEMENT_Z, IN_SIGHT, LOT, PAVEMENT, PLOT, ROAD, houseX, place, viewFrom } from './layout'
 import { StreetHouse } from './StreetHouse'
 
@@ -147,12 +148,12 @@ export function Street({ houses }) {
               {/* its own Suspense: a house coming in doesn't blank the street */}
               <Suspense fallback={null}>
                 <StreetHouse house={h} rising={!known.has(h.number) && !still.matches} />
+                <Opened />
               </Suspense>
             </Plot>
           ))}
           <Plot key="next" x={houseX(houses.length)} empty />
         </Canvas>
-        <Loading />
       </div>
 
       <header className="street__head">
