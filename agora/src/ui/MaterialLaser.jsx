@@ -70,6 +70,11 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
 
       tl.from(root.current, { opacity: 0, duration: 0.25, ease: 'power1.out' }, 0)
       tl.from(q('.laser__band'), { scaleX: 0, duration: 0.5, ease: 'expo.out', stagger: 0.07 }, 0)
+      // the bands of light drift up and down, each its own way, from their place in the design
+      const roll = (band, stops, duration) =>
+        gsap.to(q(band), { keyframes: { y: [0, ...stops, 0].map((part) => part * root.current.clientHeight), easeEach: 'sine.inOut', ease: 'none' }, ease: 'none', duration, repeat: -1 })
+      roll('.laser__band--line', [-0.4, 0.32], 5)
+      roll('.laser__band--wide', [0.45, -0.2], 7)
       tl.from(q('.laser__corner'), { opacity: 0, x: (i) => (i % 2 ? 40 : -40), y: (i) => (i < 2 ? -40 : 40), duration: 0.5, ease: 'expo.out' }, incoming ? 0.9 : 0.1)
 
       if (routed) {
