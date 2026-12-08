@@ -9,6 +9,7 @@ import { CameraControls } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { AREAS_BY_ID, OUTSIDE, OUTSIDE_ID, VIEWS_BY_ID } from '../config/room'
+import { MAX_DISTANCE, MIN_DISTANCE, framing } from './framing'
 
 const WALL_POLAR = 1.05 // radians from straight up
 const FLOOR_POLAR = 0.5
@@ -19,6 +20,12 @@ const OVERVIEW_DISTANCE = roomDistance(OUTSIDE) // the whole house
 // side) sees less across, so the camera stands further back.
 const WIDE_ASPECT = 1.5
 
+// Glide to a distance, and remember it for the hand zoom.
+function dollyTo(c, distance) {
+  framing.distance = distance
+  c.dollyTo(distance, true)
+}
+
 // view: { id, n } (n: pressed again, so the same view glides back too) or null
 export function CameraRig({ surfaces, selectedId, view }) {
   const controls = useRef()
@@ -28,7 +35,10 @@ export function CameraRig({ surfaces, selectedId, view }) {
   const fit = Math.max(1, WIDE_ASPECT / (size.width / size.height))
 
   useEffect(() => {
-    controls.current?.setTarget(0, OUTSIDE.eyeY, 0, false)
+    const c = controls.current
+    if (!c) return
+    c.setTarget(0, OUTSIDE.eyeY, 0, false)
+    framing.distance = c.distance
   }, [])
 
   useEffect(() => {
@@ -39,20 +49,20 @@ export function CameraRig({ surfaces, selectedId, view }) {
     if (view) {
       const v = VIEWS_BY_ID[view.id]
       c.moveTo((v.x[0] + v.x[1]) / 2, v.eyeY, (v.z[0] + v.z[1]) / 2, true)
-      c.dollyTo((view.id === OUTSIDE_ID ? OVERVIEW_DISTANCE : roomDistance(v) * 0.8) * fit, true)
+      dollyTo(c, (view.id === OUTSIDE_ID ? OVERVIEW_DISTANCE : roomDistance(v) * 0.8) * fit)
       return
     }
 
     const surface = surfaces.find((s) => s.id === selectedId)
     if (!surface) {
       c.moveTo(0, OUTSIDE.eyeY, 0, true)
-      c.dollyTo(OVERVIEW_DISTANCE * fit, true)
+      dollyTo(c, OVERVIEW_DISTANCE * fit)
       return
     }
 
     const room = AREAS_BY_ID[surface.roomId]
     c.moveTo((room.x[0] + room.x[1]) / 2, room.eyeY, (room.z[0] + room.z[1]) / 2, true)
-    c.dollyTo(roomDistance(room) * fit, true)
+    dollyTo(c, roomDistance(room) * fit)
     if (surface.kind === 'floor') {
       c.rotatePolarTo(FLOOR_POLAR, true)
     } else if (surface.rotationY != null) {
@@ -67,8 +77,8 @@ export function CameraRig({ surfaces, selectedId, view }) {
     <CameraControls
       ref={controls}
       makeDefault
-      minDistance={4}
-      maxDistance={48}
+      minDistance={MIN_DISTANCE}
+      maxDistance={MAX_DISTANCE}
       minPolarAngle={0.15}
       maxPolarAngle={1.42}
       smoothTime={0.35}

@@ -3,11 +3,12 @@
 //   Two MacBooks  → player A here, player B on the other MacBook, WebSocket relay
 // Either way, add particles screens: one more window each, for hall A or hall B,
 // showing what that player's choices do (as many as there are screens to fill).
-// Restarting the game happens here too, never on a player's screen. Below it,
+// Restarting the game happens here too, never on a player's screen, and so does
+// deleting every saved house. Below it,
 // dev mode: the house on its own, to test the surfaces (ui/DevScreen.jsx).
 
 import { useState } from 'react'
-import { GAME_CHANNEL, PLAYERS, newSeed } from '../state/game'
+import { GAME_CHANNEL, PLAYERS, newHouseId, newSeed } from '../state/game'
 import { createTransport } from '../net/transport'
 
 /* global __LAN_ADDRESSES__, __LAN_MODE__ */
@@ -56,6 +57,7 @@ export function Launcher() {
       {mode === 'local' ? <LocalSetup /> : <NetworkSetup />}
 
       <RestartGame mode={mode} />
+      <ClearHouses mode={mode} />
       <DevMode />
     </main>
   )
@@ -64,29 +66,110 @@ export function Launcher() {
 // Restart the game in the player windows: a `reset` on the game channel, with
 // the seed for the new game so both windows deal the same (state/GameState.jsx).
 // The channel opens for the click and closes again once it's sent.
+function sendReset(mode, onSent) {
+  const ch = createTransport(
+    GAME_CHANNEL,
+    {
+      onMessage: () => {},
+      onStatus: (status) => {
+        if (status !== 'open') return
+        ch.send({ from: 'launcher', type: 'reset', seed: newSeed(), houseId: newHouseId() })
+        setTimeout(() => ch.close(), 500)
+        onSent?.()
+      },
+    },
+    mode,
+  )
+}
+
 function RestartGame({ mode }) {
   const [done, setDone] = useState(false)
-  const restart = () => {
-    const ch = createTransport(
-      GAME_CHANNEL,
-      {
-        onMessage: () => {},
-        onStatus: (status) => {
-          if (status !== 'open') return
-          ch.send({ from: 'launcher', type: 'reset', seed: newSeed() })
-          setTimeout(() => ch.close(), 500)
-          setDone(true)
-          setTimeout(() => setDone(false), 2000)
-        },
-      },
-      mode,
-    )
-  }
+  const restart = () =>
+    sendReset(mode, () => {
+      setDone(true)
+      setTimeout(() => setDone(false), 2000)
+    })
   return (
     <div className="launcher__restart">
       <button type="button" className="secondary" onClick={restart}>
         {done ? 'Restarted' : 'Restart game'}
       </button>
+    </div>
+  )
+}
+
+// Restart the game and delete every saved house (house-store.js), so the archive
+// is empty. It can't be undone, so it asks twice; the second time the buttons
+// have swapped places, so clicking on in the same spot cancels.
+const CLEAR_ERRORS = {
+  403: 'Only the Mac that runs the game can do this.',
+  503: 'There are no Supabase keys in agora/.env.local.',
+}
+
+function ClearHouses({ mode }) {
+  const [step, setStep] = useState('idle') // idle | sure | really | busy | done
+  const [error, setError] = useState(null)
+
+  const clear = async () => {
+    setStep('busy')
+    try {
+      const { ok, status } = await fetch('/api/houses', { method: 'DELETE' })
+      if (!ok) throw new Error(CLEAR_ERRORS[status] ?? 'Supabase refused or is offline: see the terminal.')
+      sendReset(mode)
+      setStep('done')
+      setTimeout(() => setStep('idle'), 2000)
+    } catch (e) {
+      setError(`Nothing was restarted. ${e.message}`)
+      setStep('idle')
+    }
+  }
+
+  if (step === 'sure' || step === 'really') {
+    const cancel = (
+      <button key="cancel" type="button" className="secondary" onClick={() => setStep('idle')}>
+        Cancel
+      </button>
+    )
+    return (
+      <div className="launcher__clear" role="group" aria-label="Confirm">
+        <p>
+          {step === 'sure'
+            ? 'Restart the game and delete every house in the archive?'
+            : 'Are you really sure? The houses are gone for good.'}
+        </p>
+        {step === 'sure' ? (
+          <>
+            {cancel}
+            <button key="sure" type="button" className="secondary" onClick={() => setStep('really')}>
+              Yes, delete
+            </button>
+          </>
+        ) : (
+          <>
+            <button key="really" type="button" className="secondary danger" onClick={clear}>
+              Delete all houses
+            </button>
+            {cancel}
+          </>
+        )}
+      </div>
+    )
+  }
+
+  const start = () => {
+    setError(null)
+    setStep('sure')
+  }
+  return (
+    <div className="launcher__dev">
+      <button type="button" className="secondary" onClick={start} disabled={step !== 'idle'}>
+        {{ idle: 'Restart and clear archive', busy: 'Deleting…', done: 'Cleared and restarted' }[step]}
+      </button>
+      {error && (
+        <p className="note" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

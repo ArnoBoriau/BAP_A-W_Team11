@@ -14,13 +14,16 @@
 // an invitation to come closer, because someone is waiting on the other side.
 // The ring fills while the camera makes sure you're really there.
 // (P still pretends someone is here, for testing: see App.jsx.)
+// Behind it all, drifting constellations in the mood of the material placed
+// last (Constellation.jsx).
 
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../state/GameState'
 import { COLORS } from '../state/game'
+import { Constellation } from './Constellation'
 
 export function WaitingScreen() {
-  const { player, opponent, link, here, otherHere, computer, replaced, together, meter } = useGame()
+  const { game, player, opponent, link, here, otherHere, computer, replaced, together, meter } = useGame()
   // The brief that was on last: it stays while the screen fades out, so the
   // text doesn't jump to "Waiting…" on the way out.
   const live = useGame().brief
@@ -73,6 +76,7 @@ export function WaitingScreen() {
       inert={!open}
       role="status"
     >
+      <Constellation active={open} materialId={game.lastMove?.materialId} />
       <div className="waiting__pulse" />
       <div className="waiting__card">
         {showRing ? (

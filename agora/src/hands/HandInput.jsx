@@ -1,14 +1,20 @@
 // DOM side of hand input: starts the camera, draws the hand cursor and lets a
-// pinch "press" any regular <button> on the page. The 3D side (orbit, picking
+// pinch (or a fist held still) "press" any regular <button> on the page. The 3D side (orbit, picking
 // a part of the house) lives in scene/HandControls.jsx.
 // The camera image is never shown: only the cursor answers the hand. Your
 // hand itself shows on your figure in the call tile (ui/PresenceTile.jsx).
+// With ?calibrate in the URL it also shows the hand size, to set
+// HANDS.zoom.homeSize on the real setup (hands/config.js).
 
 import { useEffect, useRef, useState } from 'react'
+import { HANDS } from './config'
 import { handInput, onHandEvent, startHandTracking } from './handTracker'
+
+const CALIBRATE = new URLSearchParams(location.search).has('calibrate')
 
 export function HandInput() {
   const cursorRef = useRef()
+  const calibrateRef = useRef()
   const [status, setStatus] = useState(handInput.status)
   const [present, setPresent] = useState(false)
 
@@ -36,10 +42,13 @@ export function HandInput() {
         const cursor = cursorRef.current
         if (!cursor) return // unmounting
         cursor.style.transform = `translate(${x}px, ${y}px)`
-        cursor.dataset.pinching = handInput.pinching
+        const closed = handInput.pinching || handInput.fist
+        cursor.dataset.pinching = closed
 
         setHovered(handInput.present ? buttonAt(x, y) : null)
-        hovered?.toggleAttribute('data-hand-press', handInput.pinching)
+        hovered?.toggleAttribute('data-hand-press', closed)
+
+        if (calibrateRef.current) calibrateRef.current.textContent = calibration()
       }
     })
 
@@ -55,8 +64,18 @@ export function HandInput() {
     <>
       <div ref={cursorRef} className="hand-cursor" hidden={!present} aria-hidden="true" />
       {message && <p className="hand-status">{message}</p>}
+      {CALIBRATE && <p ref={calibrateRef} className="hand-status hand-status--calibrate" />}
     </>
   )
+}
+
+// Live hand size vs. home: 'size 0.214 · home (0.200)'.
+function calibration() {
+  if (!handInput.present) return 'no hand'
+  const { homeSize, deadZone } = HANDS.zoom
+  const ratio = handInput.size / homeSize
+  const where = ratio > 1 + deadZone ? 'nearer' : ratio < 1 / (1 + deadZone) ? 'further' : 'home'
+  return `size ${handInput.size.toFixed(3)} · ${where} (${homeSize})`
 }
 
 // The button under the cursor, as the mouse would find it (inert parts of the

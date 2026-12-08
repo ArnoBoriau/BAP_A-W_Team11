@@ -42,6 +42,33 @@ into its flat stretches of wall (one object per plane, the window reveals with t
 Export from Blender with **Apply Modifiers** on: the stairs and the front door's slats are arrays,
 and without it only their first step / slat comes along.
 
+## The materials
+
+The materials are in Supabase (Table Editor → `materials`): change a name or colour, hide one or add
+one there, no code needed. How: [`src/data/README.md`](src/data/README.md). Without Supabase the game
+uses the copy in the code.
+
+```
+Supabase ──► material-store.js (dev server) ──► src/data/catalogue.js ──► src/config/materials.js ──► the game
+                                                         ▲
+                                  src/data/fallback/ ────┘ when Supabase can't be reached
+```
+
+## Saving houses for the archive
+
+Every placement is saved to Supabase, so the archive website ([`../archive`](../archive/README.md),
+which has the setup) can show the house. Copy `.env.example` to `.env.local` and fill it in; without
+it the game plays as always and saves nothing.
+
+- `src/state/saveHouse.js`: after each placement, the player window posts the house to `/api/house`.
+- `house-store.js`: the dev server writes it to Supabase with the secret key, so the key never
+  reaches a browser. A copy goes into `houses/` first: no internet at the event means it's sent
+  later, also after a restart.
+
+One game is one house: **Restart game** on the launcher starts the next one. **Restart and clear
+archive** also deletes every saved house (it asks twice, and only works on the Mac that runs the
+dev server); the next house is number 1 again.
+
 ---
 
 # Proof of concept v4: Room, together, by hand
@@ -53,6 +80,7 @@ v4 is v3 played with one hand in the air instead of a mouse (the hand tracking f
 | --- | --- |
 | Hold up a hand | a cursor follows your palm |
 | Pinch (thumb + index) and let go | press the button under the cursor, or select the part of the house under it |
+| Pinch or close your hand (fist) and hold still | the same press, without opening your hand (`holdToTap` in `src/hands/config.js`) |
 | Pinch and move | rotate the house (only when the pinch starts on the house, not on the panel) |
 | Close your hand (fist) and move | pan: the house follows your hand (only when the fist starts on the house); opening the fist is never a tap |
 
@@ -230,8 +258,8 @@ There is no switch: the computer comes and goes on its own (`src/state/GameState
 - `src/ui/Interlude.jsx` + `useInterlude.js`: between turns, the reveal and "your turn to …".
 - `src/ui/Notices.jsx`: "Materials have arrived", "Hall B left", "A real person joined".
 - `src/ui/PlayerBits.jsx`: header, footer and "last turn", on both screens.
-- `src/data/`: the material catalogue as rows, one JSON file per category (columns in
-  `src/data/README.md`, ready to move to a database like Supabase). `src/config/categories.js`
+- `src/data/`: the material catalogue as rows, from Supabase or the fallback (see "The materials"
+  above; columns in `src/data/README.md`). `src/config/categories.js`
   holds the categories, `src/config/materials.js` turns rows into materials, and
   `src/textures/families.js` draws them: one painter per family (planks, osb, terrazzo…),
   coloured and set up per row. Particles show a stand-in from the material's category

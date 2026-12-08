@@ -1,0 +1,307 @@
+[
+  {
+    "id": "pla",
+    "name": "PLA (polylactic acid)",
+    "category": "bioplastics",
+    "family": "plastic",
+    "color": "#e9e2d0",
+    "tile": 0.8,
+    "roughness": 0.5,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.8,
+    "params": {
+      "finish": "printed"
+    }
+  },
+  {
+    "id": "pha",
+    "name": "PHA (polyhydroxyalkanoates)",
+    "category": "bioplastics",
+    "family": "plastic",
+    "color": "#d8c9a7",
+    "tile": 1.2,
+    "roughness": 0.6,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.5,
+    "params": {
+      "finish": "textured",
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "phb",
+    "name": "PHB (polyhydroxybutyrate)",
+    "category": "bioplastics",
+    "family": "plastic",
+    "color": "#efe6cf",
+    "tile": 1.2,
+    "roughness": 0.4,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.1,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "pbs",
+    "name": "PBS (polybutylene succinate)",
+    "category": "bioplastics",
+    "family": "plastic",
+    "color": "#cdbf9d",
+    "tile": 1.2,
+    "roughness": 0.55,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.4,
+    "params": {
+      "finish": "speckled",
+      "flecks": [
+        "#9c8a64",
+        "#e8dfc8",
+        "#7a6a4c"
+      ]
+    }
+  },
+  {
+    "id": "bio-pe",
+    "name": "Bio-based polyethylene (Bio-PE)",
+    "category": "bioplastics",
+    "family": "plastic",
+    "color": "#e3ead8",
+    "tile": 1.2,
+    "roughness": 0.5,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.2,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "bio-pet",
+    "name": "Bio-based PET (Bio-PET)",
+    "category": "bioplastics",
+    "family": "felt",
+    "color": "#5f7a6a",
+    "tile": 1.2,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "bio-pp",
+    "name": "Bio-based polypropylene (Bio-PP)",
+    "category": "bioplastics",
+    "family": "plastic",
+    "color": "#c9cbb8",
+    "tile": 1.2,
+    "roughness": 0.55,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.6,
+    "params": {
+      "finish": "textured",
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "starch-based-plastics",
+    "name": "Starch-based plastics",
+    "category": "bioplastics",
+    "family": "glass",
+    "color": "#efe9d6",
+    "through": true,
+    "tile": 1,
+    "roughness": 0.5,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0,
+    "params": {
+      "transmission": 0.55,
+      "thickness": 0.1,
+      "ior": 1.47
+    }
+  },
+  {
+    "id": "cellulose-acetate",
+    "name": "Cellulose acetate",
+    "category": "bioplastics",
+    "family": "glazing",
+    "color": "#c98b4a",
+    "tile": 1.2,
+    "roughness": 0.15,
+    "metalness": 0,
+    "clearcoat": 0.6,
+    "bump": 0.1,
+    "params": {
+      "pattern": "fused",
+      "colors": [
+        "#5a3218",
+        "#3a1f0f",
+        "#8a5426",
+        "#2a160b"
+      ]
+    }
+  },
+  {
+    "id": "tps",
+    "name": "Thermoplastic starch (TPS)",
+    "category": "bioplastics",
+    "family": "plastic",
+    "color": "#e6dcc0",
+    "tile": 1.2,
+    "roughness": 0.6,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.4,
+    "params": {
+      "finish": "speckled",
+      "flecks": [
+        "#f6f0e0",
+        "#cdbf9a",
+        "#d9ccac"
+      ]
+    }
+  },
+  {
+    "id": "pef",
+    "name": "PEF (polyethylene furanoate)",
+    "category": "bioplastics",
+    "family": "glass",
+    "color": "#e8eedb",
+    "through": true,
+    "tile": 1,
+    "roughness": 0.05,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0,
+    "params": {
+      "transmission": 0.9,
+      "thickness": 0.1,
+      "ior": 1.47
+    }
+  },
+  {
+    "id": "mycelium-bioplastics",
+    "name": "Mycelium-based bioplastics",
+    "category": "bioplastics",
+    "second_category": "natural",
+    "family": "chipboard",
+    "color": "#e4d9c0",
+    "tile": 1.2,
+    "roughness": 0.9,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {}
+  },
+  {
+    "id": "algae-bioplastics",
+    "name": "Algae-based bioplastics",
+    "category": "bioplastics",
+    "second_category": "natural",
+    "family": "plastic",
+    "color": "#3f5a3a",
+    "tile": 1.2,
+    "roughness": 0.45,
+    "metalness": 0,
+    "clearcoat": 0.2,
+    "bump": 0.4,
+    "params": {
+      "finish": "speckled",
+      "flecks": [
+        "#2c4229",
+        "#6f8f4f",
+        "#a5b87a",
+        "#1f2e1c"
+      ]
+    }
+  },
+  {
+    "id": "chitosan-bioplastics",
+    "name": "Chitosan-based bioplastics",
+    "category": "bioplastics",
+    "family": "glass",
+    "color": "#e9d9a8",
+    "through": true,
+    "tile": 1,
+    "roughness": 0.3,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0,
+    "params": {
+      "transmission": 0.6,
+      "thickness": 0.1,
+      "ior": 1.47
+    }
+  },
+  {
+    "id": "protein-bioplastics",
+    "name": "Protein-based bioplastics",
+    "category": "bioplastics",
+    "family": "plastic",
+    "color": "#e8dcc2",
+    "tile": 1.2,
+    "roughness": 0.65,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.6,
+    "params": {
+      "finish": "textured"
+    }
+  },
+  {
+    "id": "lignin-bioplastics",
+    "name": "Lignin-based bioplastics",
+    "category": "bioplastics",
+    "family": "sheet",
+    "color": "#6a4a32",
+    "tile": 1.6,
+    "roughness": 0.45,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.6,
+    "params": {
+      "figure": 0.4
+    }
+  },
+  {
+    "id": "casein-plastics",
+    "name": "Casein-based plastics",
+    "category": "bioplastics",
+    "family": "veined",
+    "color": "#efe5cf",
+    "tile": 1.2,
+    "roughness": 0.2,
+    "metalness": 0,
+    "clearcoat": 0.6,
+    "bump": 0.1,
+    "params": {
+      "vein": "#c9b48a",
+      "veins": 4,
+      "soft": true
+    }
+  }
+]

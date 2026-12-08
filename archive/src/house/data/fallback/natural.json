@@ -1,0 +1,424 @@
+[
+  {
+    "id": "rattan",
+    "name": "Rattan",
+    "category": "natural",
+    "family": "woven",
+    "color": "#c9a46b",
+    "tile": 0.5,
+    "roughness": 0.6,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1,
+    "params": {
+      "threads": 28
+    }
+  },
+  {
+    "id": "reed",
+    "name": "Reed",
+    "category": "natural",
+    "family": "bamboo",
+    "color": "#c9b27c",
+    "tile": 0.8,
+    "roughness": 0.75,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {
+      "strips": 36,
+      "rotate": true
+    }
+  },
+  {
+    "id": "straw",
+    "name": "Straw",
+    "category": "natural",
+    "family": "chipboard",
+    "color": "#d6b464",
+    "tile": 1.2,
+    "roughness": 0.9,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.4,
+    "params": {}
+  },
+  {
+    "id": "hemp",
+    "name": "Hemp",
+    "category": "natural",
+    "family": "felt",
+    "color": "#bfae86",
+    "tile": 1.2,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {}
+  },
+  {
+    "id": "flax",
+    "name": "Flax",
+    "category": "natural",
+    "family": "felt",
+    "color": "#d9cba5",
+    "tile": 1.2,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {}
+  },
+  {
+    "id": "jute",
+    "name": "Jute",
+    "category": "natural",
+    "family": "woven",
+    "color": "#b08f5e",
+    "tile": 0.4,
+    "roughness": 0.9,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {
+      "threads": 24
+    }
+  },
+  {
+    "id": "sisal",
+    "name": "Sisal",
+    "category": "natural",
+    "family": "woven",
+    "color": "#d6c08e",
+    "tile": 0.4,
+    "roughness": 0.9,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1,
+    "params": {
+      "threads": 32
+    }
+  },
+  {
+    "id": "seagrass",
+    "name": "Seagrass",
+    "category": "natural",
+    "family": "woven",
+    "color": "#9d9a6a",
+    "tile": 0.5,
+    "roughness": 0.85,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {
+      "threads": 20
+    }
+  },
+  {
+    "id": "thatch",
+    "name": "Thatch",
+    "category": "natural",
+    "family": "bamboo",
+    "color": "#a88c55",
+    "tile": 0.8,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.6,
+    "params": {
+      "strips": 70,
+      "rotate": true
+    }
+  },
+  {
+    "id": "rammed-earth",
+    "name": "Rammed earth",
+    "category": "natural",
+    "family": "sediment",
+    "color": "#b98a5f",
+    "tile": 2,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {
+      "layers": 7
+    }
+  },
+  {
+    "id": "adobe",
+    "name": "Adobe",
+    "category": "natural",
+    "family": "brick",
+    "color": "#c69a6a",
+    "tile": 1.6,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.4,
+    "params": {
+      "courses": 6,
+      "perCourse": 2,
+      "mortar": "#b38a5e",
+      "variance": 1.5
+    }
+  },
+  {
+    "id": "natural-clay",
+    "name": "Natural clay",
+    "category": "natural",
+    "family": "plaster",
+    "color": "#c9a27c",
+    "tile": 2,
+    "roughness": 0.9,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.8,
+    "params": {}
+  },
+  {
+    "id": "moss",
+    "name": "Moss",
+    "category": "natural",
+    "family": "cork",
+    "color": "#5a7a30",
+    "tile": 0.6,
+    "roughness": 1,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 2,
+    "params": {}
+  },
+  {
+    "id": "coconut-fibre",
+    "name": "Coconut fibre",
+    "category": "natural",
+    "family": "felt",
+    "color": "#8a5a32",
+    "tile": 1.2,
+    "roughness": 1,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.6,
+    "params": {}
+  },
+  {
+    "id": "wool",
+    "name": "Wool",
+    "category": "natural",
+    "family": "felt",
+    "color": "#e9e4d8",
+    "tile": 1.2,
+    "roughness": 1,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1,
+    "params": {}
+  },
+  {
+    "id": "silk",
+    "name": "Silk",
+    "category": "natural",
+    "family": "woven",
+    "color": "#e8dcc8",
+    "tile": 0.4,
+    "roughness": 0.3,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.3,
+    "params": {
+      "threads": 96
+    }
+  },
+  {
+    "id": "cotton",
+    "name": "Cotton",
+    "category": "natural",
+    "family": "woven",
+    "color": "#efebe3",
+    "tile": 0.4,
+    "roughness": 0.85,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.5,
+    "params": {
+      "threads": 64
+    }
+  },
+  {
+    "id": "linen",
+    "name": "Linen",
+    "category": "natural",
+    "family": "woven",
+    "color": "#d8cfbd",
+    "tile": 0.4,
+    "roughness": 0.85,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.6,
+    "params": {
+      "threads": 72
+    }
+  },
+  {
+    "id": "leather",
+    "name": "Leather",
+    "category": "natural",
+    "family": "leather",
+    "color": "#7a4a2e",
+    "tile": 0.8,
+    "roughness": 0.5,
+    "metalness": 0,
+    "clearcoat": 0.2,
+    "bump": 0.8,
+    "params": {}
+  },
+  {
+    "id": "suede",
+    "name": "Suede",
+    "category": "natural",
+    "family": "plaster",
+    "color": "#a07a56",
+    "tile": 1,
+    "roughness": 1,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.4,
+    "params": {}
+  },
+  {
+    "id": "shell",
+    "name": "Shell",
+    "category": "natural",
+    "family": "tiles",
+    "color": "#e9e2d8",
+    "tile": 0.6,
+    "roughness": 0.2,
+    "metalness": 0,
+    "clearcoat": 0.6,
+    "bump": 0.8,
+    "params": {
+      "tiles": 12,
+      "gap": 3,
+      "variance": 3,
+      "glaze": 0.6,
+      "grout": "#d9d2c6",
+      "iridescence": 0.8
+    }
+  },
+  {
+    "id": "natural-rubber",
+    "name": "Natural rubber",
+    "category": "natural",
+    "family": "plastic",
+    "color": "#8a6a42",
+    "tile": 1.2,
+    "roughness": 0.8,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.8,
+    "params": {
+      "finish": "textured"
+    }
+  },
+  {
+    "id": "seaweed",
+    "name": "Seaweed",
+    "category": "natural",
+    "family": "felt",
+    "color": "#4a4a30",
+    "tile": 1.2,
+    "roughness": 1,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.6,
+    "params": {}
+  },
+  {
+    "id": "natural-fibres",
+    "name": "Natural fibres",
+    "category": "natural",
+    "family": "felt",
+    "color": "#cbbd9a",
+    "tile": 1.2,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {}
+  },
+  {
+    "id": "bark",
+    "name": "Bark",
+    "category": "natural",
+    "family": "cleft",
+    "color": "#5a4434",
+    "tile": 1.2,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 2,
+    "params": {
+      "rotate": true
+    }
+  },
+  {
+    "id": "peat",
+    "name": "Peat",
+    "category": "natural",
+    "family": "chipboard",
+    "color": "#4a3324",
+    "tile": 1.2,
+    "roughness": 1,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.4,
+    "params": {}
+  },
+  {
+    "id": "sand",
+    "name": "Sand",
+    "category": "natural",
+    "family": "granular",
+    "color": "#d8c39a",
+    "tile": 1.2,
+    "roughness": 1,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.8,
+    "params": {
+      "crystals": [
+        "#b89a64",
+        "#ecdcb6",
+        "#a2875a",
+        "#f4ead0",
+        "#c9ad78"
+      ],
+      "size": 0.75
+    }
+  },
+  {
+    "id": "gravel",
+    "name": "Gravel",
+    "category": "natural",
+    "family": "pebbles",
+    "color": "#9a958c",
+    "tile": 0.6,
+    "roughness": 0.9,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 2,
+    "params": {
+      "matrix": "#5f5b55",
+      "tones": [
+        "#a7a29a",
+        "#8d8880",
+        "#c4beb3",
+        "#77726b",
+        "#b5a890"
+      ],
+      "count": 1400,
+      "size": 0.5
+    }
+  }
+]

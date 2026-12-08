@@ -5,11 +5,15 @@
 // Gestures:
 //   hand in view       move the cursor
 //   pinch + release    tap: press the button / select the part under the cursor
+//   pinch or fist, held still  the same tap, without opening your hand
 //   pinch + drag       orbit the camera
 //   fist + move        pan the camera (grab the house and move it)
+//   hand nearer/further  zoom: the bigger the hand looks to the webcam, the
+//                        closer the camera (see `handSize`, HANDS.zoom)
 //
-// Zoom is not a hand gesture yet (room-orbiter zoomed with two pinching hands;
-// that still needs a fix). Scroll / trackpad pinch still zoom.
+// Zoom is absolute, not relative: one hand size ("home") gives the view the
+// camera framed (CameraRig), nearer zooms in, further zooms out. So the view
+// itself tells people where to stand. Tested in tests/room-orbiter-scroll.
 //
 // Both windows on one Mac share the webcam, so only the focused window reacts
 // to the hand (see `update`).
@@ -39,10 +43,13 @@ export const handInput = {
   pinching: false,
   fist: false,
   hand: null, // raw landmarks (mirrored, 0..1)
+  // Smoothed palm size, as a fraction of the camera image height (0 = no hand).
+  // Bigger = the hand is nearer to the webcam.
+  size: 0,
   stats: { fps: 0, inferenceMs: 0 },
   // Current gesture: none | pinch (may become a tap) | drag | grab (a fist). Readers compare
   // `id` to notice a new gesture starting.
-  gesture: { id: 0, kind: 'none', start: { x: 0, y: 0 } },
+  gesture: { id: 0, kind: 'none', start: { x: 0, y: 0 }, startedAt: 0 },
 }
 
 const listeners = new Set()
@@ -184,11 +191,15 @@ function updateStats(now, inferenceMs) {
 
 const filterX = oneEuro()
 const filterY = oneEuro()
+const filterSize = oneEuro(() => HANDS.zoom.sizeSmoothing)
 let pinched = false
 let fist = false
 // After a fist, a pinch only counts once thumb and index have come apart:
 // opening a fist passes through a pinch, and that's no tap.
 let pinchLocked = false
+// One tap per time you close your hand: once it tapped or dragged, it can't tap
+// until it has been open again. Survives losing the hand for a frame.
+let spent = false
 
 // No hand (or not our window): drop everything, a half-done pinch is not a tap.
 function lose() {
@@ -196,11 +207,13 @@ function lose() {
   handInput.pinching = false
   handInput.fist = false
   handInput.hand = null
+  handInput.size = 0
   pinched = false
   fist = false
   pinchLocked = false
   filterX.reset()
   filterY.reset()
+  filterSize.reset()
   handInput.gesture.kind = 'none'
 }
 
@@ -209,13 +222,15 @@ function update(result, aspect) {
   if (!lm || !document.hasFocus()) return lose()
 
   // Mirror x so the screen behaves like a mirror.
-  const hand = lm.map((p) => ({ x: 1 - p.x, y: p.y }))
+  // z: depth relative to the wrist, roughly in the same scale as x.
+  const hand = lm.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }))
   handInput.hand = hand
 
   const now = performance.now() / 1000
   const raw = toScreen(palm(hand))
   handInput.cursor = { x: filterX(raw.x, now), y: filterY(raw.y, now) }
   handInput.present = true
+  handInput.size = filterSize(handSize(hand, aspect), now)
 
   const g = handInput.gesture
   const curl = curlRatio(hand, aspect)
@@ -224,6 +239,8 @@ function update(result, aspect) {
   if (fist) {
     // A fist ends a pinch or an orbit without a tap, and grabs.
     if (g.kind !== 'grab') beginGesture('grab')
+    if (movedFromStart() > HANDS.tapMaxMove) spent = true // a pan
+    tapIfHeld()
     pinched = false
     pinchLocked = true
     handInput.pinching = false
@@ -238,13 +255,17 @@ function update(result, aspect) {
     else pinchLocked = false
   }
   handInput.pinching = pinched
+  const open = !pinched && ratio >= HANDS.pinchOff
 
   if (pinched && g.kind === 'none') beginGesture('pinch')
   else if (!pinched && g.kind !== 'none') endGesture()
   else if (g.kind === 'pinch' && movedFromStart() > HANDS.tapMaxMove) {
     g.kind = 'drag'
+    spent = true
     g.start = { ...handInput.cursor } // orbit from here, so the tap dead zone doesn't jump
-  }
+  } else if (g.kind === 'pinch') tapIfHeld()
+
+  if (open) spent = false
 }
 
 function beginGesture(kind) {
@@ -252,12 +273,24 @@ function beginGesture(kind) {
   g.id++
   g.kind = kind
   g.start = { ...handInput.cursor }
+  g.startedAt = performance.now()
 }
 
 function endGesture() {
   const g = handInput.gesture
-  if (g.kind === 'pinch') emit('tap', { ...g.start })
+  if (g.kind === 'pinch') tap()
   g.kind = 'none'
+}
+
+// Closed and still for a while: a tap. The gesture goes on, so moving after it still drags.
+function tapIfHeld() {
+  if (performance.now() - handInput.gesture.startedAt >= HANDS.holdToTap) tap()
+}
+
+function tap() {
+  if (spent) return
+  spent = true
+  emit('tap', { ...handInput.gesture.start })
 }
 
 function movedFromStart() {
@@ -273,6 +306,16 @@ function palm(h) {
     x: pts.reduce((s, p) => s + p.x, 0) / pts.length,
     y: pts.reduce((s, p) => s + p.y, 0) / pts.length,
   }
+}
+
+// Palm size in units of the image height: the three sides of the palm triangle
+// (wrist, index knuckle, pinky knuckle), summed. Measured in 3D (with MediaPipe's
+// relative z), so turning or tilting the hand barely changes it; only moving it
+// nearer to or further from the camera does. Knuckles, not fingertips, so a
+// pinch or a fist doesn't change it either.
+function handSize(h, aspect) {
+  const d = (a, b) => Math.hypot((a.x - b.x) * aspect, a.y - b.y, (a.z - b.z) * aspect)
+  return d(h[WRIST], h[INDEX_MCP]) + d(h[WRIST], h[PINKY_MCP]) + d(h[INDEX_MCP], h[PINKY_MCP])
 }
 
 // Thumb-index distance divided by palm size, so it works near and far from the camera.
@@ -301,7 +344,8 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2
 
 // One Euro filter (Casiez et al.): smooths jitter at rest, stays responsive when moving.
-function oneEuro() {
+// `settings` returns { minCutoff, beta }; defaults to the cursor's.
+function oneEuro(settings = () => HANDS) {
   let prev = null
   let dPrev = 0
   let tPrev = 0
@@ -317,7 +361,8 @@ function oneEuro() {
     tPrev = t
     const d = (value - prev) / dt
     dPrev += alpha(1, dt) * (d - dPrev)
-    const cutoff = HANDS.minCutoff + HANDS.beta * Math.abs(dPrev)
+    const { minCutoff, beta } = settings()
+    const cutoff = minCutoff + beta * Math.abs(dPrev)
     prev += alpha(cutoff, dt) * (value - prev)
     return prev
   }

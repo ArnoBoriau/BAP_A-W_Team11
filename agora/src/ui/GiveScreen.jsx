@@ -11,15 +11,16 @@
 // Built for the full screen (1920 × 1080, or a 4K TV: the sizes are in rem and
 // the root size follows the screen, see index.css). Three rows: a header as
 // tall as the presence tile (top right), the offer as
-// four large cards over the full width, and a bar with what you picked and the
-// send button.
+// four large cards over the full width, and under them the send button in the
+// middle (as in the design), and on the right how the hand works (and, picking
+// several, how many you have). What you picked shows on its card only.
 
 import { useEffect, useState } from 'react'
 import { MATERIALS_BY_ID } from '../config/materials'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { useGame } from '../state/GameState'
 import { dealOffer, materialsWord, picksFor } from '../state/game'
-import { fitsLabel, swatchStyle } from './swatch'
+import { swatchStyle } from './swatch'
 import { Controls } from './Controls'
 
 export function GiveScreen() {
@@ -87,7 +88,7 @@ function Picker() {
                 </span>
                 <span className="gift__label">{material.label}</span>
                 <span className="gift__note">
-                  {[CATEGORIES_BY_ID[category].label, fitsLabel(material)].filter(Boolean).join(' · ')}
+                  {CATEGORIES_BY_ID[category].label}
                 </span>
               </button>
             )
@@ -96,41 +97,20 @@ function Picker() {
       </div>
 
       <footer className="give__bar">
-        <Controls for="picker" />
+        <button type="button" className="primary primary--action give__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
+          {full ? 'Send it to them' : `Choose ${materialsWord(needed)}`}
+        </button>
         <div className="give__picked" aria-live="polite">
-          {chosen.length === 0 ? (
-            <span className="give__hint">
-              Pick the one you’re curious about
-            </span>
-          ) : (
-            chosen.map((id) => (
-              <span key={id} className="give__chip">
-                <span className="give__chip-swatch" style={swatchStyle(MATERIALS_BY_ID[id])} />
-                <span>
-                  <strong>{MATERIALS_BY_ID[id].label}</strong>
-                  <small>{categoryNote(MATERIALS_BY_ID[id])}</small>
-                </span>
-              </span>
-            ))
-          )}
           {!single && (
             <span className="give__count">
               {chosen.length} of {needed} selected
             </span>
           )}
+          <Controls for="picker" />
         </div>
-        <button type="button" className="primary primary--action give__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
-          {full ? 'Send it to them' : `Choose ${materialsWord(needed)}`}
-        </button>
       </footer>
     </>
   )
-}
-
-// In the bar: every category the material is in ("Wood, natural materials").
-function categoryNote(material) {
-  const [first, ...rest] = material.categories.map((id) => CATEGORIES_BY_ID[id].label.toLowerCase())
-  return [first[0].toUpperCase() + first.slice(1), ...rest].join(', ')
 }
 
 function Sent() {

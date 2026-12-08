@@ -26,3 +26,6 @@ dist-ssr
 # Blender files
 *.blend
 .gitignorefolder
+
+# Copies of the saved houses (house-store.js)
+/houses

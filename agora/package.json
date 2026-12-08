@@ -10,6 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "house": "node scripts/house-manifest.mjs",
+    "materials:push": "node --env-file=.env.local scripts/materials.mjs push",
+    "materials:pull": "node --env-file=.env.local scripts/materials.mjs pull",
     "predev": "npm run house --silent",
     "predev:lan": "npm run house --silent",
     "prebuild": "npm run house --silent"
@@ -20,6 +22,8 @@
     "@mediapipe/tasks-vision": "^1.2.3",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "gsap": "^3.15.1",
     "ml5": "^1.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -1,0 +1,61 @@
+# agora. The archive
+
+The website for after ARCHITECT@WORK: a street of all the houses people built together. Walk past them
+(scroll, drag or ← →) and click one to visit it: turn it
+around, go through its floors, click a part to see who chose it, and watch it being built again.
+
+```
+agora (the game) ──► its dev server ──► Supabase ──► archive (this site)
+   every placement      secret key       houses      publishable key, can only read
+```
+
+## Run
+
+```bash
+npm install
+npm run dev
+```
+
+Without Supabase keys, `npm run dev` shows five made-up houses to work with. (A build without keys
+shows an error instead: made-up houses never reach the real site.)
+
+## Set up Supabase (once)
+
+1. Make a project on [supabase.com](https://supabase.com).
+2. **SQL Editor**: paste [`supabase/schema.sql`](supabase/schema.sql) and run it, then the same with
+   [`supabase/materials.sql`](supabase/materials.sql).
+3. **Project Settings → API Keys**: copy the project URL and the two keys.
+   - `archive/.env.example` → `archive/.env.local`, with the **publishable** key.
+   - `agora/.env.example` → `agora/.env.local`, with the **secret** key. Never put this one in the
+     archive: everything in a website can be read by its visitors.
+4. In `agora`: `npm run materials:push` fills the materials table.
+5. Restart both dev servers.
+
+Every game played on a computer with `agora/.env.local` is saved, tests too. To leave one out, tick
+`hidden` on its row (Supabase → Table Editor → `houses`).
+
+## A house
+
+One game is one house, saved after every placement, so a house nobody finished is kept as well. A
+house is its list of moves (`moves`): the archive replays them, that's how it can show any moment.
+No names, camera images or other personal data are saved. Each house has its own link: `#/7`.
+
+## The street
+
+Every house in a row, oldest first, with an empty plot at the end for the next one. While it's open
+it looks for new houses every 15 seconds: a new one rises out of the ground, and one that's still
+being built changes along. Only the houses in sight are drawn, so it can get as long as it likes.
+
+## The house model and materials
+
+The materials come from Supabase, the same table the game uses
+([how to change them](../agora/src/data/README.md)).
+
+`src/house/` and `public/models/` are copies from agora. Changed the model or the fallback materials there?
+`npm run sync` copies them again. It also makes the model ten times smaller (0.8 MB), for phones. Saved houses refer to parts and materials by their id: **renaming
+or removing one in agora drops it from the houses already saved.**
+
+## Put it online
+
+A static site: on Vercel or Netlify, set the root directory to `archive` and add the two `VITE_…`
+variables from `.env.example`.

@@ -3,10 +3,11 @@
 // matters:
 //
 //   top, centred     → the small line and the title
-//   right, centred   → the material you got (several: choose one)
+//   right, centred   → the material you got: its texture, name and a small line
+//                      (several: choose one)
 //   bottom, centred  → Confirm; while the material is on its way, a dark bar
 //                      "Waiting for a material" instead
-//   bottom left      → how to move around: drag, scroll, click / pinch
+//   bottom right     → how to move around (Controls.jsx)
 //   left, centred    → the floor buttons (FloorButtons.jsx, from App.jsx)
 //
 // You pick the part by clicking (or pinching) it anywhere in the house; the house
@@ -17,6 +18,7 @@ import { MATERIALS_BY_ID } from '../config/materials'
 import { SURFACES_BY_ID } from '../config/room'
 import { useGame } from '../state/GameState'
 import { isFinished } from '../state/game'
+import { CATEGORIES_BY_ID } from '../config/categories'
 import { swatchStyle } from './swatch'
 import { Controls } from './Controls'
 
@@ -52,10 +54,14 @@ function Materials({ selection }) {
     <div className="place__materials">
       {game.materialIds.map((id) => {
         const m = MATERIALS_BY_ID[id]
+        // As in the design (Figma 610:7850): the texture big, its name and a small line under it.
         const body = (
           <>
             <span className="place__swatch" style={swatchStyle(m)} />
-            <span className="place__material">{m.label}</span>
+            <span className="place__text">
+              <span className="place__material">{m.label}</span>
+              <span className="place__note">{materialNote(m)}</span>
+            </span>
           </>
         )
         return several ? (
@@ -77,6 +83,11 @@ function Materials({ selection }) {
       })}
     </div>
   )
+}
+
+// Under the name: its category ("Wood").
+function materialNote(material) {
+  return CATEGORIES_BY_ID[material.categories[0]].label
 }
 
 function Confirm({ selection }) {

@@ -1,8 +1,10 @@
-// FaceTime-style tile, top right: the other player, abstracted. 16:9, like
-// the camera feed. No text: the figures say it all (an empty hall is an
-// empty, idling screen).
+// Two camera tiles, top right, on every player screen (Figma, BAP - Design,
+// "Abstract camera", node 643:9880): "You" on the left, the other hall on the
+// right and wider. Rounded, a thin grey border, a dark fade at the bottom with
+// the label in it; a green dot by "Other hall" while someone's there. The
+// design's photos are only a stand-in: the tiles draw the live figures.
 //
-//   big canvas   → the other player as a soft, glowing figure: their real
+//   other hall   → the other player as a soft, glowing figure: their real
 //                  silhouette, shrunk to 48 × 36 before it leaves their
 //                  window, blurred, blue, grainy (presence/silhouette.js,
 //                  presence/ghost.js; the designers' "Abstract camera").
@@ -11,7 +13,7 @@
 //                  the computer, when it plays the other hall: a breathing
 //                  field of blue dots (presence/computerFace.js). The two
 //                  cross-fade when the computer takes over or steps aside.
-//   small inset  → yourself, drawn the same way: exactly what they see of you
+//   you          → yourself, drawn the same way: exactly what they see of you
 // Both figures get real hands with fingers from the hand tracker
 // (src/hands/handTracker.js), sent along with the pose.
 //
@@ -32,8 +34,9 @@ import { createPresence } from '../presence/presence'
 import { drawComputer } from '../presence/computerFace'
 import { createGhost } from '../presence/ghost'
 import { handInput } from '../hands/handTracker'
+import { loading } from '../state/loading'
 
-const BACKGROUND = '#1d1d1b'
+const BACKGROUND = '#0e1111' // the app's background (--bg in index.css)
 const STALE_MS = 1000 // no pose for this long = nobody there
 
 // This player's hand from the hand tracker, flat [x, y] × 21, or null.
@@ -41,7 +44,7 @@ const myHand = () => (handInput.present && handInput.hand ? handInput.hand.flatM
 const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
-  const { player, computer, setSeen, meter } = useGame()
+  const { player, computer, otherHere, setSeen, meter } = useGame()
   const remoteCanvas = useRef(null)
   const selfCanvas = useRef(null)
   const computerRef = useRef(computer)
@@ -61,6 +64,7 @@ export function PresenceTile() {
 
     const stop = startTracking({
       onStatus: (status) => {
+        loading.body = status // for the loading bar (LoadingScreen.jsx)
         // No camera, no way to tell: don't lock this player out of the game.
         if (status === 'blocked') setSeen(true)
       },
@@ -131,10 +135,20 @@ export function PresenceTile() {
     }
   }, [player, setSeen, meter])
 
+  const live = otherHere && !computer
   return (
     <section className="tile" aria-label="The other side, abstracted">
-      <canvas ref={remoteCanvas} className="tile__remote" />
-      <canvas ref={selfCanvas} className="tile__self" title="What the other side sees of you" />
+      <figure className="tile__cam tile__cam--self">
+        <canvas ref={selfCanvas} title="What the other side sees of you" />
+        <figcaption className="tile__label">You</figcaption>
+      </figure>
+      <figure className="tile__cam tile__cam--remote">
+        <canvas ref={remoteCanvas} />
+        <figcaption className="tile__label">
+          {live && <span className="tile__live" aria-label="Live" />}
+          {computer ? 'Computer' : 'Other hall'}
+        </figcaption>
+      </figure>
     </section>
   )
 }

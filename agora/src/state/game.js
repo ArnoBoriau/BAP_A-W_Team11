@@ -12,7 +12,7 @@
 // Then the roles swap and the next turn starts (see SWAP_ROLES).
 
 import { DEFAULT_GLAZING, DEFAULT_ROOM_CONFIG, SURFACES, SURFACES_BY_ID, overlaps } from '../config/room'
-import { MATERIALS, MATERIALS_BY_ID } from '../config/materials'
+import { MATERIALS_BY_ID, OFFERED } from '../config/materials'
 import { CATEGORIES } from '../config/categories'
 import { createRandom, hashSeed } from '../particles/engine/random'
 
@@ -36,6 +36,10 @@ export const OFFER = 4
 // A fresh seed for the offer's randomness (a new game deals differently).
 export const newSeed = () => Math.floor(Math.random() * 2 ** 32)
 
+// A fresh id for a house: every game builds one, and the archive keeps it under
+// this id (see state/saveHouse.js).
+export const newHouseId = () => crypto.randomUUID()
+
 // What the screens call each side: the players stand in two halls.
 export const hallName = (player) => `Hall ${player}`
 
@@ -51,6 +55,7 @@ export const SWAP_ROLES = true
 export const COLORS = { A: '#9ec5ff', B: '#edeae4' }
 
 export const initialGame = {
+  houseId: newHouseId(), // like the seed: the first move settles it between the windows
   version: 0, // bumped on every change; the highest version wins between windows
   round: 1,
   giver: 'A', // who picks the material this turn
@@ -59,6 +64,11 @@ export const initialGame = {
   config: DEFAULT_ROOM_CONFIG, // each surface's finish: { [surfaceId]: materialId | null }
   glazing: DEFAULT_GLAZING, // glass through the wall: { [surfaceId]: materialId } (see room.js)
   lastMove: null, // { round, giver, placer, materialIds, materialId, surfaceId } (materialId: the one used)
+  // Every placement of this house, in order: the archive replays them.
+  // [{ round, giver, placer, materialId, surfaceId, at, computer }]
+  //   at        when (ISO time)
+  //   computer  the hall the computer played ('A' | 'B'), or null: two people
+  moves: [],
   // The offer (see offerFor): the seed it deals with, and the round each
   // category and material was last offered in (missing: never yet).
   // Two windows that load at once each start with their own seed; the first
@@ -87,12 +97,11 @@ const glassFromElsewhere = ({ glazing }, surface) =>
     return glazed.roomId !== surface.roomId && overlaps(surface, glazed)
   })
 
-// Can this material go on this surface? A window and furniture take anything
-// (plastic windows, a concrete chair are fine); walls and floors take what's
-// made for them.
-const TAKES_ANYTHING = new Set(['window', 'furniture'])
+// Can this material go on this surface? Any material on any surface (glass
+// on the floor, concrete on a chair: odd placements are part of the game).
+// The one exception isn't about the material: a wall opening that already
+// holds another room's glass has no room for a second pane.
 export function fits(game, material, surface) {
-  if (!TAKES_ANYTHING.has(surface.kind) && !material.appliesTo.includes(surface.kind)) return false
   return !(material.through && glassFromElsewhere(game, surface))
 }
 
@@ -127,7 +136,7 @@ export function applyPlacement({ config, glazing }, surfaceId, materialId) {
 //     offered goes to the back, and only comes back once the others in its
 //     category have been offered too. Offered is what counts, not picked, and
 //     a material already in the house can be offered again later.
-//   - only materials that fit somewhere in the house
+//   - only materials that fit somewhere in the house, and aren't hidden in Supabase
 // Ties (all never offered, at the start) are broken by a random number seeded
 // with the game's seed and the round, so it's a pure function of the game:
 // both windows, and the reducer checking the move, deal the same four.
@@ -142,7 +151,7 @@ export function dealOffer(game) {
       .sort((a, b) => a[0] - b[0] || a[1] - b[1])
       .map(([, , x]) => x)
 
-  const usable = MATERIALS.filter((m) => fitsHouse(game, m))
+  const usable = OFFERED.filter((m) => fitsHouse(game, m))
   const inCategory = (category) => usable.filter((m) => m.categories.includes(category))
   const categories = byAge(
     CATEGORIES.map((c) => c.id).filter((c) => inCategory(c).length > 0),
@@ -227,13 +236,30 @@ export function reducer(game, action) {
           materialId: action.materialId,
           surfaceId: action.surfaceId,
         },
+        moves: [
+          ...game.moves,
+          {
+            round: game.round,
+            giver: game.giver,
+            placer,
+            materialId: action.materialId,
+            surfaceId: action.surfaceId,
+            at: action.at ?? null,
+            computer: action.computer ?? null,
+          },
+        ],
       }
     }
 
-    // A new game deals differently: the seed comes with the action, so the
-    // reducer stays pure.
+    // A new game deals differently and builds another house: the seed and the
+    // house's id come with the action, so both windows start the same one.
     case 'reset':
-      return { ...initialGame, version: game.version + 1, seed: action.seed ?? newSeed() }
+      return {
+        ...initialGame,
+        version: game.version + 1,
+        seed: action.seed ?? newSeed(),
+        houseId: action.houseId ?? newHouseId(),
+      }
 
     // A newer state arrived from the other window.
     case 'sync':
