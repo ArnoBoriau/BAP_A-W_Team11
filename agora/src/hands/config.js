@@ -66,6 +66,10 @@ export const HANDS = {
     // Smoothing of the size (One Euro, like the cursor). It's noisier than the
     // cursor, so steadier.
     sizeSmoothing: { minCutoff: 0.6, beta: 4 },
+    // The zoom starts when the hand asks for this much more or less (as a ratio)
+    // and stops when it's this close, so a still hand keeps a still view.
+    start: 0.04,
+    stop: 0.005,
     // Camera easing (seconds) towards the zoom the hand asks for.
     smoothTime: 0.4,
   },
