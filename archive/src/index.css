@@ -155,3 +155,20 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   .told__swatch { width: 3rem; height: 3rem; }
   .told__material { font-size: 1.125rem; }
 }
+
+/* The QR code to this site (ui/ArchiveQr.jsx), over everything; clicks and drags
+   go through it. The white edge is part of the code: phones need it. */
+.archive-qr {
+  position: fixed;
+  right: var(--edge);
+  bottom: var(--edge);
+  z-index: 10;
+  width: min(16rem, 50vw);
+  aspect-ratio: 1;
+  padding: 0.75rem;
+  background: #ffffff;
+  image-rendering: pixelated;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.archive-qr[data-shown='false'] { opacity: 0; }

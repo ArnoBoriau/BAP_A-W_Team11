@@ -46,6 +46,11 @@ Every house in a row, oldest first, with an empty plot at the end for the next o
 it looks for new houses every 15 seconds: a new one rises out of the ground, and one that's still
 being built changes along. Only the houses in sight are drawn, so it can get as long as it likes.
 
+## The QR code
+
+Press **T** to show or hide a QR code to the site, for when it's on a big screen. The site moved?
+Replace `src/assets/archive-qr.png`.
+
 ## The house model and materials
 
 The materials come from Supabase, the same table the game uses
