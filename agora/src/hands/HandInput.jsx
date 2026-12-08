@@ -1,5 +1,5 @@
 // DOM side of hand input: starts the camera, draws the hand cursor and lets a
-// pinch "press" any regular <button> on the page. The 3D side (orbit, picking
+// pinch (or a fist held still) "press" any regular <button> on the page. The 3D side (orbit, picking
 // a part of the house) lives in scene/HandControls.jsx.
 // The camera image is never shown: only the cursor answers the hand. Your
 // hand itself shows on your figure in the call tile (ui/PresenceTile.jsx).
@@ -42,10 +42,11 @@ export function HandInput() {
         const cursor = cursorRef.current
         if (!cursor) return // unmounting
         cursor.style.transform = `translate(${x}px, ${y}px)`
-        cursor.dataset.pinching = handInput.pinching
+        const closed = handInput.pinching || handInput.fist
+        cursor.dataset.pinching = closed
 
         setHovered(handInput.present ? buttonAt(x, y) : null)
-        hovered?.toggleAttribute('data-hand-press', handInput.pinching)
+        hovered?.toggleAttribute('data-hand-press', closed)
 
         if (calibrateRef.current) calibrateRef.current.textContent = calibration()
       }

@@ -26,6 +26,10 @@ export const HANDS = {
   // A pinch that moves less than this (px) is a "tap" (select), more is a drag (orbit).
   tapMaxMove: 20,
 
+  // Keep a pinch or fist still this long (ms) and it taps by itself, no need to
+  // open your hand. Lower = quicker clicks, but a slow drag may click first.
+  holdToTap: 450,
+
   // Cursor smoothing (One Euro filter): lower minCutoff = steadier but laggier,
   // higher beta = catches up faster on quick moves.
   minCutoff: 1.6,
