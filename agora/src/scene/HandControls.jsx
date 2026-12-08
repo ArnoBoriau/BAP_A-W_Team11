@@ -3,7 +3,7 @@
 //   pointing          hover outline on the part under the hand cursor
 //   pinch + drag      orbit
 //   fist + move       pan: the house follows the hand, as if grabbed
-//   pinch tap         select that part
+//   tap               select that part (a pinch, or a pinch or fist held still)
 //   hand size         zoom: hand nearer to the webcam = camera nearer to the house
 // All with one hand.
 //

@@ -68,6 +68,7 @@ v4 is v3 played with one hand in the air instead of a mouse (the hand tracking f
 | --- | --- |
 | Hold up a hand | a cursor follows your palm |
 | Pinch (thumb + index) and let go | press the button under the cursor, or select the part of the house under it |
+| Pinch or close your hand (fist) and hold still | the same press, without opening your hand (`holdToTap` in `src/hands/config.js`) |
 | Pinch and move | rotate the house (only when the pinch starts on the house, not on the panel) |
 | Close your hand (fist) and move | pan: the house follows your hand (only when the fist starts on the house); opening the fist is never a tap |
 

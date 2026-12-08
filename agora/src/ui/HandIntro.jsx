@@ -9,6 +9,10 @@
 //   Move closer to zoom        it comes towards you and back
 //   Fist to drag               it closes and moves
 //
+// It only starts once the camera sees their hand: "Raise your hand" waits until
+// then, so we know they're paying attention. (A click starts it too, for testing
+// with the mouse, and so does a hand tracker that doesn't work.)
+//
 // About 22 s (see SPEED), no skipping. It covers whatever is on screen (waiting or in a
 // game) except the camera tiles, and takes no input meanwhile. The person
 // leaving stops it; the next one gets it from the start.
@@ -21,7 +25,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGame } from '../state/GameState'
 import { HANDS } from '../hands/config'
-import { handInput } from '../hands/handTracker'
+import { handInput, onHandEvent } from '../hands/handTracker'
 import { BONES, FINGERTIPS, handPoints } from './handPoses'
 
 const STEPS = [
@@ -31,6 +35,8 @@ const STEPS = [
   { id: 'zoom', title: 'Move closer to zoom' },
   { id: 'fist', title: 'Fist to drag' },
 ]
+
+const HAND_MS = 500 // a hand must be in view this long to start (not an arm swinging by)
 
 // The pace: calm, for people who have never used their hands like this.
 const SPEED = 0.7 // of the movements below: 1 = as written, lower = slower
@@ -145,12 +151,24 @@ function Sequence({ onDone }) {
       drawHand(ctx, points.map(toPx), unit, '#9ec5ff', '#ffffff')
     }
 
+    let start
     const ctx = gsap.context((self) => {
-      const titles = self.selector('.hand-intro__title')
-      const tl = gsap.timeline({ onComplete: () => finish.current() })
-      tl.from(root.current, { opacity: 0, duration: 0.5, ease: 'power1.out' })
+      const [waitTitle, ...titles] = self.selector('.hand-intro__title')
+      // Waiting for a hand: the drawn one waves.
+      gsap.from(root.current, { opacity: 0, duration: 0.5, ease: 'power1.out' })
+      const ask = gsap.fromTo(waitTitle, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', delay: 0.3 })
+      const wave = gsap.to(pose, { tilt: 0.12, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+
+      // Then the steps.
+      const tl = gsap.timeline({ paused: true, onComplete: () => finish.current() })
+      start = () => {
+        ask.kill()
+        wave.kill()
+        tl.play()
+      }
+      tl.to(waitTitle, { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' })
       STEPS.forEach((step, i) => {
-        tl.addLabel(step.id, i ? '-=0.1' : '-=0.2')
+        tl.addLabel(step.id, '-=0.1')
         tl.fromTo(titles[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, step.id)
         tl.add(MOTIONS[step.id](pose).timeScale(SPEED), `${step.id}+=${READ}`)
         tl.to(titles[i], { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' }, `>${HOLD}`)
@@ -159,7 +177,27 @@ function Sequence({ onDone }) {
     }, root)
     gsap.ticker.add(draw)
 
+    // Start once, when their hand has been in view for a moment.
+    let started = false
+    let seenAt = null
+    const begin = () => {
+      if (started) return
+      started = true
+      start()
+    }
+    const check = () => {
+      if (handInput.status === 'error') return begin()
+      if (!handInput.present) seenAt = null
+      else if (performance.now() - (seenAt ??= performance.now()) >= HAND_MS) begin()
+    }
+    const overlay = root.current
+    overlay.addEventListener('pointerdown', begin)
+    const off = onHandEvent(check)
+    check()
+
     return () => {
+      off()
+      overlay.removeEventListener('pointerdown', begin)
       gsap.ticker.remove(draw)
       ctx.revert()
     }
@@ -169,6 +207,7 @@ function Sequence({ onDone }) {
     <div ref={root} className="hand-intro" role="status">
       <canvas ref={canvas} className="hand-intro__hand" aria-hidden="true" />
       <div className="hand-intro__titles">
+        <h2 className="hand-intro__title">Raise your hand</h2>
         {STEPS.map((step) => (
           <h2 key={step.id} className="hand-intro__title">
             {step.title}
