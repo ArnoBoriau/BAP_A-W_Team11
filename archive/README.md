@@ -22,12 +22,14 @@ shows an error instead: made-up houses never reach the real site.)
 ## Set up Supabase (once)
 
 1. Make a project on [supabase.com](https://supabase.com).
-2. **SQL Editor**: paste [`supabase/schema.sql`](supabase/schema.sql) and run it.
+2. **SQL Editor**: paste [`supabase/schema.sql`](supabase/schema.sql) and run it, then the same with
+   [`supabase/materials.sql`](supabase/materials.sql).
 3. **Project Settings → API Keys**: copy the project URL and the two keys.
    - `archive/.env.example` → `archive/.env.local`, with the **publishable** key.
    - `agora/.env.example` → `agora/.env.local`, with the **secret** key. Never put this one in the
      archive: everything in a website can be read by its visitors.
-4. Restart both dev servers.
+4. In `agora`: `npm run materials:push` fills the materials table.
+5. Restart both dev servers.
 
 Every game played on a computer with `agora/.env.local` is saved, tests too. To leave one out, tick
 `hidden` on its row (Supabase → Table Editor → `houses`).
@@ -46,7 +48,10 @@ being built changes along. Only the houses in sight are drawn, so it can get as 
 
 ## The house model and materials
 
-`src/house/` and `public/models/` are copies from agora. Changed the model or the materials there?
+The materials come from Supabase, the same table the game uses
+([how to change them](../agora/src/data/README.md)).
+
+`src/house/` and `public/models/` are copies from agora. Changed the model or the fallback materials there?
 `npm run sync` copies them again. It also makes the model ten times smaller (0.8 MB), for phones. Saved houses refer to parts and materials by their id: **renaming
 or removing one in agora drops it from the houses already saved.**
 

@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { GAME_CHANNEL } from '../state/game'
 import { createTransport } from '../net/transport'
+import { knowsMaterials } from '../net/materials'
 import { sideView } from '../particles/sides'
 import { explain, resolve } from '../particles/engine/resolve'
 import { createRenderer } from '../particles/render/canvas'
@@ -49,7 +50,7 @@ export function ParticlesScreen({ side }) {
 
     const ch = createTransport(GAME_CHANNEL, {
       onMessage: (msg) => {
-        if (msg?.type === 'state' && msg.game && (!game || msg.game.version > game.version)) {
+        if (msg?.type === 'state' && msg.game && (!game || msg.game.version > game.version) && knowsMaterials(msg.game)) {
           game = msg.game
           update()
         } else if (msg?.type === 'preview' && msg.from === side) {

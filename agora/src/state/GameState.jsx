@@ -41,6 +41,7 @@ import { GAME_CHANNEL, initialGame, reducer, activePlayer, other } from './game'
 import { saveHouse } from './saveHouse'
 import { computerMove, CHOOSE_MS, PLACE_MS, THINK_MS } from './computer'
 import { createTransport } from '../net/transport'
+import { knowsMaterials } from '../net/materials'
 
 const STALE_MS = 3000
 const FALLBACK_MS = 6000 // alone this long, the computer joins
@@ -162,7 +163,7 @@ export function GameProvider({ player, children }) {
         setOtherComputer(!!msg.computer)
         // While the computer plays the other side, the real other window
         // only watches: don't let it change our game.
-        if (msg.type === 'state' && !meRef.current.computer) dispatch({ type: 'sync', game: msg.game })
+        if (msg.type === 'state' && !meRef.current.computer && knowsMaterials(msg.game)) dispatch({ type: 'sync', game: msg.game })
         if (msg.type === 'hello') say('state', { game: gameRef.current })
       },
       onStatus: (status) => {

@@ -2,16 +2,11 @@
   {
     "id": "glass",
     "name": "Float glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#dbeef0",
     "through": true,
     "tile": 1,
-    "color": "#dbeef0",
     "roughness": 0.04,
     "metalness": 0,
     "clearcoat": 0,
@@ -25,16 +20,11 @@
   {
     "id": "tempered-glass",
     "name": "Tempered glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#d8ecef",
     "through": true,
     "tile": 1,
-    "color": "#d8ecef",
     "roughness": 0.05,
     "metalness": 0,
     "clearcoat": 0,
@@ -48,16 +38,11 @@
   {
     "id": "laminated-glass",
     "name": "Laminated glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#cfe6e2",
     "through": true,
     "tile": 1,
-    "color": "#cfe6e2",
     "roughness": 0.05,
     "metalness": 0,
     "clearcoat": 0,
@@ -71,16 +56,11 @@
   {
     "id": "frosted-glass",
     "name": "Frosted glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#eef3f4",
     "through": true,
     "tile": 1,
-    "color": "#eef3f4",
     "roughness": 0.55,
     "metalness": 0,
     "clearcoat": 0,
@@ -94,16 +74,11 @@
   {
     "id": "tinted-glass",
     "name": "Tinted glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#8fa2a6",
     "through": true,
     "tile": 1,
-    "color": "#8fa2a6",
     "roughness": 0.05,
     "metalness": 0,
     "clearcoat": 0,
@@ -117,16 +92,11 @@
   {
     "id": "textured-glass",
     "name": "Textured glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glazing",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#e3eef0",
     "through": true,
     "tile": 1,
-    "color": "#e3eef0",
     "roughness": 0.2,
     "metalness": 0,
     "clearcoat": 0,
@@ -141,16 +111,11 @@
   {
     "id": "patterned-glass",
     "name": "Patterned glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glazing",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#e6f0f1",
     "through": true,
     "tile": 0.6,
-    "color": "#e6f0f1",
     "roughness": 0.15,
     "metalness": 0,
     "clearcoat": 0,
@@ -165,16 +130,11 @@
   {
     "id": "wired-glass",
     "name": "Wired glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glazing",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#dfeaec",
     "through": true,
     "tile": 0.6,
-    "color": "#dfeaec",
     "roughness": 0.06,
     "metalness": 0,
     "clearcoat": 0,
@@ -189,15 +149,10 @@
   {
     "id": "mirrored-glass",
     "name": "Mirrored glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "metal",
-    "surfaces": [
-      "wall"
-    ],
-    "tile": 1.2,
     "color": "#d9dee2",
+    "tile": 1.2,
     "roughness": 0.03,
     "metalness": 1,
     "clearcoat": 0,
@@ -210,16 +165,11 @@
   {
     "id": "low-e-glass",
     "name": "Low-E glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#cfe5dc",
     "through": true,
     "tile": 1,
-    "color": "#cfe5dc",
     "roughness": 0.05,
     "metalness": 0,
     "clearcoat": 0,
@@ -233,16 +183,11 @@
   {
     "id": "reflective-glass",
     "name": "Reflective glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#6f8796",
     "through": true,
     "tile": 1,
-    "color": "#6f8796",
     "roughness": 0.08,
     "metalness": 0.45,
     "clearcoat": 0,
@@ -256,16 +201,11 @@
   {
     "id": "insulated-glass",
     "name": "Insulated glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#d3e9ec",
     "through": true,
     "tile": 1,
-    "color": "#d3e9ec",
     "roughness": 0.05,
     "metalness": 0,
     "clearcoat": 0,
@@ -279,16 +219,11 @@
   {
     "id": "borosilicate-glass",
     "name": "Borosilicate glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#e8f4f5",
     "through": true,
     "tile": 1,
-    "color": "#e8f4f5",
     "roughness": 0.03,
     "metalness": 0,
     "clearcoat": 0,
@@ -302,16 +237,11 @@
   {
     "id": "smart-glass",
     "name": "Smart glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#e4ecf2",
     "through": true,
     "tile": 1,
-    "color": "#e4ecf2",
     "roughness": 0.45,
     "metalness": 0,
     "clearcoat": 0,
@@ -325,16 +255,11 @@
   {
     "id": "coloured-glass",
     "name": "Coloured glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#3f8f8a",
     "through": true,
     "tile": 1,
-    "color": "#3f8f8a",
     "roughness": 0.05,
     "metalness": 0,
     "clearcoat": 0,
@@ -348,16 +273,11 @@
   {
     "id": "etched-glass",
     "name": "Etched glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glazing",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#eef3f4",
     "through": true,
     "tile": 0.8,
-    "color": "#eef3f4",
     "roughness": 0.35,
     "metalness": 0,
     "clearcoat": 0,
@@ -372,16 +292,11 @@
   {
     "id": "channel-glass",
     "name": "Channel glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glazing",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#dce9ea",
     "through": true,
     "tile": 1.5,
-    "color": "#dce9ea",
     "roughness": 0.35,
     "metalness": 0,
     "clearcoat": 0,
@@ -396,16 +311,11 @@
   {
     "id": "glass-blocks",
     "name": "Glass blocks",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glazing",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#dfeef0",
     "through": true,
     "tile": 0.8,
-    "color": "#dfeef0",
     "roughness": 0.2,
     "metalness": 0,
     "clearcoat": 0,
@@ -420,16 +330,11 @@
   {
     "id": "cast-glass",
     "name": "Cast glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glazing",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#cfe3e0",
     "through": true,
     "tile": 1,
-    "color": "#cfe3e0",
     "roughness": 0.3,
     "metalness": 0,
     "clearcoat": 0,
@@ -445,16 +350,11 @@
   {
     "id": "rolled-glass",
     "name": "Rolled glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glazing",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#e2eef0",
     "through": true,
     "tile": 1,
-    "color": "#e2eef0",
     "roughness": 0.2,
     "metalness": 0,
     "clearcoat": 0,
@@ -469,16 +369,11 @@
   {
     "id": "fused-glass",
     "name": "Fused glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glazing",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#e9e4dc",
     "through": true,
     "tile": 1,
-    "color": "#e9e4dc",
     "roughness": 0.2,
     "metalness": 0,
     "clearcoat": 0,
@@ -500,16 +395,10 @@
   {
     "id": "recycled-glass",
     "name": "Recycled glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "terrazzo",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e8e6e1",
+    "tile": 1.2,
     "roughness": 0.25,
     "metalness": 0,
     "clearcoat": 0.5,
@@ -534,16 +423,10 @@
   {
     "id": "foam-glass",
     "name": "Foam glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#2f3236",
+    "tile": 1.2,
     "roughness": 0.95,
     "metalness": 0,
     "clearcoat": 0,
@@ -559,16 +442,11 @@
   {
     "id": "opal-glass",
     "name": "Opal glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#f2f1ec",
     "through": true,
     "tile": 1,
-    "color": "#f2f1ec",
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -582,16 +460,11 @@
   {
     "id": "dichroic-glass",
     "name": "Dichroic glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#cfd8f0",
     "through": true,
     "tile": 1,
-    "color": "#cfd8f0",
     "roughness": 0.05,
     "metalness": 0,
     "clearcoat": 0,
@@ -606,16 +479,11 @@
   {
     "id": "bullet-resistant-glass",
     "name": "Bullet-resistant glass",
-    "categories": [
-      "glass"
-    ],
+    "category": "glass",
     "family": "glass",
-    "surfaces": [
-      "wall"
-    ],
+    "color": "#c9e2dc",
     "through": true,
     "tile": 1,
-    "color": "#c9e2dc",
     "roughness": 0.05,
     "metalness": 0,
     "clearcoat": 0,

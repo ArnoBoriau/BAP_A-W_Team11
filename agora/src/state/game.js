@@ -12,7 +12,7 @@
 // Then the roles swap and the next turn starts (see SWAP_ROLES).
 
 import { DEFAULT_GLAZING, DEFAULT_ROOM_CONFIG, SURFACES, SURFACES_BY_ID, overlaps } from '../config/room'
-import { MATERIALS, MATERIALS_BY_ID } from '../config/materials'
+import { MATERIALS_BY_ID, OFFERED } from '../config/materials'
 import { CATEGORIES } from '../config/categories'
 import { createRandom, hashSeed } from '../particles/engine/random'
 
@@ -136,7 +136,7 @@ export function applyPlacement({ config, glazing }, surfaceId, materialId) {
 //     offered goes to the back, and only comes back once the others in its
 //     category have been offered too. Offered is what counts, not picked, and
 //     a material already in the house can be offered again later.
-//   - only materials that fit somewhere in the house
+//   - only materials that fit somewhere in the house, and aren't hidden in Supabase
 // Ties (all never offered, at the start) are broken by a random number seeded
 // with the game's seed and the round, so it's a pure function of the game:
 // both windows, and the reducer checking the move, deal the same four.
@@ -151,7 +151,7 @@ export function dealOffer(game) {
       .sort((a, b) => a[0] - b[0] || a[1] - b[1])
       .map(([, , x]) => x)
 
-  const usable = MATERIALS.filter((m) => fitsHouse(game, m))
+  const usable = OFFERED.filter((m) => fitsHouse(game, m))
   const inCategory = (category) => usable.filter((m) => m.categories.includes(category))
   const categories = byAge(
     CATEGORIES.map((c) => c.id).filter((c) => inCategory(c).length > 0),
