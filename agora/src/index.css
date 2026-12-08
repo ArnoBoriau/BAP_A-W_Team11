@@ -10,9 +10,9 @@ html {
 }
 
 :root {
-  /* The screen edge everything lines up on: 32 px all round at 1080p. */
-  --edge-x: 2rem;
-  --edge-y: 2rem;
+  /* The screen edge everything lines up on: 48 px all round at 1080p. */
+  --edge-x: 3rem;
+  --edge-y: 3rem;
   /* A@W's black box with our concept's palette (same tokens as BAP11_blog):
      near-black, off-white text, thin rules, and one blue for what needs attention.
      Square shapes, uppercase Poppins for titles and labels, Manrope for text. */
@@ -92,7 +92,7 @@ button {
 
 .place__head {
   position: absolute;
-  top: 1.75rem;
+  top: calc(var(--edge-y) - 0.25rem);
   left: 50%;
   transform: translateX(-50%);
   width: max(24rem, calc(100% - 2 * (var(--edge-x) + 38.5rem))); /* clear of the camera tiles (and their mirror on the left) */
@@ -442,7 +442,7 @@ a:focus-visible {
 
   .place__head {
     width: calc(100% - 2rem);
-    top: 13rem;
+    top: calc(var(--edge-y) + 11rem);
   }
 
   .place__card {
