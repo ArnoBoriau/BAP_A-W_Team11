@@ -2,6 +2,7 @@
 // particles' particles/data/materials.js) belongs to exactly one, by id.
 // Labels in English; `nl` is the client's original Dutch name, for reference.
 // The order here is the order on screen (the giver's picker).
+// A new one also goes in Supabase: alter type material_category add value '…';
 
 export const CATEGORIES = [
   { id: 'stone', label: 'Stone', nl: 'Gesteente(n)' },

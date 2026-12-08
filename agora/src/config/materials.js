@@ -16,8 +16,7 @@
 //   bump                  relief strength derived from the texture
 //   physical              use MeshPhysicalMaterial (transmission / clearcoat)
 //   props                 Three.js material settings (roughness, metalness…)
-//   appliesTo             the surface kinds the data lists for it (not enforced:
-//                         any material goes on any surface, see state/game.js fits)
+//   hidden                not offered any more, but houses that have it still show it
 //   through               not a finish of one side but a fill for the whole wall
 //                         (glass): placed on a wall side, it opens that span
 //                         through both halves of the wall and fills it (see
@@ -45,11 +44,11 @@ function fromRow(row) {
   const material = {
     id: row.id,
     label: row.name,
-    categories: row.categories,
-    category: row.categories[0],
+    categories: [row.category, row.second_category].filter(Boolean),
+    category: row.category,
     family: row.family,
     row: { ...row, params },
-    appliesTo: row.surfaces,
+    hidden: !!row.hidden,
     through: !!row.through,
     tileSize: row.tile ?? 1,
     bump: row.bump ?? 0,
@@ -79,6 +78,9 @@ function fromRow(row) {
 const order = Object.fromEntries(CATEGORIES.map((c, i) => [c.id, i]))
 export const MATERIALS = ROWS.map(fromRow).sort((a, b) => order[a.category] - order[b.category])
 
+// The ones the game deals: everything that isn't hidden.
+export const OFFERED = MATERIALS.filter((m) => !m.hidden)
+
 export const MATERIALS_BY_ID = Object.fromEntries(MATERIALS.map((m) => [m.id, m]))
 
 // Every category with its materials, in category order. A material in two
@@ -86,14 +88,13 @@ export const MATERIALS_BY_ID = Object.fromEntries(MATERIALS.map((m) => [m.id, m]
 // the picker shows them, empty.
 export const MATERIALS_BY_CATEGORY = CATEGORIES.map((category) => ({
   ...category,
-  materials: MATERIALS.filter((m) => m.categories.includes(category.id)),
+  materials: OFFERED.filter((m) => m.categories.includes(category.id)),
 }))
 
 export const BLANK = {
   id: 'blank',
   label: 'Not filled in',
   blank: true,
-  appliesTo: [],
   pattern: null,
   swatch: '#e4e0d8', // the plaster (PLASTER_COLOR)
 }

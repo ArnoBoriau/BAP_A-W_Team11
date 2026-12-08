@@ -2,16 +2,10 @@
   {
     "id": "oak",
     "name": "Oak",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#b8946c",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -23,16 +17,10 @@
   {
     "id": "birch",
     "name": "Birch",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#dcc39a",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -44,16 +32,10 @@
   {
     "id": "pine",
     "name": "Pine",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d9b47a",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -66,16 +48,10 @@
   {
     "id": "walnut",
     "name": "Walnut",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#6b4a33",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -88,16 +64,10 @@
   {
     "id": "ash",
     "name": "Ash",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d6c3a0",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -109,16 +79,10 @@
   {
     "id": "beech",
     "name": "Beech",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d4a77c",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -130,16 +94,10 @@
   {
     "id": "maple",
     "name": "Maple",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e3cfa9",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -151,16 +109,10 @@
   {
     "id": "cherry",
     "name": "Cherry",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a8623e",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -172,16 +124,10 @@
   {
     "id": "teak",
     "name": "Teak",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a27443",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -194,16 +140,10 @@
   {
     "id": "mahogany",
     "name": "Mahogany",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#7e3f28",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -215,16 +155,10 @@
   {
     "id": "cedar",
     "name": "Cedar",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#b66f48",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -238,16 +172,10 @@
   {
     "id": "spruce",
     "name": "Spruce",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e2c79b",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -260,16 +188,10 @@
   {
     "id": "douglas-fir",
     "name": "Douglas fir",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c98f5a",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -282,16 +204,10 @@
   {
     "id": "larch",
     "name": "Larch",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c78b57",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -304,16 +220,10 @@
   {
     "id": "iroko",
     "name": "Iroko",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a5733e",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -325,16 +235,10 @@
   {
     "id": "ebony",
     "name": "Ebony",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#2a211c",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -347,16 +251,10 @@
   {
     "id": "poplar",
     "name": "Poplar",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d6caa0",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -368,16 +266,10 @@
   {
     "id": "chestnut",
     "name": "Chestnut",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#9c6a3f",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -389,16 +281,10 @@
   {
     "id": "elm",
     "name": "Elm",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a77651",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -410,17 +296,11 @@
   {
     "id": "bamboo",
     "name": "Bamboo",
-    "categories": [
-      "wood",
-      "natural"
-    ],
+    "category": "wood",
+    "second_category": "natural",
     "family": "bamboo",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1,
     "color": "#d6b47a",
+    "tile": 1,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -430,17 +310,11 @@
   {
     "id": "cork",
     "name": "Cork",
-    "categories": [
-      "wood",
-      "natural"
-    ],
+    "category": "wood",
+    "second_category": "natural",
     "family": "cork",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 0.6,
     "color": "#b98a5e",
+    "tile": 0.6,
     "roughness": 0.9,
     "metalness": 0,
     "clearcoat": 0,
@@ -450,16 +324,10 @@
   {
     "id": "balsa",
     "name": "Balsa",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e6d6b5",
+    "tile": 1.2,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -471,16 +339,10 @@
   {
     "id": "rosewood",
     "name": "Rosewood",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#5a2e22",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -493,16 +355,10 @@
   {
     "id": "acacia",
     "name": "Acacia",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#9a6a3c",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -515,16 +371,10 @@
   {
     "id": "eucalyptus",
     "name": "Eucalyptus",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#b07a58",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -536,16 +386,10 @@
   {
     "id": "wenge",
     "name": "Wenge",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#3d2b22",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -558,16 +402,10 @@
   {
     "id": "meranti",
     "name": "Meranti",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#9b5a3c",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -579,16 +417,10 @@
   {
     "id": "plywood",
     "name": "Plywood",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "sheet",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2.4,
     "color": "#d8b98a",
+    "tile": 2.4,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -600,16 +432,10 @@
   {
     "id": "mdf",
     "name": "MDF",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "mdf",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2.4,
     "color": "#b08f6a",
+    "tile": 2.4,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -619,16 +445,10 @@
   {
     "id": "osb",
     "name": "OSB",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "osb",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2.4,
     "color": "#c79a5e",
+    "tile": 2.4,
     "roughness": 0.75,
     "metalness": 0,
     "clearcoat": 0,
@@ -638,16 +458,10 @@
   {
     "id": "particleboard",
     "name": "Particleboard",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "chipboard",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c8aa80",
+    "tile": 1.2,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -657,16 +471,10 @@
   {
     "id": "veneer",
     "name": "Veneer",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "sheet",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2.4,
     "color": "#c49a6c",
+    "tile": 2.4,
     "roughness": 0.45,
     "metalness": 0,
     "clearcoat": 0,
@@ -678,16 +486,10 @@
   {
     "id": "laminated-wood",
     "name": "Laminated wood",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "lamella",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#cfa778",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -699,16 +501,10 @@
   {
     "id": "clt",
     "name": "Cross-laminated timber (CLT)",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "lamella",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2.4,
     "color": "#d9bb8c",
+    "tile": 2.4,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -720,16 +516,10 @@
   {
     "id": "glulam",
     "name": "Glulam",
-    "categories": [
-      "wood"
-    ],
+    "category": "wood",
     "family": "lamella",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d6b383",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,

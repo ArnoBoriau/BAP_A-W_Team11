@@ -2,16 +2,10 @@
   {
     "id": "porcelain",
     "name": "Porcelain",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "tiles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e8e5df",
+    "tile": 1.2,
     "roughness": 0.3,
     "metalness": 0,
     "clearcoat": 0.3,
@@ -25,16 +19,10 @@
   {
     "id": "terracotta",
     "name": "Terracotta",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "tiles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#b5603a",
+    "tile": 1.2,
     "roughness": 0.85,
     "metalness": 0,
     "clearcoat": 0,
@@ -49,16 +37,10 @@
   {
     "id": "earthenware",
     "name": "Earthenware",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "tiles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a9714a",
+    "tile": 1.2,
     "roughness": 0.55,
     "metalness": 0,
     "clearcoat": 0.2,
@@ -72,16 +54,10 @@
   {
     "id": "stoneware",
     "name": "Stoneware",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "tiles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#8a857c",
+    "tile": 1.2,
     "roughness": 0.7,
     "metalness": 0,
     "clearcoat": 0,
@@ -96,16 +72,10 @@
   {
     "id": "faience",
     "name": "Faience",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "motif",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 0.8,
     "color": "#ece6d6",
+    "tile": 0.8,
     "roughness": 0.25,
     "metalness": 0,
     "clearcoat": 0.5,
@@ -120,16 +90,10 @@
   {
     "id": "vitreous-china",
     "name": "Vitreous china",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "plaster",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#f7f6f2",
+    "tile": 1.2,
     "roughness": 0.15,
     "metalness": 0,
     "clearcoat": 0.8,
@@ -139,16 +103,10 @@
   {
     "id": "tiles",
     "name": "Ceramic tiles",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "tiles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 0.8,
     "color": "#efece6",
+    "tile": 0.8,
     "roughness": 0.35,
     "metalness": 0,
     "clearcoat": 0.6,
@@ -158,16 +116,10 @@
   {
     "id": "glazed-ceramics",
     "name": "Glazed ceramics",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "tiles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1,
     "color": "#3f6f7a",
+    "tile": 1,
     "roughness": 0.2,
     "metalness": 0,
     "clearcoat": 0.6,
@@ -181,16 +133,10 @@
   {
     "id": "unglazed-ceramics",
     "name": "Unglazed ceramics",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "tiles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a88f78",
+    "tile": 1.2,
     "roughness": 0.85,
     "metalness": 0,
     "clearcoat": 0,
@@ -205,16 +151,10 @@
   {
     "id": "technical-ceramics",
     "name": "Technical ceramics",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "plaster",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#ece9e2",
+    "tile": 1.2,
     "roughness": 0.5,
     "metalness": 0,
     "clearcoat": 0,
@@ -229,16 +169,10 @@
   {
     "id": "refractory-ceramics",
     "name": "Refractory ceramics",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "brick",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d6c19a",
+    "tile": 1.2,
     "roughness": 0.9,
     "metalness": 0,
     "clearcoat": 0,
@@ -251,16 +185,10 @@
   {
     "id": "mosaic-ceramics",
     "name": "Mosaic ceramics",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "tiles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 0.6,
     "color": "#5b8fa6",
+    "tile": 0.6,
     "roughness": 0.25,
     "metalness": 0,
     "clearcoat": 0.5,
@@ -276,16 +204,10 @@
   {
     "id": "structural-ceramics",
     "name": "Structural ceramics",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "brick",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.6,
     "color": "#b8714a",
+    "tile": 1.6,
     "roughness": 0.85,
     "metalness": 0,
     "clearcoat": 0,
@@ -299,16 +221,10 @@
   {
     "id": "sintered-ceramics",
     "name": "Sintered ceramics",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "veined",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#dcd8d0",
+    "tile": 1.2,
     "roughness": 0.25,
     "metalness": 0,
     "clearcoat": 0.3,
@@ -326,16 +242,10 @@
   {
     "id": "handmade-ceramics",
     "name": "Handmade ceramics",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "tiles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 0.8,
     "color": "#2f6b5a",
+    "tile": 0.8,
     "roughness": 0.15,
     "metalness": 0,
     "clearcoat": 0.7,
@@ -350,16 +260,10 @@
   {
     "id": "brick",
     "name": "Brick",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "brick",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a5533a",
+    "tile": 1.2,
     "roughness": 0.85,
     "metalness": 0,
     "clearcoat": 0,
@@ -372,16 +276,10 @@
   {
     "id": "clinker",
     "name": "Clinker",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "brick",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#5a3a2e",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -394,16 +292,10 @@
   {
     "id": "ceramic-stoneware",
     "name": "Ceramic stoneware",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "granular",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#8f8b84",
+    "tile": 1.2,
     "roughness": 0.45,
     "metalness": 0,
     "clearcoat": 0.2,
@@ -424,16 +316,10 @@
   {
     "id": "cotto",
     "name": "Cotto",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "tiles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c4734a",
+    "tile": 1.2,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -448,16 +334,10 @@
   {
     "id": "enamel",
     "name": "Enamel",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "plaster",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c8432f",
+    "tile": 1.2,
     "roughness": 0.1,
     "metalness": 0,
     "clearcoat": 0.8,
@@ -472,16 +352,10 @@
   {
     "id": "ceramic-foam",
     "name": "Ceramic foam",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e2dccf",
+    "tile": 1.2,
     "roughness": 0.95,
     "metalness": 0,
     "clearcoat": 0,
@@ -493,16 +367,10 @@
   {
     "id": "cordierite",
     "name": "Cordierite",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d9cdb4",
+    "tile": 1.2,
     "roughness": 0.9,
     "metalness": 0,
     "clearcoat": 0,
@@ -519,16 +387,10 @@
   {
     "id": "silicon-carbide",
     "name": "Silicon carbide",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "granular",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#3b3d40",
+    "tile": 1.2,
     "roughness": 0.5,
     "metalness": 0.3,
     "clearcoat": 0,
@@ -546,16 +408,10 @@
   {
     "id": "zirconia",
     "name": "Zirconia",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "plaster",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#f3f2ee",
+    "tile": 1.2,
     "roughness": 0.12,
     "metalness": 0,
     "clearcoat": 0.7,
@@ -570,16 +426,10 @@
   {
     "id": "alumina",
     "name": "Alumina",
-    "categories": [
-      "ceramics"
-    ],
+    "category": "ceramics",
     "family": "plaster",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#efe8d8",
+    "tile": 1.2,
     "roughness": 0.4,
     "metalness": 0,
     "clearcoat": 0,

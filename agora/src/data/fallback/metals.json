@@ -2,16 +2,10 @@
   {
     "id": "steel",
     "name": "Steel",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#8d9196",
+    "tile": 1.2,
     "roughness": 0.45,
     "metalness": 1,
     "clearcoat": 0,
@@ -23,16 +17,10 @@
   {
     "id": "stainless-steel",
     "name": "Stainless steel",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c3c6c9",
+    "tile": 1.2,
     "roughness": 0.3,
     "metalness": 1,
     "clearcoat": 0,
@@ -44,16 +32,10 @@
   {
     "id": "aluminium",
     "name": "Aluminium",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c9ccce",
+    "tile": 1.2,
     "roughness": 0.4,
     "metalness": 1,
     "clearcoat": 0,
@@ -65,16 +47,10 @@
   {
     "id": "copper",
     "name": "Copper",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2,
     "color": "#c27a4f",
+    "tile": 2,
     "roughness": 0.3,
     "metalness": 1,
     "clearcoat": 0,
@@ -89,16 +65,10 @@
   {
     "id": "brass",
     "name": "Brass",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c9a54f",
+    "tile": 1.2,
     "roughness": 0.3,
     "metalness": 1,
     "clearcoat": 0,
@@ -110,16 +80,10 @@
   {
     "id": "bronze",
     "name": "Bronze",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#8c6a3f",
+    "tile": 1.2,
     "roughness": 0.5,
     "metalness": 1,
     "clearcoat": 0,
@@ -132,16 +96,10 @@
   {
     "id": "iron",
     "name": "Iron",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#5d5f61",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0.8,
     "clearcoat": 0,
@@ -155,16 +113,10 @@
   {
     "id": "cast-iron",
     "name": "Cast iron",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "granular",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#3c3d3f",
+    "tile": 1.2,
     "roughness": 0.7,
     "metalness": 0.7,
     "clearcoat": 0,
@@ -181,16 +133,10 @@
   {
     "id": "wrought-iron",
     "name": "Wrought iron",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#3a3b3d",
+    "tile": 1.2,
     "roughness": 0.55,
     "metalness": 1,
     "clearcoat": 0,
@@ -202,16 +148,10 @@
   {
     "id": "zinc",
     "name": "Zinc",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2,
     "color": "#9ea4a8",
+    "tile": 2,
     "roughness": 0.55,
     "metalness": 1,
     "clearcoat": 0,
@@ -229,16 +169,10 @@
   {
     "id": "titanium",
     "name": "Titanium",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a7a9ac",
+    "tile": 1.2,
     "roughness": 0.35,
     "metalness": 1,
     "clearcoat": 0,
@@ -250,16 +184,10 @@
   {
     "id": "corten-steel",
     "name": "Corten steel",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "rust",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.8,
     "color": "#6e3a22",
+    "tile": 1.8,
     "roughness": 0.9,
     "metalness": 0.15,
     "clearcoat": 0,
@@ -275,16 +203,10 @@
   {
     "id": "galvanised-steel",
     "name": "Galvanised steel",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "flagstone",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a9afb3",
+    "tile": 1.2,
     "roughness": 0.45,
     "metalness": 0.9,
     "clearcoat": 0,
@@ -304,16 +226,10 @@
   {
     "id": "nickel",
     "name": "Nickel",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#b5b0a5",
+    "tile": 1.2,
     "roughness": 0.25,
     "metalness": 1,
     "clearcoat": 0,
@@ -323,16 +239,10 @@
   {
     "id": "chrome",
     "name": "Chrome",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e4e7ea",
+    "tile": 1.2,
     "roughness": 0.05,
     "metalness": 1,
     "clearcoat": 0,
@@ -344,16 +254,10 @@
   {
     "id": "tin",
     "name": "Tin",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c8c9c6",
+    "tile": 1.2,
     "roughness": 0.45,
     "metalness": 1,
     "clearcoat": 0,
@@ -365,16 +269,10 @@
   {
     "id": "lead",
     "name": "Lead",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#6f7377",
+    "tile": 1.2,
     "roughness": 0.7,
     "metalness": 0.6,
     "clearcoat": 0,
@@ -387,16 +285,10 @@
   {
     "id": "silver",
     "name": "Silver",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d8d8d6",
+    "tile": 1.2,
     "roughness": 0.05,
     "metalness": 1,
     "clearcoat": 0,
@@ -408,16 +300,10 @@
   {
     "id": "gold",
     "name": "Gold",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d4af37",
+    "tile": 1.2,
     "roughness": 0.2,
     "metalness": 1,
     "clearcoat": 0,
@@ -427,16 +313,10 @@
   {
     "id": "cobalt",
     "name": "Cobalt",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#8f96a3",
+    "tile": 1.2,
     "roughness": 0.35,
     "metalness": 1,
     "clearcoat": 0,
@@ -448,16 +328,10 @@
   {
     "id": "magnesium",
     "name": "Magnesium",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c2c3c0",
+    "tile": 1.2,
     "roughness": 0.5,
     "metalness": 1,
     "clearcoat": 0,
@@ -469,16 +343,10 @@
   {
     "id": "tungsten",
     "name": "Tungsten",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#7d7f80",
+    "tile": 1.2,
     "roughness": 0.4,
     "metalness": 1,
     "clearcoat": 0,
@@ -490,16 +358,10 @@
   {
     "id": "chromium",
     "name": "Chromium",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c8ccd0",
+    "tile": 1.2,
     "roughness": 0.25,
     "metalness": 1,
     "clearcoat": 0,
@@ -511,16 +373,10 @@
   {
     "id": "pewter",
     "name": "Pewter",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#8e9192",
+    "tile": 1.2,
     "roughness": 0.45,
     "metalness": 1,
     "clearcoat": 0,
@@ -532,16 +388,10 @@
   {
     "id": "weathering-steel",
     "name": "Weathering steel",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "rust",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.8,
     "color": "#9c5228",
+    "tile": 1.8,
     "roughness": 0.85,
     "metalness": 0.2,
     "clearcoat": 0,
@@ -554,16 +404,10 @@
   {
     "id": "anodised-aluminium",
     "name": "Anodised aluminium",
-    "categories": [
-      "metals"
-    ],
+    "category": "metals",
     "family": "metal",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#5a4632",
+    "tile": 1.2,
     "roughness": 0.35,
     "metalness": 0.8,
     "clearcoat": 0,

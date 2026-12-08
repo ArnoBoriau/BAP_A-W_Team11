@@ -6,7 +6,7 @@
 
 import * as THREE from 'three'
 import { FAMILIES, finish } from './families'
-import { SIZE, hash, seededRandom } from './draw'
+import { SIZE, fill, hash, seededRandom } from './draw'
 
 const canvasCache = new Map()
 const textureCache = new Map()
@@ -17,26 +17,43 @@ export const hasPattern = (material) => !!FAMILIES[material.family]?.paint
 
 export function getPatternCanvas(material) {
   if (!canvasCache.has(material.id)) {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = SIZE
-    const ctx = canvas.getContext('2d')
-    const rand = seededRandom(hash(material.id))
-    if (material.row.params.rotate) {
-      // a quarter turn, for any family: stems standing up (reed, thatch), bark's fissures
-      const flat = document.createElement('canvas')
-      flat.width = flat.height = SIZE
-      FAMILIES[material.family].paint(flat.getContext('2d'), rand, material.row)
-      ctx.translate(SIZE / 2, SIZE / 2)
-      ctx.rotate(Math.PI / 2)
-      ctx.drawImage(flat, -SIZE / 2, -SIZE / 2)
-      ctx.setTransform(1, 0, 0, 1, 0, 0)
-    } else {
-      FAMILIES[material.family].paint(ctx, rand, material.row)
+    let canvas
+    try {
+      canvas = paint(material)
+    } catch (error) {
+      // a setting in the row's params that the painter can't handle: just the colour
+      console.warn(`[materials] can't draw "${material.id}": ${error.message}`)
+      canvas = blankCanvas()
+      fill(canvas.getContext('2d'), material.row.color)
     }
-    finish(ctx, rand, material.row) // sparkle, slab joints: any family
     canvasCache.set(material.id, canvas)
   }
   return canvasCache.get(material.id)
+}
+
+function blankCanvas() {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = SIZE
+  return canvas
+}
+
+function paint(material) {
+  const canvas = blankCanvas()
+  const ctx = canvas.getContext('2d')
+  const rand = seededRandom(hash(material.id))
+  if (material.row.params.rotate) {
+    // a quarter turn, for any family: stems standing up (reed, thatch), bark's fissures
+    const flat = blankCanvas()
+    FAMILIES[material.family].paint(flat.getContext('2d'), rand, material.row)
+    ctx.translate(SIZE / 2, SIZE / 2)
+    ctx.rotate(Math.PI / 2)
+    ctx.drawImage(flat, -SIZE / 2, -SIZE / 2)
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+  } else {
+    FAMILIES[material.family].paint(ctx, rand, material.row)
+  }
+  finish(ctx, rand, material.row) // sparkle, slab joints: any family
+  return canvas
 }
 
 /** Shared base texture. Clone it per surface to set an individual repeat. */

@@ -3,22 +3,15 @@
 //   { number, finished, startedAt, updatedAt, moves: [move] }
 // A house is its moves; what it looks like after some of them is houseAt().
 
-import { createClient } from '@supabase/supabase-js'
 import { AREAS_BY_ID, DEFAULT_ROOM_CONFIG, SURFACES_BY_ID } from '../house/config/room'
 import { MATERIALS_BY_ID } from '../house/config/materials'
+import { supabase } from './supabase'
 
-const URL = import.meta.env.VITE_SUPABASE_URL
-const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-
-let supabase = null
-const houses = () => {
-  supabase ??= createClient(URL, KEY)
-  return supabase.from('houses').select('number, moves, finished, started_at, updated_at').order('number')
-}
+const houses = () => supabase.from('houses').select('number, moves, finished, started_at, updated_at').order('number')
 
 // Every house, oldest first: their order on the street.
 export async function loadHouses() {
-  if (URL && KEY) {
+  if (supabase) {
     const { data, error } = await houses()
     if (error) throw error
     return toHouses(data)
@@ -34,7 +27,7 @@ export async function loadHouses() {
 // The same houses with what was built since: new ones at the end, and the ones
 // still being built. Only asks for what changed. Nothing did: the same list.
 export async function refreshHouses(known) {
-  if (!URL || !KEY) return known
+  if (!supabase) return known
   const since = new Date(Math.max(0, ...known.map((h) => h.updatedAt.getTime())))
   const { data, error } = await houses().gt('updated_at', since.toISOString())
   if (error) throw error
