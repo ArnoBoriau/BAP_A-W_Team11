@@ -8,6 +8,10 @@ import '@fontsource/poppins/700.css'
 import '@fontsource/manrope/400.css'
 import '@fontsource/manrope/500.css'
 import '@fontsource/manrope/700.css'
+// Michroma for the laser animation (the designers' new style, ui/MaterialLaser.jsx).
+import '@fontsource/michroma/400.css'
+// JetBrains Mono for the meeting's camera labels and its "The game starts in a moment".
+import '@fontsource/jetbrains-mono/500.css'
 import './index.css'
 import App from './App.jsx'
 

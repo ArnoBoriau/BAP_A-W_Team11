@@ -95,7 +95,7 @@ const CAMERA_ASPECT = 4 / 3 // the hand tracker's 640 × 480
 const LIVE_RANGE = 2.6 // palm lengths the live hand can travel from the centre, each way
 
 export function HandIntro() {
-  const { here } = useGame()
+  const { here, setIntro } = useGame()
   // Arrivals so far, and the last one whose intro has run its course.
   const [arrivals, setArrivals] = useState(0)
   const [done, setDone] = useState(0)
@@ -105,7 +105,11 @@ export function HandIntro() {
     was.current = here
   }, [here])
 
-  if (!here || arrivals === done) return null
+  // The meeting (the brief) waits while this plays: tell GameState.
+  const playing = here && arrivals !== done
+  useEffect(() => setIntro(playing), [playing, setIntro])
+
+  if (!playing) return null
   return <Sequence key={arrivals} onDone={() => setDone(arrivals)} />
 }
 

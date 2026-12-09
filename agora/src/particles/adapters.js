@@ -26,9 +26,10 @@ const ROOM = { hall: 'hallway', office: 'living', landing: 'hallway', 'kids-room
 
 // v3: a material that has no place yet (picked, sent or received), for the
 // turn's room. Same seed on both sides, so the giver's "sent" and the placer's
-// "received" are the same field.
-export function fromPocMaterial(materialId, roomId, round) {
-  return { room: ROOM[roomId] ?? null, material: particleMaterial(materialId), seed: hashSeed('poc-material', round, materialId) }
+// "received" are the same field. `sent`: not the one the giver saw while
+// choosing, so the laser that sends it really brings a new one.
+export function fromPocMaterial(materialId, roomId, round, sent = false) {
+  return { room: ROOM[roomId] ?? null, material: particleMaterial(materialId), seed: hashSeed(sent ? 'poc-sent' : 'poc-material', round, materialId) }
 }
 
 export function fromPocMove(lastMove, surface) {

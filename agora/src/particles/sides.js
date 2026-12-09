@@ -11,7 +11,11 @@
 //
 // `preview` is the latest pick this side's player made but didn't send yet
 // ({ round, materialId, surfaceId }), sent by their window (GameState preview()).
-// A view is { key, move, status }: the screen only builds a new field when the
+// Sending and receiving come with a laser over the whole screen (`swoosh`: one
+// id per laser, so it plays once; `mode` 'in' or 'out', as on the player screens,
+// ui/MaterialLaser.jsx: they sweep together, see config/laser.js).
+//
+// A view is { key, move, status, swoosh?, mode? }: the screen only builds a new field when the
 // key changes, so sending what you picked doesn't restart it.
 
 import { SURFACES_BY_ID } from '../config/room'
@@ -34,7 +38,10 @@ export function sideView(side, game, preview) {
   const giving = game.giver === side
   const pick = preview?.round === game.round ? preview : null
   // A material without a place yet belongs to no room (the placer can put it anywhere).
-  const material = (id) => ({ key: `material|${game.round}|${id}`, move: fromPocMaterial(id, null, game.round) })
+  const material = (id, sent) => ({
+    key: `${sent ? 'sent' : 'material'}|${game.round}|${id}`,
+    move: fromPocMaterial(id, null, game.round, sent),
+  })
 
   if (game.phase === 'material') {
     if (giving && pick?.materialId) return { ...material(pick.materialId), status: `${me} is choosing materials` }
@@ -42,13 +49,14 @@ export function sideView(side, game, preview) {
   }
 
   // place phase: the materials are on their way to the placer
-  if (giving) return { ...material(pick?.materialId ?? game.materialIds[0]), status: `Sent to ${them}` }
+  const laser = { swoosh: `${game.houseId}|${game.round}`, mode: giving ? 'out' : 'in' }
+  if (giving) return { ...material(game.materialIds[0], true), ...laser, status: `Sent to ${them}` }
   const chosen = game.materialIds.includes(pick?.materialId) ? pick.materialId : game.materialIds[0]
   const surface = pick?.surfaceId && SURFACES_BY_ID[pick.surfaceId]
   if (surface) {
     const move = fromPocMove({ round: game.round, materialId: chosen, surfaceId: surface.id }, surface)
     // the same key as when it's placed there: placing it doesn't restart the field
-    return { key: `placed|${game.round}|${surface.id}|${chosen}`, move, status: `${me} is trying a place` }
+    return { key: `placed|${game.round}|${surface.id}|${chosen}`, move, ...laser, status: `${me} is trying a place` }
   }
-  return { ...material(chosen), status: pick?.materialId ? `${me} is trying a material` : `Received from ${them}` }
+  return { ...material(chosen, true), ...laser, status: pick?.materialId ? `${me} is trying a material` : `Received from ${them}` }
 }

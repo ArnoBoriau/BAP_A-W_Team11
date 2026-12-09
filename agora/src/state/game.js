@@ -61,6 +61,7 @@ export const initialGame = {
   giver: 'A', // who picks the material this turn
   phase: 'material', // 'material' | 'place'
   materialIds: [], // the materials sent this turn (PICKS of them)
+  sentAt: null, // when they were sent (ISO time): every screen's laser starts from it (config/laser.js)
   config: DEFAULT_ROOM_CONFIG, // each surface's finish: { [surfaceId]: materialId | null }
   glazing: DEFAULT_GLAZING, // glass through the wall: { [surfaceId]: materialId } (see room.js)
   lastMove: null, // { round, giver, placer, materialIds, materialId, surfaceId } (materialId: the one used)
@@ -205,6 +206,7 @@ export function reducer(game, action) {
         version: game.version + 1,
         phase: 'place',
         materialIds: ids,
+        sentAt: action.at ?? null,
         seen: {
           categories: { ...seen.categories, ...stamp(offer.map((o) => o.category)) },
           materials: { ...seen.materials, ...stamp(offer.map((o) => o.materialId)) },
