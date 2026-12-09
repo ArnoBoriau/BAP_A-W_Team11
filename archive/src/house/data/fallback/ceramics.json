@@ -1,0 +1,444 @@
+[
+  {
+    "id": "porcelain",
+    "name": "Porcelain",
+    "category": "ceramics",
+    "family": "tiles",
+    "color": "#e8e5df",
+    "tile": 1.2,
+    "roughness": 0.3,
+    "metalness": 0,
+    "clearcoat": 0.3,
+    "bump": 0.6,
+    "params": {
+      "tiles": 2,
+      "variance": 0.4,
+      "glaze": 0.5
+    }
+  },
+  {
+    "id": "terracotta",
+    "name": "Terracotta",
+    "category": "ceramics",
+    "family": "tiles",
+    "color": "#b5603a",
+    "tile": 1.2,
+    "roughness": 0.85,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {
+      "tiles": 4,
+      "variance": 2,
+      "glaze": 0,
+      "speckle": 1
+    }
+  },
+  {
+    "id": "earthenware",
+    "name": "Earthenware",
+    "category": "ceramics",
+    "family": "tiles",
+    "color": "#a9714a",
+    "tile": 1.2,
+    "roughness": 0.55,
+    "metalness": 0,
+    "clearcoat": 0.2,
+    "bump": 1,
+    "params": {
+      "tiles": 4,
+      "variance": 1.5,
+      "glaze": 0.4
+    }
+  },
+  {
+    "id": "stoneware",
+    "name": "Stoneware",
+    "category": "ceramics",
+    "family": "tiles",
+    "color": "#8a857c",
+    "tile": 1.2,
+    "roughness": 0.7,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1,
+    "params": {
+      "tiles": 3,
+      "variance": 1,
+      "glaze": 0.1,
+      "speckle": 2
+    }
+  },
+  {
+    "id": "faience",
+    "name": "Faience",
+    "category": "ceramics",
+    "family": "motif",
+    "color": "#ece6d6",
+    "tile": 0.8,
+    "roughness": 0.25,
+    "metalness": 0,
+    "clearcoat": 0.5,
+    "bump": 0.6,
+    "params": {
+      "colors": [
+        "#2d4f8a",
+        "#6f93c9"
+      ]
+    }
+  },
+  {
+    "id": "vitreous-china",
+    "name": "Vitreous china",
+    "category": "ceramics",
+    "family": "plaster",
+    "color": "#f7f6f2",
+    "tile": 1.2,
+    "roughness": 0.15,
+    "metalness": 0,
+    "clearcoat": 0.8,
+    "bump": 0.1,
+    "params": {}
+  },
+  {
+    "id": "tiles",
+    "name": "Ceramic tiles",
+    "category": "ceramics",
+    "family": "tiles",
+    "color": "#efece6",
+    "tile": 0.8,
+    "roughness": 0.35,
+    "metalness": 0,
+    "clearcoat": 0.6,
+    "bump": 1.5,
+    "params": {}
+  },
+  {
+    "id": "glazed-ceramics",
+    "name": "Glazed ceramics",
+    "category": "ceramics",
+    "family": "tiles",
+    "color": "#3f6f7a",
+    "tile": 1,
+    "roughness": 0.2,
+    "metalness": 0,
+    "clearcoat": 0.6,
+    "bump": 1,
+    "params": {
+      "tiles": 5,
+      "variance": 1.5,
+      "glaze": 0.8
+    }
+  },
+  {
+    "id": "unglazed-ceramics",
+    "name": "Unglazed ceramics",
+    "category": "ceramics",
+    "family": "tiles",
+    "color": "#a88f78",
+    "tile": 1.2,
+    "roughness": 0.85,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {
+      "tiles": 4,
+      "variance": 1,
+      "glaze": 0,
+      "speckle": 1
+    }
+  },
+  {
+    "id": "technical-ceramics",
+    "name": "Technical ceramics",
+    "category": "ceramics",
+    "family": "plaster",
+    "color": "#ece9e2",
+    "tile": 1.2,
+    "roughness": 0.5,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.2,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "refractory-ceramics",
+    "name": "Refractory ceramics",
+    "category": "ceramics",
+    "family": "brick",
+    "color": "#d6c19a",
+    "tile": 1.2,
+    "roughness": 0.9,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.4,
+    "params": {
+      "mortar": "#ece5d4",
+      "variance": 1.2
+    }
+  },
+  {
+    "id": "mosaic-ceramics",
+    "name": "Mosaic ceramics",
+    "category": "ceramics",
+    "family": "tiles",
+    "color": "#5b8fa6",
+    "tile": 0.6,
+    "roughness": 0.25,
+    "metalness": 0,
+    "clearcoat": 0.5,
+    "bump": 0.8,
+    "params": {
+      "tiles": 16,
+      "gap": 3,
+      "variance": 3,
+      "glaze": 0.5,
+      "grout": "#e6e2da"
+    }
+  },
+  {
+    "id": "structural-ceramics",
+    "name": "Structural ceramics",
+    "category": "ceramics",
+    "family": "brick",
+    "color": "#b8714a",
+    "tile": 1.6,
+    "roughness": 0.85,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.6,
+    "params": {
+      "courses": 6,
+      "perCourse": 2,
+      "mortar": "#c9c2b4"
+    }
+  },
+  {
+    "id": "sintered-ceramics",
+    "name": "Sintered ceramics",
+    "category": "ceramics",
+    "family": "veined",
+    "color": "#dcd8d0",
+    "tile": 1.2,
+    "roughness": 0.25,
+    "metalness": 0,
+    "clearcoat": 0.3,
+    "bump": 0.2,
+    "params": {
+      "vein": "#9a958c",
+      "veins": 4,
+      "soft": true,
+      "joints": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "handmade-ceramics",
+    "name": "Handmade ceramics",
+    "category": "ceramics",
+    "family": "tiles",
+    "color": "#2f6b5a",
+    "tile": 0.8,
+    "roughness": 0.15,
+    "metalness": 0,
+    "clearcoat": 0.7,
+    "bump": 1,
+    "params": {
+      "tiles": 6,
+      "variance": 4,
+      "glaze": 1,
+      "grout": "#d8d2c4"
+    }
+  },
+  {
+    "id": "brick",
+    "name": "Brick",
+    "category": "ceramics",
+    "family": "brick",
+    "color": "#a5533a",
+    "tile": 1.2,
+    "roughness": 0.85,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.6,
+    "params": {
+      "mortar": "#bdb6a8",
+      "variance": 1.5
+    }
+  },
+  {
+    "id": "clinker",
+    "name": "Clinker",
+    "category": "ceramics",
+    "family": "brick",
+    "color": "#5a3a2e",
+    "tile": 1.2,
+    "roughness": 0.6,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.4,
+    "params": {
+      "mortar": "#8d877d",
+      "variance": 2.5
+    }
+  },
+  {
+    "id": "ceramic-stoneware",
+    "name": "Ceramic stoneware",
+    "category": "ceramics",
+    "family": "granular",
+    "color": "#8f8b84",
+    "tile": 1.2,
+    "roughness": 0.45,
+    "metalness": 0,
+    "clearcoat": 0.2,
+    "bump": 0.4,
+    "params": {
+      "crystals": [
+        "#7a766f",
+        "#a6a29a",
+        "#5f5c56"
+      ],
+      "size": 0.6,
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "cotto",
+    "name": "Cotto",
+    "category": "ceramics",
+    "family": "tiles",
+    "color": "#c4734a",
+    "tile": 1.2,
+    "roughness": 0.8,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {
+      "tiles": 5,
+      "variance": 2.5,
+      "glaze": 0,
+      "speckle": 1.5
+    }
+  },
+  {
+    "id": "enamel",
+    "name": "Enamel",
+    "category": "ceramics",
+    "family": "plaster",
+    "color": "#c8432f",
+    "tile": 1.2,
+    "roughness": 0.1,
+    "metalness": 0,
+    "clearcoat": 0.8,
+    "bump": 0.1,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "ceramic-foam",
+    "name": "Ceramic foam",
+    "category": "ceramics",
+    "family": "sediment",
+    "color": "#e2dccf",
+    "tile": 1.2,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.8,
+    "params": {
+      "pores": 4
+    }
+  },
+  {
+    "id": "cordierite",
+    "name": "Cordierite",
+    "category": "ceramics",
+    "family": "sediment",
+    "color": "#d9cdb4",
+    "tile": 1.2,
+    "roughness": 0.9,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.8,
+    "params": {
+      "pores": 1,
+      "fossils": 0.4,
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "silicon-carbide",
+    "name": "Silicon carbide",
+    "category": "ceramics",
+    "family": "granular",
+    "color": "#3b3d40",
+    "tile": 1.2,
+    "roughness": 0.5,
+    "metalness": 0.3,
+    "clearcoat": 0,
+    "bump": 0.6,
+    "params": {
+      "crystals": [
+        "#2a2c2f",
+        "#55585c",
+        "#6c6f73"
+      ],
+      "size": 0.7,
+      "sparkle": 0.6
+    }
+  },
+  {
+    "id": "zirconia",
+    "name": "Zirconia",
+    "category": "ceramics",
+    "family": "plaster",
+    "color": "#f3f2ee",
+    "tile": 1.2,
+    "roughness": 0.12,
+    "metalness": 0,
+    "clearcoat": 0.7,
+    "bump": 0.1,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "alumina",
+    "name": "Alumina",
+    "category": "ceramics",
+    "family": "plaster",
+    "color": "#efe8d8",
+    "tile": 1.2,
+    "roughness": 0.4,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.2,
+    "params": {
+      "joints": [
+        3,
+        3
+      ]
+    }
+  }
+]

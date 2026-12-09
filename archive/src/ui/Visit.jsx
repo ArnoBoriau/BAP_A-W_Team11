@@ -72,7 +72,7 @@ export function Visit({ house, previous, next }) {
 
       <header className="visit__head">
         <a className="quiet" href="#/">
-          ← All houses
+          ← The street
         </a>
         <h1>House {house.number}</h1>
         <nav className="visit__others" aria-label="Other houses">

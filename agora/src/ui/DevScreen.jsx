@@ -15,7 +15,7 @@
 //   F                 fullscreen
 
 import { useCallback, useEffect, useState } from 'react'
-import { MATERIALS, MATERIALS_BY_ID } from '../config/materials'
+import { MATERIALS_BY_ID, OFFERED } from '../config/materials'
 import { AREAS, DEFAULT_GLAZING, DEFAULT_ROOM_CONFIG, SURFACES, SURFACES_BY_ID, areaFocusId } from '../config/room'
 import { applyPlacement, fits, initialGame } from '../state/game'
 import { RoomScene } from '../scene/RoomScene'
@@ -25,7 +25,7 @@ const EMPTY = { ...initialGame, config: DEFAULT_ROOM_CONFIG, glazing: DEFAULT_GL
 
 // A random material that fits somewhere in the house (not the one you just had).
 function deal(game, previous) {
-  const usable = MATERIALS.filter((m) => m.id !== previous && SURFACES.some((s) => fits(game, m, s)))
+  const usable = OFFERED.filter((m) => m.id !== previous && SURFACES.some((s) => fits(game, m, s)))
   return usable[Math.floor(Math.random() * usable.length)]?.id ?? previous
 }
 

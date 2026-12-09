@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'src/house']), // src/house is agora's, linted there
+  globalIgnores(['dist', 'public/draco', 'src/house']), // src/house is agora's, linted there
   {
     files: ['**/*.{js,jsx}'],
     extends: [

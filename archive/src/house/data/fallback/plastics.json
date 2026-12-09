@@ -1,0 +1,409 @@
+[
+  {
+    "id": "acrylic",
+    "name": "Acrylic (PMMA)",
+    "category": "plastics",
+    "family": "glass",
+    "color": "#e3f0f4",
+    "through": true,
+    "tile": 1,
+    "roughness": 0.05,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0,
+    "params": {
+      "transmission": 0.92,
+      "thickness": 0.1,
+      "ior": 1.49
+    }
+  },
+  {
+    "id": "polycarbonate",
+    "name": "Polycarbonate (PC)",
+    "category": "plastics",
+    "family": "glazing",
+    "color": "#e9eef0",
+    "through": true,
+    "tile": 1.2,
+    "roughness": 0.3,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.3,
+    "params": {
+      "transmission": 0.75,
+      "thickness": 0.1,
+      "ior": 1.49,
+      "pattern": "multiwall"
+    }
+  },
+  {
+    "id": "pvc",
+    "name": "Polyvinyl chloride (PVC)",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#b9bcc0",
+    "tile": 1.2,
+    "roughness": 0.45,
+    "metalness": 0,
+    "clearcoat": 0.2,
+    "bump": 0.3,
+    "params": {
+      "finish": "speckled",
+      "flecks": [
+        "#8e9196",
+        "#d7d9dc",
+        "#6f7276"
+      ]
+    }
+  },
+  {
+    "id": "pe",
+    "name": "Polyethylene (PE)",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#ecebe6",
+    "tile": 1.2,
+    "roughness": 0.5,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.2,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "pp",
+    "name": "Polypropylene (PP)",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#d9dbe0",
+    "tile": 1.2,
+    "roughness": 0.55,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.6,
+    "params": {
+      "finish": "textured",
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "ps",
+    "name": "Polystyrene (PS)",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#f1f1ee",
+    "tile": 1.2,
+    "roughness": 0.25,
+    "metalness": 0,
+    "clearcoat": 0.3,
+    "bump": 0.1,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "eps",
+    "name": "Expanded polystyrene (EPS)",
+    "category": "plastics",
+    "family": "pebbles",
+    "color": "#f2f0ea",
+    "tile": 1.2,
+    "roughness": 0.9,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {
+      "matrix": "#e4e1d9",
+      "tones": [
+        "#f6f4ef",
+        "#ecebe5",
+        "#fbfaf6",
+        "#e8e5de"
+      ],
+      "count": 1600,
+      "size": 0.32,
+      "joints": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "xps",
+    "name": "Extruded polystyrene (XPS)",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#8fb4d6",
+    "tile": 1.2,
+    "roughness": 0.7,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.5,
+    "params": {
+      "finish": "textured",
+      "joints": [
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "pu",
+    "name": "Polyurethane (PU)",
+    "category": "plastics",
+    "family": "sediment",
+    "color": "#e2c36a",
+    "tile": 1.2,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.6,
+    "params": {
+      "pores": 2.5
+    }
+  },
+  {
+    "id": "pet",
+    "name": "Polyethylene terephthalate (PET)",
+    "category": "plastics",
+    "family": "felt",
+    "color": "#6d7378",
+    "tile": 1.2,
+    "roughness": 0.95,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 1.2,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "hdpe",
+    "name": "High-density polyethylene (HDPE)",
+    "category": "plastics",
+    "family": "terrazzo",
+    "color": "#2f3a44",
+    "tile": 1.2,
+    "roughness": 0.5,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.4,
+    "params": {
+      "chips": [
+        "#d9d4c7",
+        "#c0563c",
+        "#4f8fbf",
+        "#e3c04a",
+        "#5b9a5f",
+        "#1d242b"
+      ],
+      "count": 700,
+      "size": 16,
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "ldpe",
+    "name": "Low-density polyethylene (LDPE)",
+    "category": "plastics",
+    "family": "glass",
+    "color": "#eef0ee",
+    "through": true,
+    "tile": 1,
+    "roughness": 0.6,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0,
+    "params": {
+      "transmission": 0.6,
+      "thickness": 0.1,
+      "ior": 1.49
+    }
+  },
+  {
+    "id": "abs",
+    "name": "ABS plastic",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#2b2b2d",
+    "tile": 1.2,
+    "roughness": 0.55,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.6,
+    "params": {
+      "finish": "textured",
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "nylon",
+    "name": "Nylon (PA)",
+    "category": "plastics",
+    "family": "woven",
+    "color": "#3d4f63",
+    "tile": 0.6,
+    "roughness": 0.75,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.8,
+    "params": {}
+  },
+  {
+    "id": "pom",
+    "name": "Polyoxymethylene (POM)",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#1f1f21",
+    "tile": 1.2,
+    "roughness": 0.25,
+    "metalness": 0,
+    "clearcoat": 0.4,
+    "bump": 0.1,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "petg",
+    "name": "Polyethylene terephthalate glycol (PETG)",
+    "category": "plastics",
+    "family": "glass",
+    "color": "#dfeef0",
+    "through": true,
+    "tile": 1,
+    "roughness": 0.08,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0,
+    "params": {
+      "transmission": 0.88,
+      "thickness": 0.1,
+      "ior": 1.49
+    }
+  },
+  {
+    "id": "ptfe",
+    "name": "Polytetrafluoroethylene (PTFE)",
+    "category": "plastics",
+    "family": "glass",
+    "color": "#f1efe8",
+    "through": true,
+    "tile": 1,
+    "roughness": 0.5,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0,
+    "params": {
+      "transmission": 0.45,
+      "thickness": 0.1,
+      "ior": 1.49
+    }
+  },
+  {
+    "id": "silicone",
+    "name": "Silicone",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#9fc3b8",
+    "tile": 1.2,
+    "roughness": 0.7,
+    "metalness": 0,
+    "clearcoat": 0,
+    "bump": 0.2,
+    "params": {}
+  },
+  {
+    "id": "epoxy-resin",
+    "name": "Epoxy resin",
+    "category": "plastics",
+    "family": "terrazzo",
+    "color": "#7d8287",
+    "tile": 1.2,
+    "roughness": 0.1,
+    "metalness": 0,
+    "clearcoat": 0.8,
+    "bump": 0.1,
+    "params": {
+      "chips": [
+        "#5d6166",
+        "#a2a6aa",
+        "#c9ccce",
+        "#3f4246"
+      ],
+      "count": 2600,
+      "size": 5
+    }
+  },
+  {
+    "id": "phenolic-resin",
+    "name": "Phenolic resin",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#5a6b4f",
+    "tile": 2.4,
+    "roughness": 0.35,
+    "metalness": 0,
+    "clearcoat": 0.2,
+    "bump": 0.1,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "melamine-resin",
+    "name": "Melamine resin",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#e7e3da",
+    "tile": 1.2,
+    "roughness": 0.3,
+    "metalness": 0,
+    "clearcoat": 0.2,
+    "bump": 0.1,
+    "params": {
+      "joints": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "polyester-resin",
+    "name": "Polyester resin",
+    "category": "plastics",
+    "family": "plastic",
+    "color": "#c76b2f",
+    "tile": 1.2,
+    "roughness": 0.15,
+    "metalness": 0,
+    "clearcoat": 0.7,
+    "bump": 0.1,
+    "params": {}
+  }
+]
