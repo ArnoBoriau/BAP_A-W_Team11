@@ -1,12 +1,12 @@
-// The placer's screen, laid over the room (the designers' wireframes, "It's
-// your turn to design"). The house fills the screen; around it, only what
-// matters:
+// The placer's screen, laid over the room (Figma, BAP - Design, "Process"
+// 788:1160: "It's your turn to design"). The house fills the screen; around
+// it, a HUD with only what matters:
 //
-//   top, centred     → the small line and the title
+//   bottom left      → the title, big, a dashed rule over it and a ruler under it
 //   right, centred   → the material you got: its texture, name and a small line
 //                      (several: choose one)
-//   bottom, centred  → Confirm; while the material is on its way, a dark bar
-//                      "Waiting for a material" instead
+//   bottom, centred  → Confirm; while the material is on its way, the status
+//                      bar "Waiting for materials from the other hall" instead
 //   bottom right     → how to move around (Controls.jsx)
 //   left, centred    → the floor buttons (FloorButtons.jsx, from App.jsx)
 //
@@ -21,24 +21,20 @@ import { isFinished } from '../state/game'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { swatchStyle } from './swatch'
 import { Controls } from './Controls'
+import titleRuler from '../assets/hud/title-ruler.svg'
+import statusBg from '../assets/hud/status-bg.svg'
+import statusRuler from '../assets/hud/status-ruler.svg'
 
 export function PlacePanel({ selection }) {
   const { game } = useGame()
   if (isFinished(game)) {
-    return (
-      <header className="place__head">
-        <h1 className="place__title">Together you finished this house. A new one is starting next door</h1>
-      </header>
-    )
+    return <Title text="Together you finished this house. A new one is starting next door" />
   }
 
   const placing = game.phase === 'place'
   return (
     <>
-      <header className="place__head">
-        <span className="place__eyebrow">They sent you a material</span>
-        <h1 className="place__title">Where would you place it?</h1>
-      </header>
+      <Title text={"It’s your\nturn to design"} />
       {placing && <Materials selection={selection} />}
       <div className="place__action">{placing ? <Confirm selection={selection} /> : <Waiting />}</div>
       <Controls for="house" />
@@ -106,15 +102,31 @@ function Confirm({ selection }) {
   )
 }
 
+// Bottom left: the title, a dashed rule over it, a ruler and a code under it.
+function Title({ text }) {
+  return (
+    <header className="place__head">
+      <i className="hud-dashes" style={{ '--dashes': 30, '--step': '0.5625rem' }} aria-hidden="true" />
+      <h1 className="place__title">{text}</h1>
+      <span className="place__code" aria-hidden="true">
+        <img src={titleRuler} alt="" />
+        AGORA · DESIGN · 0284
+      </span>
+    </header>
+  )
+}
+
+// The status bar: cut corners, a light blue line, a ruler under it.
 function Waiting() {
   return (
-    <p className="place__waiting" role="status">
-      They’re choosing something for you. Take a look around
+    <p className="place__waiting" role="status" style={{ backgroundImage: `url("${statusBg}")` }}>
+      Waiting for materials from the other hall
       <span className="waiting__dots" aria-hidden="true">
         <i />
         <i />
         <i />
       </span>
+      <img className="place__ruler" src={statusRuler} alt="" />
     </p>
   )
 }

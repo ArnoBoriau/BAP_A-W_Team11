@@ -90,43 +90,65 @@ button {
 /* As in the wireframes: the title top centre, the material on the right, the
    action bottom centre, the controls bottom left. The house fills the rest. */
 
+/* The HUD's dashes: a row of short light-blue bars (Figma 788:1356 and
+   others), --dashes of them, --step apart. */
+.hud-dashes {
+  --dashes: 5;
+  --step: 0.625rem;
+  display: block;
+  width: calc(var(--dashes) * var(--step) - var(--step) + 0.4375rem);
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(158, 197, 255, 0.85) 0.4375rem, transparent 0) 0 0 / var(--step) 100% repeat-x;
+}
+
+/* Bottom left: the title (Figma 788:1206), a dashed rule over it, a ruler
+   and a code under it. */
 .place__head {
   position: absolute;
-  top: calc(var(--edge-y) - 0.25rem);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max(24rem, calc(100% - 2 * (var(--edge-x) + 38.5rem))); /* clear of the camera tiles (and their mirror on the left) */
+  left: 3.375rem;
+  bottom: 1.75rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  text-align: center;
+  align-items: flex-start;
   pointer-events: none;
 }
 
-.place__eyebrow {
-  color: var(--accent-text);
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.place__head .hud-dashes {
+  margin: 0 0 0.5rem 0.03rem;
 }
 
 .place__title {
+  max-width: 52rem;
+  white-space: pre-line; /* "It's your / turn to design": the break is in the text, as in the design */
   margin: 0;
-  font-size: 3.25rem;
-  font-weight: 700;
-  line-height: 1.02;
-  text-transform: uppercase;
+  font-family: 'Michroma', var(--font-display);
+  font-size: 3.75rem;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1.144;
 }
 
-/* Not enough room beside the camera tiles (a half-width window): the title
-   goes under them instead. */
+.place__code {
+  display: flex;
+  align-items: center;
+  gap: 1.5625rem;
+  margin-top: 0.6875rem;
+  color: #8798ad;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.12em;
+}
+
+.place__code img {
+  width: 15.05rem;
+  height: 0.625rem;
+}
+
+/* A half-width window: a smaller title. */
 @media (max-width: 1400px) {
-  .place__head {
-    top: calc(var(--edge-y) + 15.3125rem);
-    width: calc(100% - 2rem);
+  .place__title {
+    max-width: 30rem;
+    font-size: 2.25rem;
   }
 }
 
@@ -198,27 +220,41 @@ button.place__card {
   transform: translateX(-50%);
 }
 
+/* While the material is on its way: the status bar (Figma 788:1242), cut
+   corners and a light blue line (its picture, as a background), a ruler under it. */
 .place__waiting {
+  position: relative;
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  min-height: 4rem;
-  padding: 0 1.75rem;
-  background: var(--panel);
-  backdrop-filter: blur(0.75rem);
-  border: 1px solid var(--line);
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  gap: 0.75rem;
+  padding: 1.5625rem 1.875rem;
+  background: center / 100% 100% no-repeat;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.5625rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
   white-space: nowrap;
 }
 
 .place__waiting .waiting__dots {
-  --me: var(--muted);
+  --me: #ffffff;
   height: auto;
+  gap: 0.3125rem;
+}
+
+.place__waiting .waiting__dots i {
+  width: 0.3125rem;
+  height: 0.3125rem;
+}
+
+.place__ruler {
+  position: absolute;
+  top: calc(100% + 0.625rem);
+  left: 50%;
+  width: 40.5625rem;
+  height: 0.4375rem;
+  transform: translateX(-50%);
 }
 
 /* Bottom left: how to move around. A key, then what it does. */
@@ -320,48 +356,247 @@ button.place__card {
 .floors {
   position: absolute;
   top: 50%;
-  left: var(--edge-x);
+  left: 3.375rem;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  width: 5.5rem; /* 88 × 260 px at 1080p (Figma 610:7857) */
-  background: rgba(59, 59, 59, 0.4);
-  backdrop-filter: blur(0.75rem);
-  border-radius: 100rem;
+  gap: 1.71875rem; /* 27.5 px */
+}
+
+/* "LEVEL 3" and the ruler along the left (Figma 788:1349, 788:1350). */
+.floors__level {
+  position: absolute;
+  top: -2.05rem;
+  left: -0.875rem;
+  color: #8798ad;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.floors__rail {
+  position: absolute;
+  top: -0.75rem;
+  left: -0.875rem;
+  width: 0.5rem;
+  height: 21.5rem;
+}
+
+.floors__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* Each button in its thin frame, 8 px out. */
+.floors__frame {
+  position: absolute;
+  top: -0.5rem;
+  left: -0.5rem;
+  width: 6.625rem;
+  height: 6.625rem;
 }
 
 .floors__button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 5.4167rem; /* a third of the pill */
+  width: 5.625rem;
+  height: 5.625rem;
   padding: 0;
   border: none;
-  border-radius: 100rem;
   background: transparent;
   color: #ffffff;
-  transition: background 0.15s, opacity 0.15s;
+  clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%);
+  transition: filter 0.15s;
+}
+
+.floors__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.floors__hatch {
+  position: absolute;
+  top: 0.3125rem;
+  left: 0.3125rem;
+  width: 5rem;
+  height: 5rem;
 }
 
 .floors__icon {
-  width: 1.5rem;
-  height: 1.5rem;
+  position: relative;
+  width: 1.875rem;
+  height: 1.875rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.25;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* The view you're in. */
-.floors__button[aria-current] {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
 .floors__button:not([aria-current]):hover,
 .floors__button:not([aria-current])[data-hand-hover] {
-  background: rgba(255, 255, 255, 0.12);
+  filter: brightness(1.8);
+}
+
+/* Its name, height and dashes beside it. */
+.floors__name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 1.25rem;
+  color: rgba(158, 197, 255, 0.75);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.40625rem;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.floors__row[data-current='true'] .floors__name {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.floors__name small {
+  margin: 0.375rem 0 0.625rem;
+  color: #8798ad;
+  font-size: 0.5rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.floors__name .hud-dashes {
+  margin-left: 0.03rem;
+}
+
+/* The placer's controls (ui/Controls.jsx; Figma 788:1245, 788:1389): a dark
+   panel with cut corners (its picture, as a background), in a thin frame and
+   corner brackets, "CONTROLS" and "4 GESTURES" over it. Bottom right. */
+.hud-controls {
+  position: absolute;
+  right: 3.3125rem;
+  bottom: 2.5938rem;
+  width: 21.1875rem;
+  color: #ffffff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hud-controls__brackets,
+.hud-controls__frame {
+  position: absolute;
+}
+
+.hud-controls__brackets {
+  top: -1rem;
+  left: -1rem;
+  width: 23.1875rem;
+  height: 20.75rem;
+}
+
+.hud-controls__frame {
+  top: -0.5rem;
+  left: -0.5rem;
+  width: 22.1875rem;
+  height: 19.75rem;
+}
+
+.hud-controls__caption {
+  position: absolute;
+  bottom: calc(100% + 1.5rem);
+  left: 0;
+  color: #9ec5ff;
+  font-size: 0.5rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.hud-controls__caption--count {
+  left: auto;
+  right: 0;
+  color: #8798ad;
+  letter-spacing: 0.12em;
+}
+
+.hud-controls__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 18.75rem;
+  margin: 0;
+  padding: 1.625rem 1.375rem;
+  background: center / 100% 100% no-repeat;
+}
+
+.hud-controls__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.125rem auto 1fr;
+  grid-template-rows: 3.125rem;
+  align-items: center;
+  column-gap: 0.875rem;
+}
+
+.hud-controls__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.125rem;
+  height: 3.125rem;
+}
+
+.hud-controls__icon--drag > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hud-controls__row dt {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.hud-controls__row dd {
+  margin: 0 0 0 -0.5rem; /* "Pinch • select": one space, not the column gap */
+  color: #b2d1ff;
+  font-size: 1rem;
+}
+
+.hud-controls__row dd::before {
+  content: '• ';
+}
+
+.hud-controls__row .hud-dashes {
+  position: absolute;
+  left: 3.75rem;
+  bottom: -0.0156rem;
+}
+
+.hud-controls__rule {
+  position: absolute;
+  top: -0.5rem;
+  left: 0;
+  width: 18.4375rem;
+  height: 1px;
+}
+
+.hud-controls__number {
+  position: absolute;
+  top: 0;
+  right: 0.5rem;
+  color: #6f8197;
+  font-size: 0.4375rem;
+  letter-spacing: 0.1em;
 }
 
 /* In the giver's picker (GiveScreen.jsx): in the row under the cards, not over it. */
