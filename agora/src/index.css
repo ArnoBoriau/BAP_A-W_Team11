@@ -476,9 +476,15 @@ a:focus-visible {
   display: flex;
   gap: 0.6875rem;
   pointer-events: none;
+  /* back to the corner once the meeting's screen has started to fade */
+  transition-property: top, right, gap;
+  transition-duration: 0.9s;
+  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: 0.6s;
 }
 
 .tile__cam {
+  --cut: 0rem; /* the cut corners, only in the meeting */
   position: relative;
   margin: 0;
   height: 13.8125rem;
@@ -486,6 +492,18 @@ a:focus-visible {
   border: 1px solid #666666;
   border-radius: 0.9375rem;
   background: var(--bg);
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  transition-property: width, height, border-color, border-width, border-radius, --cut;
+  transition-duration: 0.9s;
+  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: inherit;
 }
 
 .tile__cam--self {
@@ -505,6 +523,7 @@ a:focus-visible {
 /* The dark fade along the bottom, under the label. */
 .tile__cam::after {
   content: '';
+  transition: opacity 0.4s ease;
   position: absolute;
   inset: auto 0 0;
   height: 2.9198rem;
@@ -542,6 +561,32 @@ a:focus-visible {
   background: #8bff64;
 }
 
+/* The border along the cut corners: shows in the meeting only. */
+.tile__cut {
+  position: absolute;
+  z-index: 1;
+  width: 2.25rem;
+  height: 2.25rem;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.tile__cut line {
+  stroke: #415064;
+  stroke-width: 3px; /* half of it is clipped off with the corner */
+  vector-effect: non-scaling-stroke;
+}
+
+.tile__cut--start {
+  top: 0;
+  left: 0;
+}
+
+.tile__cut--end {
+  right: 0;
+  bottom: 0;
+}
+
 @media (max-width: 640px) {
   .tile__cam {
     height: 6.5rem;
@@ -554,6 +599,59 @@ a:focus-visible {
   .tile__cam--remote {
     width: 9.75rem;
   }
+}
+
+/* The meeting (Figma 731:16253, 731:16281): both cameras in the middle of
+   the screen, 673 × 447 each, 130 apart, cut corners top left and bottom
+   right, a JetBrains Mono label on a dark chip. The title and the bar under
+   them are the waiting screen's (.meeting). */
+@property --cut {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0rem;
+}
+
+.tile[data-meeting='true'] {
+  top: calc(50% - 20.85rem);
+  right: calc(50% - 46.125rem);
+  gap: 8.125rem;
+  transition-delay: 0s;
+}
+
+.tile[data-meeting='true'] .tile__cam {
+  --cut: 2.25rem;
+  width: 42.0625rem;
+  height: 27.9375rem;
+  border: 1.5px solid #415064;
+  border-radius: 0;
+  background: #0f1111;
+}
+
+.tile[data-meeting='true'] .tile__cam::after {
+  opacity: 0;
+}
+
+.tile[data-meeting='true'] .tile__cut {
+  opacity: 1;
+  transition-delay: 0.6s;
+}
+
+.tile[data-meeting='true'] .tile__label {
+  left: 0.75rem;
+  bottom: 0.75rem;
+  height: auto;
+  gap: 0.75rem;
+  padding: 0.3125rem 0.625rem;
+  border-radius: 0.5rem;
+  background: rgba(0, 0, 0, 0.5);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.875rem;
+  font-weight: 500;
+}
+
+.tile[data-meeting='true'] .tile__live {
+  width: 0.5378rem;
+  height: 0.5378rem;
 }
 
 /* --- launcher -------------------------------------------------------------- */
@@ -821,6 +919,91 @@ kbd {
   font-weight: 700;
   line-height: 1.15;
   text-transform: uppercase;
+}
+
+/* The meeting's title and "The game starts in a moment", under the two
+   cameras (PresenceTile moves them to the middle): Figma 731:16253. */
+.meeting {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.waiting .meeting__title {
+  position: absolute;
+  top: calc(50% + 13.15rem);
+  left: 50%;
+  width: 94.7rem;
+  max-width: calc(100% - 2 * var(--edge-x));
+  margin: 0;
+  transform: translateX(-50%);
+  color: #ffffff;
+  font-family: 'Michroma', var(--font-display);
+  font-size: 5rem;
+  font-weight: 400;
+  line-height: 1.144;
+  letter-spacing: -0.15rem;
+  text-align: center;
+  text-transform: none;
+  animation: meeting-in 0.6s ease-out 0.5s both;
+}
+
+.meeting__start {
+  position: absolute;
+  top: calc(50% + 26.7575rem);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  transform: translateX(-50%);
+  animation: meeting-in 0.6s ease-out 0.7s both;
+}
+
+.meeting__bar {
+  position: relative;
+  width: 42.2843rem;
+  height: 0.235rem;
+  overflow: hidden;
+  border-radius: 100px;
+  background: #d0e3ff;
+}
+
+.meeting__bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #4da6dc;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: meeting-fill var(--brief) linear forwards paused;
+}
+
+.meeting__bar i[data-running='true'] {
+  animation-play-state: running;
+}
+
+.meeting__start p {
+  margin: 0;
+  color: #d8e8ff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.0625rem;
+  white-space: nowrap;
+}
+
+@keyframes meeting-in {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes meeting-fill {
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* "We see you, hold still": fills while the presence timer runs. */
