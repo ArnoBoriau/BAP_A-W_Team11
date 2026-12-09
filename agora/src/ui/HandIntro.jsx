@@ -13,7 +13,8 @@
 // then, so we know they're paying attention. (A click starts it too, for testing
 // with the mouse, and so does a hand tracker that doesn't work.)
 //
-// About 22 s (see SPEED), no skipping. It covers whatever is on screen (waiting or in a
+// About 22 s (see SPEED). Enter skips it (for us, opening the screens again
+// and again; visitors have no keyboard). It covers whatever is on screen (waiting or in a
 // game) except the camera tiles, and takes no input meanwhile. The person
 // leaving stops it; the next one gets it from the start.
 //
@@ -98,8 +99,17 @@ function Sequence({ onDone }) {
     const off = onHandEvent(check)
     check()
 
+    // Enter: done at once, whether it's waiting for a hand or playing.
+    const skip = (e) => {
+      if (e.key !== 'Enter' || e.repeat || e.target.closest?.('input, textarea')) return
+      e.preventDefault() // not also a press on a focused button
+      finish.current()
+    }
+    window.addEventListener('keydown', skip)
+
     return () => {
       off()
+      window.removeEventListener('keydown', skip)
       overlay.removeEventListener('pointerdown', begin)
       gsap.ticker.remove(draw)
       ctx.revert()
