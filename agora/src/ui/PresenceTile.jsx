@@ -97,6 +97,7 @@ export function PresenceTile() {
     let last = performance.now()
     let cpu = computerRef.current ? 1 : 0 // how much of the computer shows (0…1)
     const loop = (now) => {
+      raf = requestAnimationFrame(loop)
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
       const r = link.remote
@@ -131,8 +132,6 @@ export function PresenceTile() {
           under: () => meGhost.draw(selfCanvas.current, { aspect: mine.aspect, quiet: me.handRegions() }),
         })
       }
-
-      raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
 

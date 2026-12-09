@@ -2389,6 +2389,20 @@ button[data-hand-press] {
   font-variant-numeric: tabular-nums;
 }
 
+/* ?perf: the readout of ui/PerfMeter.jsx, over everything, top left. */
+.perf {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 200;
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  background: rgba(0, 0, 0, 0.7);
+  color: #7cffb2;
+  font: 0.75rem/1.4 'JetBrains Mono', ui-monospace, monospace;
+  pointer-events: none;
+}
+
 /* --- the gesture intro (ui/HandIntro.jsx) ----------------------------------
    Over everything but the camera tiles, when someone arrives: a drawn hand in
    the middle, one title under it at a time. Takes the clicks (and the hand's
