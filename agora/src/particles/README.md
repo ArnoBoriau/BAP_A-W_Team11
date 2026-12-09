@@ -19,12 +19,16 @@ What's new here, not in the test (yet):
   flow field, tight right after a choice and loose while nothing happens, and lines between particles
   that drift close. The constants at the top (`GATHER`, `LOOSEN`, `SPRING`, `DAMPING`, `FLOW`,
   `REACH`, `ROWS`) are the ones to tune.
-- `render/canvas.js` draws them as square pixels on a grid. Sending or receiving a material plays a
-  laser over the whole screen that replaces them (`swoosh`; tune `WAKE`, `DRAG`), together with the one
-  on the player's screen (the timing is shared: `src/config/laser.js`); any other
-  choice is a morph (`show`). `dispose()` lets React unmount it.
+- `render/canvas.js` draws them as square pixels on a grid. Sending or receiving a material plays the
+  material laser over the whole screen (`swoosh`), the same moment as on the player's screen
+  (`ui/MaterialLaser.jsx`): one diagonal front from the top-right corner (`landsAt` in
+  `src/config/laser.js`, which also has the shared timing), the material's own colours as a pixel
+  mosaic right behind it (`textures/pixels.js`), and a dashed scanner window with the same tag
+  (`scanTag`). Tune `BREAK`, `MOSAIC`, `DRAG`, `WINDOW`. Any other choice is a morph (`show`).
+  `dispose()` lets React unmount it.
 - `render/tracker.js` puts recognition boxes on the particles, as if a computer is looking at them. How
-  many, how big and how long: `KINDS`.
+  many, how big and how long: `KINDS`. `drawBox` draws one; the material laser on the player screens
+  draws its boxes with it too.
 
 When you tune the test, port the changes by hand rather than copying the folders over, or these get
 lost.

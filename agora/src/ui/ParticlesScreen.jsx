@@ -43,7 +43,7 @@ export function ParticlesScreen({ side }) {
       shown = view.key
       try {
         const recipe = resolve(view.move)
-        if (view.swoosh && view.swoosh !== swooshed) renderer.swoosh(recipe, view.mode, laserStart(game.sentAt))
+        if (view.swoosh && view.swoosh !== swooshed) renderer.swoosh(recipe, view.mode, laserStart(game.sentAt), game.materialIds)
         else renderer.show(recipe, clock)
         swooshed = view.swoosh ?? swooshed
         setTrace(explain(recipe))

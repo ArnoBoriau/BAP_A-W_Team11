@@ -1,7 +1,9 @@
 // Two camera tiles, top right, on every player screen (Figma, BAP - Design,
-// "Abstract camera", node 643:9880): "You" on the left, the other hall on the
-// right and wider. Rounded, a thin grey border, a dark fade at the bottom with
-// the label in it; a green dot by "Other hall" while someone's there. The
+// "Process" 813:128 and 813:139): "You" on the left, the other hall on the
+// right and wider. Cut corners (top left, bottom right), a thin blue-grey
+// border, the label on a dark chip; a green dot by "Other hall" while
+// someone's there. Around both a camera viewfinder: four corner brackets and
+// tiny captions above ("CAM 01 · YOU", "CAM 02 · HALL B", "● LIVE"). The
 // design's photos are only a stand-in: the tiles draw the live figures.
 //
 //   other hall   → the other player as a soft, glowing figure: their real
@@ -32,7 +34,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useGame } from '../state/GameState'
-import { COLORS, other } from '../state/game'
+import { COLORS, hallName, other } from '../state/game'
 import { startTracking } from '../presence/tracking'
 import { createPoseLink } from '../presence/poseLink'
 import { createFigure } from '../presence/figure'
@@ -51,6 +53,7 @@ const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
   const { player, computer, otherHere, setSeen, meter, meeting } = useGame()
+  const them = computer ? 'Computer' : hallName(other(player))
   const remoteCanvas = useRef(null)
   const selfCanvas = useRef(null)
   const computerRef = useRef(computer)
@@ -145,6 +148,14 @@ export function PresenceTile() {
   const live = (otherHere && !computer) || (meeting && computer)
   return (
     <section className="tile" data-meeting={meeting} aria-label="The other side, abstracted">
+      <div className="tile__viewfinder" aria-hidden="true">
+        <span className="tile__caption">CAM 01 · You</span>
+        <span className="tile__caption tile__caption--remote">CAM 02 · {them}</span>
+        <span className="tile__caption tile__caption--live">● Live</span>
+        {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((corner) => (
+          <span key={corner} className={`tile__bracket tile__bracket--${corner}`} />
+        ))}
+      </div>
       <figure className="tile__cam tile__cam--self">
         <canvas ref={selfCanvas} title="What the other side sees of you" />
         <Cuts />

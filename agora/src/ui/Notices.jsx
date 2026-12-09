@@ -22,8 +22,8 @@ export function Notices({ placing }) {
   let title
   if (notice === 'left') title = 'They stepped away, so the computer takes over'
   else if (notice === 'joined') title = 'Someone just joined you'
-  else if (arriving) return <MaterialLaser key={`in${game.round}`} mode="in" startedAt={arriving} materialIds={game.materialIds} />
-  else if (leaving) return <MaterialLaser key={`out${game.round}`} mode="out" startedAt={leaving} materialIds={game.materialIds} />
+  else if (arriving) return <MaterialLaser key={`in${game.round}`} mode="in" startedAt={arriving} materialIds={game.materialIds} round={game.round} />
+  else if (leaving) return <MaterialLaser key={`out${game.round}`} mode="out" startedAt={leaving} materialIds={game.materialIds} round={game.round} />
   else return null
 
   return (
