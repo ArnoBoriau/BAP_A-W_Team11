@@ -1551,22 +1551,23 @@ kbd {
   text-transform: uppercase;
 }
 
-/* A material comes in or goes out (ui/MaterialLaser.jsx; Figma 731:14970,
-   733:18122, 738:18393): the screen dims under scan lines, a laser builds the
-   material out of pixels or takes it apart. */
+/* A material comes in or goes out (ui/MaterialLaser.jsx; Figma 813:2,
+   "Process"): the screen goes dark under scan lines, a scanner HUD loads the
+   material in pixels in the middle. Positions are the design's (1920 × 1080,
+   1rem = 16 px); the centre piece is placed from the middle of the screen. */
 .laser {
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --hud-blue: #9ec5ff;
   position: absolute;
   inset: 0;
   overflow: hidden;
   background:
-    repeating-linear-gradient(180deg, rgba(158, 197, 255, 0.09) 0 0.075rem, transparent 0.075rem 0.25rem),
-    rgba(14, 17, 17, 0.85);
+    radial-gradient(ellipse 50% 50% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(180deg, rgba(158, 197, 255, 0.07) 0 0.075rem, transparent 0.075rem 0.25rem),
+    rgba(14, 17, 17, 0.93);
+  color: #ffffff;
+  font-family: var(--mono);
   pointer-events: none;
-}
-
-/* Going out there's text underneath (the giver's screen), not the house. */
-.laser--out {
-  background-color: var(--bg);
 }
 
 /* Bands of light across the screen. */
@@ -1596,135 +1597,327 @@ kbd {
   height: 100%;
 }
 
-/* The dotted line between the other hall's camera and the material. */
-.laser__route {
+/* --- the HUD around it --- */
+
+/* Top left: the material's settings, in a row. */
+.laser__props {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 2.5rem;
+  left: 12.375rem;
+  display: flex;
+  gap: 2.5rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.laser__route path {
-  fill: none;
+.laser__props b {
+  margin-left: 0.5rem;
+  color: var(--hud-blue);
+  font-weight: 700;
 }
 
-.laser__dots {
-  stroke: #ffffff;
-  stroke-width: 3;
-  stroke-dasharray: 3.8 9.8; /* 13.6 px, as in MaterialLaser.jsx */
-  filter: drop-shadow(0 0 0.25rem #9ec5ff) drop-shadow(0 0 0.5rem #9ec5ff);
-}
-
-.laser__reveal {
-  stroke: #ffffff;
-  stroke-width: 60;
-  stroke-dasharray: 1;
-}
-
-/* The material's centre sits 53.5 px above the screen's, the title under it. */
-.laser__body {
+/* Top middle: what happened, which material, the time. */
+.laser__head {
   position: absolute;
-  top: calc(50% - 9.0381rem);
-  left: 0;
-  right: 0;
+  top: 3.1875rem;
+  left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3rem;
+  gap: 0.375rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
-.laser__frame {
-  position: relative;
-  display: flex;
-  gap: 1.125rem;
+.laser__title {
+  font-family: 'Michroma', var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
 }
 
-.laser__swatch {
-  position: relative;
-  width: 11.3886rem;
-  height: 11.3888rem;
+.laser__subtitle {
+  color: var(--hud-blue);
+  font-size: 0.5625rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
 }
 
-/* What's built so far: cut off at the laser (MaterialLaser.jsx). */
-.laser__solid {
+.laser__subtitle::first-letter {
+  text-transform: uppercase;
+}
+
+.laser__clock {
   position: absolute;
-  inset: 0;
+  top: 3.8125rem;
+  left: calc(50% + 14.375rem);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.5625rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.laser__solid span,
-.laser__solid svg {
+/* Left: the material's name and specs, typed in. */
+.laser__specs {
+  position: absolute;
+  top: 9.375rem;
+  left: 4.4375rem;
+}
+
+.laser__name {
+  min-height: 2.6875rem;
+  margin: 0 0 0.75rem;
+  font-family: 'Michroma', var(--font-display);
+  font-size: 1.875rem;
+  line-height: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.laser__specs dl {
+  display: grid;
+  gap: 0.8125rem;
+  margin: 0;
+}
+
+.laser__specs dl div {
+  display: grid;
+  grid-template-columns: 5.5625rem auto;
+  align-items: baseline;
+}
+
+.laser__specs dt {
+  color: var(--hud-blue);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+}
+
+.laser__specs dd {
+  min-height: 1.0625rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: pre;
+}
+
+/* Bottom left: the round, big and faint, and what this is. */
+.laser__caption {
+  position: absolute;
+  left: 4.4375rem;
+  top: calc(50% + 2.0625rem);
+  bottom: 4rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.laser__round {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.18);
+  font-family: 'Michroma', var(--font-display);
+  font-size: 4rem;
+  line-height: normal;
+}
+
+.laser__caption strong {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.laser__caption strong span:first-child {
+  color: var(--hud-blue);
+}
+
+.laser__caption small {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.5625rem;
+  line-height: 0.875rem;
+}
+
+/* Bottom right: the radar. */
+.laser__radar {
+  position: absolute;
+  right: 3.75rem;
+  bottom: 5rem;
+  width: 18.75rem;
+  height: 18.75rem;
+  overflow: visible;
+}
+
+.laser__radar-line {
+  fill: none;
+  stroke: rgba(158, 197, 255, 0.45);
+  stroke-width: 1;
+}
+
+.laser__radar-line--strong {
+  stroke: var(--hud-blue);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 4px #0072b6);
+}
+
+.laser__radar-line--dots {
+  stroke: var(--hud-blue);
+  stroke-dasharray: 1 3;
+  transform-origin: 150px 150px;
+  animation: laser-spin 12s linear infinite;
+}
+
+.laser__radar-ping {
+  fill: none;
+  stroke: var(--hud-blue);
+  stroke-width: 1.5;
+  transform-origin: 150px 150px;
+  animation: laser-ping 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+@keyframes laser-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes laser-ping {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(4.5);
+  }
+}
+
+/* --- the centre piece --- */
+
+/* The solid frame, 375 px, where the material lands. Everything else of the
+   centre piece is placed from its top-left corner. */
+.laser__stage {
+  position: absolute;
+  top: calc(50% - 11.725rem);
+  left: calc(50% - 12.2rem);
+  width: 23.45rem;
+  height: 23.45rem;
+}
+
+.laser__pixels,
+.laser__solid {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  clip-path: polygon(7.69% 0, 100% 0, 100% 92.31%, 92.31% 100%, 0 100%, 0 7.69%);
 }
 
-.laser__solid polygon {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.75);
-  stroke-width: 3.2; /* the outer half is cut off */
-  vector-effect: non-scaling-stroke;
+.laser__pixels {
+  image-rendering: pixelated;
 }
 
-/* The loose pixels: the material, and half of it again to fly off to the right. */
-.laser__swatch canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 150%;
-  height: 100%;
-}
-
-.laser__beam {
-  position: absolute;
-  top: -1.375rem;
-  bottom: -1.375rem;
-  width: 0.1875rem;
-  background: #ffffff;
-  box-shadow: 0 0 1.125rem 0.1875rem rgba(158, 197, 255, 0.95);
+/* The real material, once the pixels resolve (several: side by side). */
+.laser__solid {
+  display: flex;
   opacity: 0;
 }
 
-/* A corner: an L of 24 px, 2 px thick, 18 px outside the materials. */
-.laser__corner {
+.laser__solid span {
+  flex: 1;
+}
+
+.laser__frame {
   position: absolute;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 0 solid #ffffff;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.laser__corner--top-left {
-  top: -1.125rem;
-  left: -1.125rem;
-  border-width: 2px 0 0 2px;
+/* 1.5 px of the 375 (in the viewBox's 100). Not a non-scaling stroke: that
+   would measure the dashes in px, and the line draws itself in by them. */
+.laser__frame rect {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 0.4;
+  stroke-dasharray: 1;
 }
 
-.laser__corner--top-right {
-  top: -1.125rem;
-  right: -1.125rem;
-  border-width: 2px 2px 0 0;
+/* The scanner window: 363 × 361 px, moved by MaterialLaser.jsx. Its dashes
+   (5 px on, 3.4 off, as in the design) keep running, the way the material comes. */
+.laser__window {
+  --dash: rgba(255, 255, 255, 0.85);
+  --period: 0.525rem;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 96.82%;
+  height: 96.28%;
+  background:
+    linear-gradient(90deg, var(--dash) 60%, transparent 0) 0 0 / var(--period) 1.25px repeat-x,
+    linear-gradient(90deg, var(--dash) 60%, transparent 0) 0 100% / var(--period) 1.25px repeat-x,
+    linear-gradient(180deg, var(--dash) 60%, transparent 0) 0 0 / 1.25px var(--period) repeat-y,
+    linear-gradient(180deg, var(--dash) 60%, transparent 0) 100% 0 / 1.25px var(--period) repeat-y;
+  animation: laser-ants 0.5s linear infinite;
 }
 
-.laser__corner--bottom-left {
-  bottom: -1.125rem;
-  left: -1.125rem;
-  border-width: 0 0 2px 2px;
+.laser--out .laser__window {
+  animation-direction: reverse;
 }
 
-.laser__corner--bottom-right {
-  bottom: -1.125rem;
-  right: -1.125rem;
-  border-width: 0 2px 2px 0;
+@keyframes laser-ants {
+  to {
+    background-position:
+      calc(-1 * var(--period)) 0,
+      var(--period) 100%,
+      0 var(--period),
+      100% calc(-1 * var(--period));
+  }
 }
 
-.laser__title {
-  color: #ffffff;
-  font-family: 'Michroma', var(--font-display);
-  font-size: min(3.125rem, 6vw);
-  font-weight: 400;
-  line-height: 1.144;
+/* The axis numbers around it. */
+.laser__tick {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.laser__tick[data-live] {
+  color: var(--hud-blue);
+}
+
+/* Right of it: how far it is. */
+.laser__readout {
+  position: absolute;
+  top: 3.725rem;
+  left: 39.7875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  white-space: nowrap;
+}
+
+.laser__readout span {
+  color: var(--hud-blue);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.laser__percent {
+  min-width: 7.125rem;
+  font-family: 'Michroma', var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.laser__readout .laser__loaded {
+  color: #7cffb2;
+  opacity: 0;
 }
 
 @keyframes notice {
