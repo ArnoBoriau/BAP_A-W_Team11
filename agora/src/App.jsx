@@ -37,6 +37,8 @@ import { Notices } from './ui/Notices'
 import { HandInput } from './hands/HandInput'
 import { LoadingScreen } from './ui/LoadingScreen'
 import { HandIntro } from './ui/HandIntro'
+import { PerfMeter } from './ui/PerfMeter'
+import { HandReminder } from './ui/HandReminder'
 
 const HINT_AFTER_MS = 12000 // nothing picked this long: the empty parts pulse
 
@@ -44,6 +46,7 @@ const params = new URLSearchParams(location.search)
 const player = params.get('player')?.toUpperCase()
 const screen = params.get('screen')
 const side = params.get('side')?.toUpperCase() === 'B' ? 'B' : 'A'
+const PERF = params.has('perf') // the readout of ui/PerfMeter.jsx
 
 export default function App() {
   if (screen === 'particles') return <ParticlesScreen side={side} />
@@ -152,6 +155,7 @@ function PlayerScreen({ player }) {
       <div className="viewport" inert={!lookable || giving} hidden={giving}>
         <RoomScene
           active={!giving}
+          idle={!playing}
           config={house.config}
           glazing={house.glazing}
           selectedId={step === 'reveal' ? game.lastMove.surfaceId : selectedId}
@@ -177,10 +181,12 @@ function PlayerScreen({ player }) {
       <Interlude step={step} />
       <Notices placing={placing} />
       <WaitingScreen />
+      <HandReminder active={live} />
       <HandIntro />
       <PresenceTile />
       <HandInput />
       <LoadingScreen />
+      {PERF && <PerfMeter />}
     </main>
   )
 }

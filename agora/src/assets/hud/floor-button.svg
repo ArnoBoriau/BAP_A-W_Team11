@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="cut">
+<path d="M22.5 0H90V67.5L67.5 90H0V22.5L22.5 0Z" fill="white" fill-opacity="0.08"/>
+<mask id="stroke0_0_102" fill="white">
+<path d="M22.5 0H90V67.5L67.5 90H0V22.5L22.5 0Z"/>
+</mask>
+<path d="M22.5 0H90V67.5L67.5 90H0V22.5L22.5 0Z" stroke-width="3.75" stroke="white" stroke-opacity="0.18" mask="url(#stroke0_0_102)"/>
+</g>
+</svg>

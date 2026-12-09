@@ -5,29 +5,38 @@
 //
 // A new choice comes in one of two ways:
 //   show()    a morph: the particles that are there gather into the new form
-//   swoosh()  a laser sweeps over the whole screen and replaces them: ahead of
-//             it the old ones break up, behind it the new ones appear
+//   swoosh()  the material laser: the same moment as on the player's screen
+//             (ui/MaterialLaser.jsx), over the whole screen. A front runs
+//             diagonally from the top-right corner (back to it going out);
+//             ahead of it the old particles break up, right behind it the
+//             material itself shows, in its own colours, as a mosaic of
+//             pixels, and further back that settles into the new particles.
+//             A dashed scanner window rides the front, tagged like the boxes.
 //
 // The engine (src/engine) doesn't know about canvases, so this file can later
 // be swapped for a react-three-fiber renderer (board step 7: useFrame).
 
-import { END_SPEED, LASER, LEAD, SWEEP, sweepEase } from '../../config/laser.js'
-import { createRandom } from '../engine/random.js'
+import { END_SPEED, LASER, LEAD, SWEEP, landsAt, scanTag, sweepEase } from '../../config/laser.js'
+import { MATERIALS_BY_ID } from '../../config/materials.js'
+import { materialPixels } from '../../textures/pixels.js'
 import { ROWS, createSwarm } from './swarm.js'
-import { createTracker } from './tracker.js'
+import { COLOR as BOX_COLOR, KINDS, createTracker, drawBox } from './tracker.js'
 
 export const COLORS = { bg: '#0e1111', white: [255, 255, 255], blue: [158, 197, 255] }
 const LEVELS = 6 // brightness steps: one path each, much faster than one per pixel
 const DARK = 0.06 // a pixel less lit than this isn't drawn
 
-// The laser (its timing: config/laser.js).
-const BREAK = 16 // pixels ahead of it where the old ones break up
-const SPARKLE = 12 // pixels behind it where the new ones still glow
-const WAKE = 44 // pixels: how long its longest streaks are
-const STREAKS = 70
-const DRAG = 1.1 // how hard it drags the new particles along (screen heights / s)
+// The laser (its timing: config/laser.js). Distances in pixels of the grid,
+// across the front.
+const BREAK = 16 // ahead of it, where the old particles break up
+const MOSAIC = 22 // behind it, where the material itself shows, fading into the particles
+const TILE = 31 // the material's texture, this many pixels square, tiled over the screen
+const DRAG = 0.8 // how hard it drags the new particles along (screen heights / s)
+const WINDOW = 0.42 // the scanner window's side, in screen heights
+const GONE = 1.35 // of the sweep: the front and its window have left the screen
 
 const rgba = ([r, g, b], a) => `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t))
 
 // The same number (0…1) for the same pixel, every frame.
 const chance = (col, row) => {
@@ -71,16 +80,20 @@ export function createRenderer(canvas) {
   // mode: 'in' | 'out'. startedAt: when the material was sent
   // (performance.now()). The laser comes a moment later, together with the one
   // on the player's screen, and follows the real time like that one.
-  function swoosh(recipe, mode, startedAt) {
-    const random = createRandom(recipe.seed)
-    const streaks = Array.from({ length: STREAKS }, () => ({
-      row: Math.floor(random() * ROWS),
-      lag: Math.floor(random() ** 2 * 10),
-      length: 6 + Math.floor(random() ** 2 * WAKE),
-      color: random() < 0.35 ? 'white' : 'blue',
-    }))
-    const { sweep, dir } = LASER[mode]
-    laser = { recipe, startsAt: startedAt + sweep * 1000, dir, streaks, old: null, moving: false, power: 0, x: null }
+  // materialIds: what it carries (the game's ids), for its colours and its tag.
+  function swoosh(recipe, mode, startedAt, materialIds = []) {
+    const material = MATERIALS_BY_ID[materialIds[0]]
+    laser = {
+      recipe,
+      startsAt: startedAt + LASER[mode].sweep * 1000,
+      out: mode === 'out',
+      colour: material ? materialPixels(material, TILE) : null,
+      label: material?.label ?? recipe.material.label,
+      old: null,
+      moving: false,
+      power: 0,
+      at: null, // how far the front is, 0…1 (and on, while it leaves)
+    }
   }
 
   function frame(now) {
@@ -95,17 +108,28 @@ export function createRenderer(canvas) {
 
     clear()
     if (!laser?.power) return drawSwarm(swarm, now)
-    const { dir, x, old, moving, power } = laser
-    if (!moving) drawSwarm(swarm, now, (col) => (col - x) * dir, BREAK * power, true)
+    const { old, moving, power } = laser
+    const ahead = aheadOfFront()
+    if (!moving) drawSwarm(swarm, now, ahead, BREAK * power, true)
     else {
-      if (old) drawSwarm(old, now, (col) => (col - x) * dir, BREAK, true)
-      drawSwarm(swarm, now, (col) => (x - col) * dir, SPARKLE, false)
+      if (old) drawSwarm(old, now, ahead, BREAK, true)
+      drawSwarm(swarm, now, (col, row) => -ahead(col, row), MOSAIC, false)
     }
-    drawLaser()
+    drawScan(now)
   }
 
-  // Where the laser is now. It lights up at the edge (LEAD), crosses the screen
-  // (SWEEP), then its wake runs on until it's gone.
+  // When the front reaches a point (0…1 across and down), of the sweep.
+  const lands = (u, v) => (laser.out ? 1 - landsAt(u, v) : landsAt(u, v))
+  // How many pixels a pixel is ahead of the front (behind it: negative).
+  function aheadOfFront() {
+    const cols = (W / H) * ROWS
+    const span = cols + ROWS // pixels across the front for the whole sweep, about
+    const at = laser.at ?? 0
+    return (col, row) => (lands((col + 0.5) / cols, (row + 0.5) / ROWS) - at) * span
+  }
+
+  // Where the laser is now. It lights up (LEAD), its front crosses the screen
+  // (SWEEP), then runs on until it and its window are gone.
   function sweep(now) {
     const t = (performance.now() - laser.startsAt) / 1000
     laser.power = Math.min(1, Math.max(0, (t + LEAD) / LEAD))
@@ -115,15 +139,22 @@ export function createRenderer(canvas) {
       laser.old = swarm
       swarm = tracked(createSwarm(laser.recipe, W / H, now, 'home'), now)
     }
-    const cols = (W / H) * ROWS
-    const along = sweepEase(t / SWEEP) + Math.max(0, t / SWEEP - 1) * END_SPEED
-    if ((along - 1) * cols > WAKE + 10) {
+    const at = Math.max(0, sweepEase(t / SWEEP) + Math.max(0, t / SWEEP - 1) * END_SPEED)
+    if (at > GONE) {
       laser = null
       return
     }
-    const x = laser.dir > 0 ? along * cols : (1 - along) * cols
-    if (laser.moving && laser.x !== null) swarm.kick(laser.x / ROWS, x / ROWS, DRAG * laser.dir)
-    laser.x = x
+    // the particles it just passed are dragged along, the way it goes
+    const from = laser.at
+    if (laser.moving && from !== null && at > from) {
+      const aspect = W / H
+      const pull = (DRAG / Math.SQRT2) * (laser.out ? 1 : -1)
+      swarm.kick((x, y) => {
+        const l = lands(x / aspect, y)
+        return l >= from && l < at
+      }, pull, -pull)
+    }
+    laser.at = at
   }
 
   function drawSwarm(which, now, from, zone, breaking) {
@@ -131,9 +162,9 @@ export function createRenderer(canvas) {
     which.tracker.draw(ctx, H, now, from)
   }
 
-  // A swarm's lit pixels. With `from` (a column's distance to the laser): only
-  // those on its own side, and in the first `zone` pixels it breaks up (the
-  // old ones) or still glows (the new ones).
+  // A swarm's lit pixels. With `from` (a pixel's distance to the laser's
+  // front, aheadOfFront()): only those on its own side, and in the first
+  // `zone` pixels it breaks up (the old ones) or shows the material (the new ones).
   const paths = { white: [], blue: [] }
   function drawPixels({ white, blue, cols, recipe }, from, zone, breaking) {
     for (let l = 0; l <= LEVELS; l++) {
@@ -144,14 +175,24 @@ export function createRenderer(canvas) {
     const cell = H / ROWS
     const full = 0.84 - s.round * 0.14 // soft materials: smaller pixels, more air
 
+    const colour = !breaking && laser?.colour
     for (let col = 0; col < cols; col++) {
-      const distance = from ? from(col) : Infinity
-      if (distance < 0) continue
-      const near = distance < zone ? 1 - distance / zone : 0
       for (let row = 0; row < ROWS; row++) {
+        const distance = from ? from(col, row) : Infinity
+        if (distance < 0) continue
+        const near = distance < zone ? 1 - distance / zone : 0
         const i = row * cols + col
         let w = white[i]
         let b = blue[i]
+        // right behind the front: the material itself, every pixel of it at
+        // first, fewer and fewer further back, where the particles take over
+        if (near && colour && chance(col, row) < near ** 1.5) {
+          const fresh = near > 0.92 ? (near - 0.92) / 0.08 : 0 // the front edge: still white
+          const size = cell * (near > 0.5 ? 1 : 0.84)
+          ctx.fillStyle = rgba(mix(colour(col, row), COLORS.white, fresh * 0.6), Math.min(1, 0.35 + near))
+          ctx.fillRect(col * cell + (cell - size) / 2, row * cell + (cell - size) / 2, size, size)
+          continue
+        }
         if (w < DARK && b < DARK) continue
         let size = full
         if (near) {
@@ -189,46 +230,47 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawLaser() {
-    const { dir, streaks, power } = laser
-    const cell = H / ROWS
-    const x = laser.x * cell
+  // The front's light and the scanner window riding it.
+  function drawScan(now) {
+    const { power, out } = laser
+    const at = laser.at ?? 0
+    const leaving = Math.min(1, Math.max(0, (GONE - at) / (GONE - 1)))
     ctx.save()
-    ctx.globalAlpha = power
+    ctx.globalAlpha = power * leaving
+
+    // The front's middle: on the diagonal from the top-right corner to the
+    // bottom-left one (back the other way going out). `ahead`: the way it goes.
+    const along = out ? 1 - at : at
+    const fx = W * (1 - along)
+    const fy = H * along
+    const n = Math.hypot(1 / W, 1 / H)
+    const ahead = [(-1 / W / n) * (out ? -1 : 1), (1 / H / n) * (out ? -1 : 1)]
 
     // light: wide behind it, short ahead of it
-    const back = x - dir * H * 0.5
-    const front = x + dir * H * 0.09
-    const wake = ctx.createLinearGradient(back, 0, x, 0)
-    wake.addColorStop(0, rgba(COLORS.blue, 0))
-    wake.addColorStop(0.7, rgba(COLORS.blue, 0.07))
-    wake.addColorStop(1, rgba(COLORS.blue, 0.42))
-    ctx.fillStyle = wake
-    ctx.fillRect(Math.min(back, x), 0, Math.abs(x - back), H)
-    const glow = ctx.createLinearGradient(x, 0, front, 0)
-    glow.addColorStop(0, rgba(COLORS.blue, 0.42))
-    glow.addColorStop(1, rgba(COLORS.blue, 0))
-    ctx.fillStyle = glow
-    ctx.fillRect(Math.min(front, x), 0, Math.abs(front - x), H)
+    const at_ = (d) => [fx + ahead[0] * d, fy + ahead[1] * d]
+    const light = ctx.createLinearGradient(...at_(-H * 0.45), ...at_(H * 0.04))
+    light.addColorStop(0, rgba(COLORS.blue, 0))
+    light.addColorStop(0.8, rgba(COLORS.blue, 0.05))
+    light.addColorStop(0.92, rgba(COLORS.blue, 0.13))
+    light.addColorStop(1, rgba(COLORS.blue, 0))
+    ctx.fillStyle = light
+    ctx.fillRect(0, 0, W, H)
 
-    // streaks of pixels it pulls along
-    const head = Math.floor(laser.x)
-    for (const { row, lag, length, color } of laser.moving ? streaks : []) {
-      for (let n = 0; n < length; n++) {
-        const rest = 1 - n / length
-        const size = cell * 0.84 * (0.3 + 0.7 * rest)
-        const gap = (cell - size) / 2
-        ctx.fillStyle = rgba(COLORS[color], rest ** 2)
-        ctx.fillRect((head - dir * (lag + n)) * cell + gap, row * cell + gap, size, size)
-      }
-    }
-
-    // the beam
-    const beam = (H / 1080) * 4
-    ctx.shadowColor = rgba(COLORS.blue, 1)
-    ctx.shadowBlur = (H / 1080) * 60
-    ctx.fillStyle = '#ffffff'
-    for (let n = 0; n < 3; n++) ctx.fillRect(x - beam / 2, -H * 0.05, beam, H * 1.1)
+    // the window: a dashed square on the front, a little behind it, over the
+    // material showing there, its dashes running the way it goes
+    const u = H / 1080
+    const side = H * WINDOW
+    const [cx, cy] = at_(-side * 0.2)
+    const x = cx - side / 2
+    const y = cy - side / 2
+    ctx.setLineDash([5 * u, 3.4 * u])
+    ctx.lineDashOffset = -now * 16 * u * (out ? -1 : 1)
+    ctx.lineWidth = 1.25 * u
+    ctx.strokeStyle = `rgba(${BOX_COLOR}, 0.85)`
+    ctx.strokeRect(x, y, side, side)
+    ctx.setLineDash([])
+    // its tag, as on the player's screen (counting up both ways: loading, sending)
+    drawBox(ctx, x, y, side, side, { ...KINDS.large, alpha: 0 }, u, scanTag(laser.label, Math.min(1, at)))
     ctx.restore()
   }
 
