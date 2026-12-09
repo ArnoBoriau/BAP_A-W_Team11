@@ -6,7 +6,8 @@
 // Little text: one small line, one title, the cards.
 //
 //   material phase → choose PICKS, then "Send to hall X"
-//   place phase    → "Your material is on its way", while they design
+//   place phase    → the laser takes it away (MaterialLaser.jsx), then
+//                    "Your material is on its way", while they design
 //
 // Built for the full screen (1920 × 1080, or a 4K TV: the sizes are in rem and
 // the root size follows the screen, see index.css). Three rows: a header as
@@ -120,11 +121,6 @@ function Sent() {
     <>
       <div className="give__body">
         <div className="sent" role="status">
-          <div className="sent__swatches">
-            {game.materialIds.map((id) => (
-              <span key={id} className="sent__swatch" style={swatchStyle(MATERIALS_BY_ID[id])} title={MATERIALS_BY_ID[id].label} />
-            ))}
-          </div>
           <span className="give__eyebrow">Sent</span>
           <h2 className="give__title">{one ? 'Your material is on its way' : 'Your materials are on their way'}</h2>
           <p className="give__lead">Curious where they’ll put it?</p>

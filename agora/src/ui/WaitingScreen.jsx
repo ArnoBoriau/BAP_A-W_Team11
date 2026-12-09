@@ -7,8 +7,13 @@
 //   nobody here                            → "Step in front of the screen" (ring)
 //   you're here, the other hall is empty   → "Waiting for the other person" (dots)
 //                                            (the computer joins after a while)
-//   both here (or the computer joined)     → the brief: "Hall B has joined!" /
-//                                            "The computer has joined!", then it fades out
+//   both here (or the computer joined)     → the meeting (Figma 731:16253, 731:16281):
+//                                            both cameras big in the middle (PresenceTile),
+//                                            "The other hall has joined" / "The computer
+//                                            has joined" under them, and a bar filling
+//                                            up: "The game starts in a moment". Then it
+//                                            fades out and the cameras go back to the corner.
+//                                            (After the gesture intro, if that's playing.)
 //
 // The pulse (from tests/pulse-presence) breathes in the other hall's colour:
 // an invitation to come closer, because someone is waiting on the other side.
@@ -18,18 +23,25 @@
 // last (Constellation.jsx).
 
 import { useEffect, useRef, useState } from 'react'
-import { useGame } from '../state/GameState'
+import { BRIEF_MS, useGame } from '../state/GameState'
 import { COLORS } from '../state/game'
 import { Constellation } from './Constellation'
 
 export function WaitingScreen() {
-  const { game, player, opponent, link, here, otherHere, computer, replaced, together, meter } = useGame()
+  const { game, player, opponent, link, here, otherHere, computer, replaced, together, meter, meeting } = useGame()
   // The brief that was on last: it stays while the screen fades out, so the
   // text doesn't jump to "Waiting…" on the way out.
   const live = useGame().brief
   const [last, setLast] = useState(live)
   if (live && live !== last) setLast(live)
   const brief = live ?? (together ? last : null)
+  // Each meeting fills its bar from the start.
+  const [meetings, setMeetings] = useState(0)
+  const [wasMeeting, setWasMeeting] = useState(meeting)
+  if (meeting !== wasMeeting) {
+    setWasMeeting(meeting)
+    if (meeting) setMeetings((n) => n + 1)
+  }
   const ring = useRef(null)
 
   // The "we see you, hold still" ring fills with the dwell timer. Straight
@@ -49,9 +61,9 @@ export function WaitingScreen() {
   let showRing = false
   let pulsing = false
 
-  if (brief === 'computer') title = 'No one there yet, so the computer will build with you for now'
-  else if (brief === 'arrived') title = 'Welcome in. Someone on the other side was hoping you’d come'
-  else if (brief) title = 'Someone just joined you from the other side'
+  if (brief === 'computer') title = 'The computer has joined'
+  else if (brief === 'arrived') title = 'You joined the other hall'
+  else if (brief) title = 'The other hall has joined'
   else if (replaced) {
     title = 'Someone on the other side is building alone. Step in and join them'
     showRing = !here
@@ -71,30 +83,41 @@ export function WaitingScreen() {
       className="waiting"
       data-open={open}
       data-pulsing={pulsing}
-      style={{ '--glow': COLORS[opponent], '--me': COLORS[player] }}
+      data-meeting={!!brief}
+      style={{ '--glow': COLORS[opponent], '--me': COLORS[player], '--brief': `${BRIEF_MS}ms` }}
       aria-hidden={!open}
       inert={!open}
       role="status"
     >
       <Constellation active={open} materialId={game.lastMove?.materialId} />
       <div className="waiting__pulse" />
-      <div className="waiting__card">
-        {showRing ? (
-          <svg ref={ring} className="waiting__ring" viewBox="0 0 48 48" aria-hidden="true">
-            <circle cx="24" cy="24" r="20" pathLength="1" />
-            <circle cx="24" cy="24" r="20" pathLength="1" />
-          </svg>
-        ) : (
-          !brief && (
+      {brief ? (
+        <div className="meeting" key={meetings}>
+          <h2 className="meeting__title">{title}</h2>
+          <div className="meeting__start">
+            <span className="meeting__bar" aria-hidden="true">
+              <i data-running={meeting} />
+            </span>
+            <p>The game starts in a moment</p>
+          </div>
+        </div>
+      ) : (
+        <div className="waiting__card">
+          {showRing ? (
+            <svg ref={ring} className="waiting__ring" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" pathLength="1" />
+              <circle cx="24" cy="24" r="20" pathLength="1" />
+            </svg>
+          ) : (
             <span className="waiting__dots" aria-hidden="true">
               <i />
               <i />
               <i />
             </span>
-          )
-        )}
-        <h2>{title}</h2>
-      </div>
+          )}
+          <h2>{title}</h2>
+        </div>
+      )}
     </div>
   )
 }
