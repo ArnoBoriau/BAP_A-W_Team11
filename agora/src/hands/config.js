@@ -59,13 +59,17 @@ export const HANDS = {
     homeDistance: 1.2,
     // How strongly size changes zoom. 1: hand twice as near = house twice as
     // near. Higher = less leaning needed.
-    gain: 1.5,
+    gain: 1.2,
     // Size change (as a ratio, 0.15 = 15 %) around homeSize that does nothing,
     // so the spot is steady and wobbles don't breathe the camera.
     deadZone: 0.15,
     // Smoothing of the size (One Euro, like the cursor). It's noisier than the
     // cursor, so steadier.
     sizeSmoothing: { minCutoff: 0.6, beta: 4 },
+    // The zoom starts when the hand asks for this much more or less (as a ratio)
+    // and stops when it's this close, so a still hand keeps a still view.
+    start: 0.04,
+    stop: 0.005,
     // Camera easing (seconds) towards the zoom the hand asks for.
     smoothTime: 0.4,
   },

@@ -42,6 +42,18 @@ into its flat stretches of wall (one object per plane, the window reveals with t
 Export from Blender with **Apply Modifiers** on: the stairs and the front door's slats are arrays,
 and without it only their first step / slat comes along.
 
+## The materials
+
+The materials are in Supabase (Table Editor → `materials`): change a name or colour, hide one or add
+one there, no code needed. How: [`src/data/README.md`](src/data/README.md). Without Supabase the game
+uses the copy in the code.
+
+```
+Supabase ──► material-store.js (dev server) ──► src/data/catalogue.js ──► src/config/materials.js ──► the game
+                                                         ▲
+                                  src/data/fallback/ ────┘ when Supabase can't be reached
+```
+
 ## Saving houses for the archive
 
 Every placement is saved to Supabase, so the archive website ([`../archive`](../archive/README.md),
@@ -246,8 +258,8 @@ There is no switch: the computer comes and goes on its own (`src/state/GameState
 - `src/ui/Interlude.jsx` + `useInterlude.js`: between turns, the reveal and "your turn to …".
 - `src/ui/Notices.jsx`: "Materials have arrived", "Hall B left", "A real person joined".
 - `src/ui/PlayerBits.jsx`: header, footer and "last turn", on both screens.
-- `src/data/`: the material catalogue as rows, one JSON file per category (columns in
-  `src/data/README.md`, ready to move to a database like Supabase). `src/config/categories.js`
+- `src/data/`: the material catalogue as rows, from Supabase or the fallback (see "The materials"
+  above; columns in `src/data/README.md`). `src/config/categories.js`
   holds the categories, `src/config/materials.js` turns rows into materials, and
   `src/textures/families.js` draws them: one painter per family (planks, osb, terrazzo…),
   coloured and set up per row. Particles show a stand-in from the material's category

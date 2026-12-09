@@ -10,6 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "house": "node scripts/house-manifest.mjs",
+    "materials:push": "node --env-file=.env.local scripts/materials.mjs push",
+    "materials:pull": "node --env-file=.env.local scripts/materials.mjs pull",
     "predev": "npm run house --silent",
     "predev:lan": "npm run house --silent",
     "prebuild": "npm run house --silent"

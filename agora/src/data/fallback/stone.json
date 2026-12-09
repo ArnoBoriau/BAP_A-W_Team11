@@ -2,16 +2,10 @@
   {
     "id": "marble",
     "name": "Marble",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "veined",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e9e7e3",
+    "tile": 1.2,
     "roughness": 0.25,
     "metalness": 0,
     "clearcoat": 0.3,
@@ -28,16 +22,10 @@
   {
     "id": "granite",
     "name": "Granite",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "granular",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#8a8682",
+    "tile": 1.2,
     "roughness": 0.35,
     "metalness": 0,
     "clearcoat": 0.2,
@@ -58,17 +46,11 @@
   {
     "id": "limestone",
     "name": "Limestone",
-    "categories": [
-      "stone",
-      "natural"
-    ],
+    "category": "stone",
+    "second_category": "natural",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d9ccb3",
+    "tile": 1.2,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -85,16 +67,10 @@
   {
     "id": "sandstone",
     "name": "Sandstone",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c9a77a",
+    "tile": 1.2,
     "roughness": 0.9,
     "metalness": 0,
     "clearcoat": 0,
@@ -110,16 +86,10 @@
   {
     "id": "slate",
     "name": "Slate",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "cleft",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#3d4246",
+    "tile": 1.2,
     "roughness": 0.7,
     "metalness": 0,
     "clearcoat": 0,
@@ -134,16 +104,10 @@
   {
     "id": "travertine",
     "name": "Travertine",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d8c3a2",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -161,16 +125,10 @@
   {
     "id": "quartzite",
     "name": "Quartzite",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "veined",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d8d3cc",
+    "tile": 1.2,
     "roughness": 0.3,
     "metalness": 0,
     "clearcoat": 0.2,
@@ -189,16 +147,10 @@
   {
     "id": "basalt",
     "name": "Basalt",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "granular",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#3a3a3a",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -219,16 +171,10 @@
   {
     "id": "onyx",
     "name": "Onyx",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "veined",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e7c98f",
+    "tile": 1.2,
     "roughness": 0.15,
     "metalness": 0,
     "clearcoat": 0.5,
@@ -242,16 +188,10 @@
   {
     "id": "porphyry",
     "name": "Porphyry",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "granular",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#6e3b3a",
+    "tile": 1.2,
     "roughness": 0.5,
     "metalness": 0,
     "clearcoat": 0,
@@ -273,16 +213,10 @@
   {
     "id": "gneiss",
     "name": "Gneiss",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "granular",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#8d8a86",
+    "tile": 1.2,
     "roughness": 0.5,
     "metalness": 0,
     "clearcoat": 0,
@@ -303,16 +237,10 @@
   {
     "id": "soapstone",
     "name": "Soapstone",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "veined",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#5f6763",
+    "tile": 1.2,
     "roughness": 0.5,
     "metalness": 0,
     "clearcoat": 0,
@@ -330,16 +258,10 @@
   {
     "id": "schist",
     "name": "Schist",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "cleft",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#6d6b64",
+    "tile": 1.2,
     "roughness": 0.65,
     "metalness": 0,
     "clearcoat": 0,
@@ -355,16 +277,10 @@
   {
     "id": "bluestone",
     "name": "Bluestone",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "granular",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#5e6870",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -386,16 +302,10 @@
   {
     "id": "flagstone",
     "name": "Flagstone",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "flagstone",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2,
     "color": "#b19a7c",
+    "tile": 2,
     "roughness": 0.85,
     "metalness": 0,
     "clearcoat": 0,
@@ -407,17 +317,11 @@
   {
     "id": "terrazzo",
     "name": "Terrazzo",
-    "categories": [
-      "stone",
-      "concrete"
-    ],
+    "category": "stone",
+    "second_category": "concrete",
     "family": "terrazzo",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1,
     "color": "#e9e3d9",
+    "tile": 1,
     "roughness": 0.4,
     "metalness": 0,
     "clearcoat": 0.4,
@@ -427,17 +331,11 @@
   {
     "id": "pumice",
     "name": "Pumice",
-    "categories": [
-      "stone",
-      "natural"
-    ],
+    "category": "stone",
+    "second_category": "natural",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#cfccc4",
+    "tile": 1.2,
     "roughness": 0.95,
     "metalness": 0,
     "clearcoat": 0,
@@ -449,17 +347,11 @@
   {
     "id": "volcanic-stone",
     "name": "Volcanic stone",
-    "categories": [
-      "stone",
-      "natural"
-    ],
+    "category": "stone",
+    "second_category": "natural",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#4a4744",
+    "tile": 1.2,
     "roughness": 0.95,
     "metalness": 0,
     "clearcoat": 0,
@@ -475,16 +367,10 @@
   {
     "id": "river-stone",
     "name": "River stone",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "pebbles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 0.8,
     "color": "#8f8a82",
+    "tile": 0.8,
     "roughness": 0.5,
     "metalness": 0,
     "clearcoat": 0,
@@ -505,16 +391,10 @@
   {
     "id": "flint",
     "name": "Flint",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "pebbles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1,
     "color": "#3a393c",
+    "tile": 1,
     "roughness": 0.4,
     "metalness": 0,
     "clearcoat": 0,
@@ -535,16 +415,10 @@
   {
     "id": "conglomerate",
     "name": "Conglomerate",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "pebbles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#b9a47f",
+    "tile": 1.2,
     "roughness": 0.7,
     "metalness": 0,
     "clearcoat": 0,
@@ -565,16 +439,10 @@
   {
     "id": "breccia",
     "name": "Breccia",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "flagstone",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#d7c9b7",
+    "tile": 1.2,
     "roughness": 0.3,
     "metalness": 0,
     "clearcoat": 0.3,
@@ -600,16 +468,10 @@
   {
     "id": "tuff",
     "name": "Tuff",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c9a993",
+    "tile": 1.2,
     "roughness": 0.95,
     "metalness": 0,
     "clearcoat": 0,
@@ -626,16 +488,10 @@
   {
     "id": "alabaster",
     "name": "Alabaster",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "veined",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#efe9df",
+    "tile": 1.2,
     "roughness": 0.2,
     "metalness": 0,
     "clearcoat": 0.3,
@@ -649,16 +505,10 @@
   {
     "id": "plaster",
     "name": "White plaster",
-    "categories": [
-      "stone"
-    ],
+    "category": "stone",
     "family": "plaster",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2,
     "color": "#efebe5",
+    "tile": 2,
     "roughness": 0.95,
     "metalness": 0,
     "clearcoat": 0,

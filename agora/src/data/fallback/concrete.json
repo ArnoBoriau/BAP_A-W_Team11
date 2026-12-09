@@ -2,16 +2,10 @@
   {
     "id": "reinforced-concrete",
     "name": "Reinforced concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a19e98",
+    "tile": 1.2,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -24,16 +18,10 @@
   {
     "id": "precast-concrete",
     "name": "Precast concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 3,
     "color": "#b9b6b0",
+    "tile": 3,
     "roughness": 0.7,
     "metalness": 0,
     "clearcoat": 0,
@@ -51,16 +39,10 @@
   {
     "id": "polished-concrete",
     "name": "Polished concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a8a49d",
+    "tile": 1.2,
     "roughness": 0.2,
     "metalness": 0,
     "clearcoat": 0.6,
@@ -79,16 +61,10 @@
   {
     "id": "concrete",
     "name": "Exposed concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#aeaba5",
+    "tile": 1.2,
     "roughness": 0.85,
     "metalness": 0,
     "clearcoat": 0,
@@ -98,16 +74,10 @@
   {
     "id": "stamped-concrete",
     "name": "Stamped concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "flagstone",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.6,
     "color": "#9d958a",
+    "tile": 1.6,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -126,16 +96,10 @@
   {
     "id": "stained-concrete",
     "name": "Stained concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#8f8579",
+    "tile": 1.2,
     "roughness": 0.4,
     "metalness": 0,
     "clearcoat": 0.3,
@@ -154,16 +118,10 @@
   {
     "id": "poured-concrete",
     "name": "Poured concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a9a6a0",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -177,16 +135,10 @@
   {
     "id": "lightweight-concrete",
     "name": "Lightweight concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#c3c0b9",
+    "tile": 1.2,
     "roughness": 0.9,
     "metalness": 0,
     "clearcoat": 0,
@@ -198,16 +150,10 @@
   {
     "id": "heavyweight-concrete",
     "name": "Heavyweight concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "granular",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#5a5856",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -224,16 +170,10 @@
   {
     "id": "self-compacting-concrete",
     "name": "Self-compacting concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#bdbab4",
+    "tile": 1.2,
     "roughness": 0.5,
     "metalness": 0,
     "clearcoat": 0,
@@ -247,16 +187,10 @@
   {
     "id": "fibre-reinforced-concrete",
     "name": "Fibre-reinforced concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a3a09a",
+    "tile": 1.2,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -270,16 +204,10 @@
   {
     "id": "architectural-concrete",
     "name": "Architectural concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2.4,
     "color": "#c4c1bb",
+    "tile": 2.4,
     "roughness": 0.55,
     "metalness": 0,
     "clearcoat": 0,
@@ -296,16 +224,10 @@
   {
     "id": "textured-concrete",
     "name": "Textured concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "planks",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.4,
     "color": "#9e9b95",
+    "tile": 1.4,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -319,16 +241,10 @@
   {
     "id": "exposed-aggregate-concrete",
     "name": "Exposed aggregate concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "pebbles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 0.8,
     "color": "#9b958b",
+    "tile": 0.8,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -349,16 +265,10 @@
   {
     "id": "recycled-concrete",
     "name": "Recycled concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "terrazzo",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a7a39c",
+    "tile": 1.2,
     "roughness": 0.7,
     "metalness": 0,
     "clearcoat": 0,
@@ -378,16 +288,10 @@
   {
     "id": "shotcrete",
     "name": "Shotcrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "granular",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a6a29b",
+    "tile": 1.2,
     "roughness": 0.95,
     "metalness": 0,
     "clearcoat": 0,
@@ -404,16 +308,10 @@
   {
     "id": "uhpc",
     "name": "Ultra-high-performance concrete (UHPC)",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 2.4,
     "color": "#c9c7c2",
+    "tile": 2.4,
     "roughness": 0.3,
     "metalness": 0,
     "clearcoat": 0,
@@ -432,16 +330,10 @@
   {
     "id": "lightweight-aggregate-concrete",
     "name": "Lightweight aggregate concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "pebbles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 0.8,
     "color": "#8a8680",
+    "tile": 0.8,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -460,16 +352,10 @@
   {
     "id": "foam-concrete",
     "name": "Foam concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "sediment",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e4e1db",
+    "tile": 1.2,
     "roughness": 0.95,
     "metalness": 0,
     "clearcoat": 0,
@@ -485,16 +371,10 @@
   {
     "id": "porous-concrete",
     "name": "Porous concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "pebbles",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 0.6,
     "color": "#7f7a72",
+    "tile": 0.6,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -514,16 +394,10 @@
   {
     "id": "self-healing-concrete",
     "name": "Self-healing concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "veined",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a9a6a0",
+    "tile": 1.2,
     "roughness": 0.7,
     "metalness": 0,
     "clearcoat": 0,
@@ -536,16 +410,10 @@
   {
     "id": "decorative-concrete",
     "name": "Decorative concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "motif",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 0.8,
     "color": "#e7e1d6",
+    "tile": 0.8,
     "roughness": 0.5,
     "metalness": 0,
     "clearcoat": 0,
@@ -560,16 +428,10 @@
   {
     "id": "coloured-concrete",
     "name": "Coloured concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#a8634a",
+    "tile": 1.2,
     "roughness": 0.8,
     "metalness": 0,
     "clearcoat": 0,
@@ -582,16 +444,10 @@
   {
     "id": "white-concrete",
     "name": "White concrete",
-    "categories": [
-      "concrete"
-    ],
+    "category": "concrete",
     "family": "concrete",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#e6e4df",
+    "tile": 1.2,
     "roughness": 0.6,
     "metalness": 0,
     "clearcoat": 0,
@@ -603,17 +459,11 @@
   {
     "id": "hempcrete",
     "name": "Hempcrete",
-    "categories": [
-      "concrete",
-      "natural"
-    ],
+    "category": "concrete",
+    "second_category": "natural",
     "family": "chipboard",
-    "surfaces": [
-      "wall",
-      "floor"
-    ],
-    "tile": 1.2,
     "color": "#cdbf9c",
+    "tile": 1.2,
     "roughness": 0.95,
     "metalness": 0,
     "clearcoat": 0,
