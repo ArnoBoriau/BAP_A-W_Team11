@@ -1,23 +1,25 @@
 // The gesture intro (Figma, BAP - Design, "Hand movements 1–4"): every time a
 // person arrives in front of the screen (presence turns on), a drawn hand
 // shows, one by one, what your hand can do. One title each, in this order
-// (the designers asked to keep it):
+// (the designers asked to keep it). The drawn hand repeats the move until
+// your hand has done it too; then the next one:
 //
-//   Move your hands            the hand follows your own hand, live
-//   Pinch to select            thumb and index tap together, twice
-//   Pinch and drag to rotate   pinched, it sweeps left and right
-//   Move closer to zoom        it comes towards you and back
-//   Fist to drag               it closes and moves
+//   Move your hands            the hand follows yours; done: moved it around
+//   Pinch to select            thumb and index tap together; done: a tap
+//   Pinch and drag to rotate   pinched, it sweeps; done: a pinch that drags
+//   Move closer to zoom        it comes towards you; done: hand nearer or further
+//   Fist to drag               it closes and moves; done: a fist that moves
 //
 // It only starts once the camera sees their hand: "Raise your hand" waits until
 // then, so we know they're paying attention. (A click starts it too, for testing
 // with the mouse, and so does a hand tracker that doesn't work.)
 //
-// About 22 s (see SPEED), no skipping. It covers whatever is on screen (waiting or in a
-// game) except the camera tiles, and takes no input meanwhile. The person
-// leaving stops it; the next one gets it from the start.
+// No skipping (a click does a step, for testing with the mouse; a hand tracker
+// that fails lets the steps play on by themselves). It covers whatever is on
+// screen (waiting or in a game) except the camera tiles, and takes no input
+// meanwhile. The person leaving stops it; the next one gets it from the start.
 //
-// Animated with GSAP: one timeline tweens a `pose` (handPoses.js), and the
+// Animated with GSAP: timelines tween a `pose` (handPoses.js), and the
 // hand is drawn from it on a canvas every tick, with a fading trail behind
 // it, like the dotted ghost hands in the design.
 
@@ -41,16 +43,20 @@ const HAND_MS = 500 // a hand must be in view this long to start (not an arm swi
 // The pace: calm, for people who have never used their hands like this.
 const SPEED = 0.7 // of the movements below: 1 = as written, lower = slower
 const READ = 0.5 // seconds to read the title before the hand moves
-const HOLD = 0.3 // seconds of rest after it moved
+const HOLD = 0.4 // seconds the title stays (in blue) once you did it
+const AGAIN = 0.8 // seconds between two repeats of the drawn move
+
+// When a step counts as done (screen heights for the cursor).
+const LIVE_TRAVEL = 0.6 // the cursor moved this far in all
+const DRAG_MOVE = 0.15 // a pinch or a fist moved this far
+const ZOOM_CHANGE = 0.3 // the hand looks this much bigger or smaller (past the zoom's dead zone)
+
+const REST = { pinch: 0, fist: 0, x: 0, y: 0, scale: 1, tilt: 0, live: 0 }
 
 // The hand's movements, one per step: a timeline on `pose`.
 const MOTIONS = {
   // The drawn hand waves gently until yours shows up; then it's yours.
-  live: (pose) =>
-    gsap
-      .timeline()
-      .to(pose, { tilt: 0.12, duration: 0.55, ease: 'sine.inOut', yoyo: true, repeat: 3 })
-      .to(pose, { live: 0, tilt: 0, duration: 0.4, ease: 'power1.inOut' }),
+  live: (pose) => gsap.timeline().to(pose, { tilt: 0.12, duration: 0.55, ease: 'sine.inOut', yoyo: true, repeat: 3 }),
   pinch: (pose) =>
     gsap
       .timeline({ repeat: 1, repeatDelay: 0.15 })
@@ -151,39 +157,100 @@ function Sequence({ onDone }) {
       drawHand(ctx, points.map(toPx), unit, '#9ec5ff', '#ffffff')
     }
 
-    let start
-    const ctx = gsap.context((self) => {
-      const [waitTitle, ...titles] = self.selector('.hand-intro__title')
-      // Waiting for a hand: the drawn one waves.
-      gsap.from(root.current, { opacity: 0, duration: 0.5, ease: 'power1.out' })
-      const ask = gsap.fromTo(waitTitle, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', delay: 0.3 })
-      const wave = gsap.to(pose, { tilt: 0.12, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+    const titles = [...root.current.querySelectorAll('.hand-intro__title')]
+    const waitTitle = titles.shift()
+    const ctx = gsap.context(() => {}, root)
+    const titleIn = (el) => gsap.fromTo(el, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' })
+    const titleOut = { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' }
 
-      // Then the steps.
-      const tl = gsap.timeline({ paused: true, onComplete: () => finish.current() })
-      start = () => {
-        ask.kill()
-        wave.kill()
-        tl.play()
-      }
-      tl.to(waitTitle, { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' })
-      STEPS.forEach((step, i) => {
-        tl.addLabel(step.id, '-=0.1')
-        tl.fromTo(titles[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, step.id)
-        tl.add(MOTIONS[step.id](pose).timeScale(SPEED), `${step.id}+=${READ}`)
-        tl.to(titles[i], { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' }, `>${HOLD}`)
+    // Waiting for a hand: the drawn one waves.
+    let wave
+    ctx.add(() => {
+      gsap.from(root.current, { opacity: 0, duration: 0.5, ease: 'power1.out' })
+      titleIn(waitTitle).delay(0.3)
+      wave = gsap.to(pose, { tilt: 0.12, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+    })
+
+    // Then the steps, each until it's done.
+    let step = -1
+    let state = null // what the current step has seen so far
+    let demo = null
+    let waiting = false
+    const next = () =>
+      ctx.add(() => {
+        step++
+        if (step === STEPS.length) {
+          gsap.to(root.current, { opacity: 0, duration: 0.5, ease: 'power1.in', onComplete: () => finish.current() })
+          return
+        }
+        const { id } = STEPS[step]
+        const g = handInput.gesture
+        state = { gesture: g.id, size: handInput.present ? handInput.size : 0, travel: 0, last: null }
+        titleIn(titles[step])
+        // Without a working tracker the move plays once and the intro goes on.
+        const broken = handInput.status === 'error'
+        demo = gsap
+          .timeline({ delay: READ, repeat: broken ? 0 : -1, repeatDelay: AGAIN, onComplete: complete })
+          .add(MOTIONS[id](pose).timeScale(SPEED))
+        if (id === 'live') pose.live = 1
+        waiting = true
       })
-      tl.to(root.current, { opacity: 0, duration: 0.5, ease: 'power1.in' }, '-=0.1')
-    }, root)
+    const complete = () => {
+      if (!waiting) return
+      waiting = false
+      ctx.add(() => {
+        demo.kill()
+        gsap
+          .timeline({ onComplete: next })
+          .to(pose, { ...REST, duration: 0.35, ease: 'power1.inOut' }, 0)
+          .to(titles[step], { color: '#9ec5ff', duration: 0.2 }, 0)
+          .to(titles[step], titleOut, `+=${HOLD}`)
+      })
+    }
+
+    // Did their hand just do what the current step shows?
+    const did = (type) => {
+      const g = handInput.gesture
+      const s = state
+      const moved = (kind) =>
+        g.kind === kind && g.id > s.gesture && Math.hypot(handInput.cursor.x - g.start.x, handInput.cursor.y - g.start.y) >= DRAG_MOVE * innerHeight
+      switch (STEPS[step].id) {
+        case 'live': {
+          if (type !== 'frame') return false
+          if (!handInput.present) {
+            s.last = null
+            return false
+          }
+          const c = handInput.cursor
+          if (s.last) s.travel += Math.hypot(c.x - s.last.x, c.y - s.last.y)
+          s.last = { ...c }
+          return s.travel >= LIVE_TRAVEL * innerHeight
+        }
+        case 'pinch':
+          return type === 'tap' && g.kind === 'pinch'
+        case 'drag':
+          return moved('drag')
+        case 'fist':
+          return moved('grab')
+        case 'zoom':
+          if (!handInput.present || !handInput.size) return false
+          s.size ||= handInput.size
+          return Math.abs(Math.log(handInput.size / s.size)) >= Math.log(1 + ZOOM_CHANGE)
+      }
+    }
+
     gsap.ticker.add(draw)
 
     // Start once, when their hand has been in view for a moment.
     let started = false
     let seenAt = null
     const begin = () => {
-      if (started) return
+      if (started) return complete() // a click does the step (testing with the mouse)
       started = true
-      start()
+      ctx.add(() => {
+        wave.kill()
+        gsap.to(waitTitle, { ...titleOut, onComplete: next })
+      })
     }
     const check = () => {
       if (handInput.status === 'error') return begin()
@@ -192,7 +259,10 @@ function Sequence({ onDone }) {
     }
     const overlay = root.current
     overlay.addEventListener('pointerdown', begin)
-    const off = onHandEvent(check)
+    const off = onHandEvent((type) => {
+      if (!started) return check()
+      if (waiting && (handInput.status === 'error' || did(type))) complete()
+    })
     check()
 
     return () => {
