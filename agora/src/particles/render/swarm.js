@@ -123,11 +123,14 @@ export function createSwarm(recipe, aspect, now, from = null) {
     }
   }
 
-  // The laser passes between x1 and x2: it drags the particles there along.
-  function kick(x1, x2, speed) {
-    const [left, right] = x1 < x2 ? [x1, x2] : [x2, x1]
+  // The laser's front just passed the particles where passed(x, y) (x, y as
+  // xs, ys: screen heights): it drags them along, by (dx, dy) screen heights / s.
+  function kick(passed, dx, dy) {
     for (let i = 0; i < field.count; i++) {
-      if (xs[i] >= left && xs[i] < right) vx[i] += speed * (0.3 + field.phase[i] * 0.7)
+      if (!passed(xs[i], ys[i])) continue
+      const pull = 0.3 + field.phase[i] * 0.7
+      vx[i] += dx * pull
+      vy[i] += dy * pull
     }
   }
 

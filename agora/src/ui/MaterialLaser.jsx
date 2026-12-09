@@ -27,17 +27,21 @@
 
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
-import { LASER, LEAD, SWEEP, sweepEase } from '../config/laser'
+import { LASER, LEAD, SWEEP, landsAt, scanTag, sweepEase } from '../config/laser'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { MATERIALS_BY_ID } from '../config/materials'
-import { getPatternCanvas } from '../textures/patterns'
+import { materialPixels } from '../textures/pixels'
+import { COLORS as PARTICLE_COLORS } from '../particles/render/canvas'
+import { KINDS, drawBox } from '../particles/render/tracker'
 import { drawGlitch, glitchPower, glitchShift } from './glitch'
 import { swatchStyle } from './swatch'
 
 const CELLS = 31 // pixels along one side of the frame: 12 px each, as in the design
 const CLOUD = 0.2 // how far (of the whole sweep) the loose pixels run ahead of the front
-const FRESH = 0.03 // a pixel that just landed flashes light blue this long (of the sweep)
-const BLUE = [158, 197, 255]
+const FRESH = 0.04 // a pixel that just landed is still white this long (of the sweep)
+// The particles' own pixels (particles/render/canvas.js): their colours, and how much of a cell they fill.
+const PARTICLE = { ...PARTICLE_COLORS, size: 0.84 }
+const BOXES = 9 // recognition boxes at a time, at most
 // Where the dashed window sits, from the solid frame: 106 px right, 92 px up.
 const WINDOW = { x: 105.94 / 375.2, y: -91.54 / 375.2 } // of the frame's size
 const SCRAMBLE = '#%&*+-/0123456789<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ' // what typed text flickers through
@@ -93,6 +97,7 @@ export function MaterialLaser({ materialIds, mode, startedAt, round = 1 }) {
     const window_ = $('.laser__window')
     const solid = $('.laser__solid')
     const percent = $('.laser__percent')
+    const tag = $('.laser__tag')
     const clock = $('.laser__clock')
     const live = {
       col: $('[data-live="col"]'),
@@ -115,10 +120,11 @@ export function MaterialLaser({ materialIds, mode, startedAt, round = 1 }) {
       const shift = k + state.fly
       window_.style.transform = `translate(${WINDOW.x * shift * 100}%, ${WINDOW.y * shift * 100}%)`
       solid.style.opacity = state.solid
-      drawPixels(canvas, grid, state, { x: WINDOW.x * shift, y: WINDOW.y * shift })
+      drawPixels(canvas, grid, state, { x: WINDOW.x * shift, y: WINDOW.y * shift }, t, t > sweep - LEAD && t < lock)
 
       const loaded = Math.round((incoming ? state.at : 1 - state.at) * 100)
       percent.textContent = `${loaded}%`
+      tag.textContent = scanTag(first.label, loaded / 100)
       const moving = t > sweep - LEAD && t < lock
       live.col.textContent = moving ? pad(Math.round((1 - state.at) * (CELLS - 1))) : '07'
       live.row.textContent = moving ? pad(Math.round(state.at * (CELLS - 1))) : '12'
@@ -257,7 +263,9 @@ export function MaterialLaser({ materialIds, mode, startedAt, round = 1 }) {
         <svg className="laser__frame laser__frame--solid" viewBox="0 0 100 100" preserveAspectRatio="none">
           <rect x="0" y="0" width="100" height="100" pathLength="1" />
         </svg>
-        <div className="laser__window" />
+        <div className="laser__window">
+          <span className="laser__tag" />
+        </div>
         {TICKS.map(([text, left, top, liveKey]) => (
           <span key={text} className="laser__tick" data-live={liveKey} style={{ left: `${left / 16}rem`, top: `${top / 16}rem` }}>
             {text}
@@ -328,32 +336,20 @@ function scramble(text, progress, t) {
 
 // Every pixel of the frame: its colour (the material's texture, very small;
 // with several materials each gets its own columns) and the moment of the
-// sweep it lands at (0…1): first the top-right corner, last the bottom-left
-// one, with a ragged edge.
+// sweep it lands at (0…1): the front both screens share (config/laser.js),
+// from the top-right corner to the bottom-left one, with a ragged edge.
 function makeGrid(materials) {
-  const colours = materials.map((material) => {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = CELLS
-    const ctx = canvas.getContext('2d')
-    if (material.pattern) ctx.drawImage(getPatternCanvas(material), 0, 0, CELLS, CELLS)
-    else {
-      ctx.fillStyle = material.row.color
-      ctx.fillRect(0, 0, CELLS, CELLS)
-    }
-    return ctx.getImageData(0, 0, CELLS, CELLS).data
-  })
+  const colours = materials.map((material) => materialPixels(material, CELLS))
   const cells = []
   for (let row = 0; row < CELLS; row++) {
     for (let col = 0; col < CELLS; col++) {
-      const data = colours[Math.floor((col * colours.length) / CELLS)]
-      const i = (row * CELLS + col) * 4
-      const corner = (CELLS - 1 - col + row) / (2 * (CELLS - 1)) // 0 top right … 1 bottom left
+      const colour = colours[Math.floor((col * colours.length) / CELLS)](col, row)
       cells.push({
         col,
         row,
         // each pixel a touch lighter or darker, a mosaic as in the design
-        rgb: [data[i], data[i + 1], data[i + 2]].map((v) => Math.min(255, v * (0.86 + chance(col, row, 4) * 0.28))),
-        lands: corner * 0.95 + chance(col, row, 1) * 0.05,
+        rgb: colour.map((v) => Math.min(255, v * (0.86 + chance(col, row, 4) * 0.28))),
+        lands: landsAt(col / (CELLS - 1), row / (CELLS - 1)) * 0.95 + chance(col, row, 1) * 0.05,
         loose: chance(col, row, 2), // which pixels the ghost and the cloud keep
       })
     }
@@ -361,13 +357,16 @@ function makeGrid(materials) {
   return cells
 }
 
-const rgb = ([r, g, b], f = 1) => `rgb(${Math.round(r * f)}, ${Math.round(g * f)}, ${Math.round(b * f)})`
+const rgb = ([r, g, b], a = 1) => `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${a.toFixed(3)})`
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
 
 // The pixels for `state`, with the dashed window at `shift` (of the frame's
-// size, from the frame): landed and inside the window: the material; landed
-// outside it: a dim ghost; not landed yet but close: the dim cloud.
-function drawPixels(canvas, cells, { at, pixels }, shift) {
+// size, from the frame). The particles' language (particles/render/canvas.js):
+// not landed yet but close, the particles breaking up, white and light blue;
+// landed outside the window, still a faint blue particle; landed inside it,
+// the material itself (white for a moment, as it lands). While it loads, the
+// particles' recognition boxes look at it (particles/render/tracker.js).
+function drawPixels(canvas, cells, { at, pixels }, shift, t, scanning) {
   const w = Math.round(canvas.clientWidth * devicePixelRatio)
   const h = Math.round(canvas.clientHeight * devicePixelRatio)
   if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
@@ -380,6 +379,7 @@ function drawPixels(canvas, cells, { at, pixels }, shift) {
   const left = shift.x * CELLS
   const top = shift.y * CELLS
   const inside = (col, row) => col >= left - 0.5 && col < left + CELLS - 0.5 && row >= top - 0.5 && row < top + CELLS - 0.5
+  const loaded = (c) => c.lands <= at && inside(c.col, c.row)
 
   for (const { col, row, rgb: colour, lands, loose } of cells) {
     const ahead = lands - at // > 0: not landed yet
@@ -388,19 +388,41 @@ function drawPixels(canvas, cells, { at, pixels }, shift) {
     if (ahead <= 0) {
       if (inside(col, row)) {
         const fresh = -ahead < FRESH ? 1 + ahead / FRESH : 0
-        fill = rgb(mix(colour, BLUE, fresh * 0.35))
+        fill = rgb(mix(colour, PARTICLE.white, fresh * 0.7))
       } else {
         if (loose < 0.55) continue
-        fill = rgb(colour, 0.38)
+        fill = rgb(PARTICLE.blue, 0.3)
+        size = PARTICLE.size
       }
     } else {
-      if (ahead > CLOUD || loose > 0.55 * (1 - ahead / CLOUD)) continue
-      fill = rgb(colour, 0.38)
-      size = 0.8
+      // as the particles break up ahead of their laser: fewer and smaller, the last ones blue
+      const far = ahead / CLOUD
+      if (far > 1 || loose < far) continue
+      fill = loose > 0.7 ? rgb(PARTICLE.blue, 0.85 * (1 - far)) : rgb(PARTICLE.white, 0.9 * (1 - far))
+      size = PARTICLE.size * (1 - far * 0.5)
     }
     const s = cell * size
     ctx.fillStyle = fill
     ctx.fillRect(Math.floor(col * cell + (cell - s) / 2), Math.floor(row * cell + (cell - s) / 2), Math.ceil(s), Math.ceil(s))
   }
+
+  if (scanning) drawBoxes(ctx, cells, loaded, cell, w / 375.2, t)
   ctx.globalAlpha = 1
+}
+
+// A few recognition boxes on the material as it loads, the particles' small
+// and medium ones: each stays a moment on a loaded pixel, then looks again.
+function drawBoxes(ctx, cells, loaded, cell, u, t) {
+  for (let n = 0; n < BOXES; n++) {
+    const medium = n >= BOXES - 3
+    const life = 0.35 + chance(n, 0, 5) * 0.5
+    const step = Math.floor(t / life + chance(n, 1, 5))
+    const pick = cells[Math.floor(chance(n, step, 6) * cells.length)]
+    if (!loaded(pick)) continue
+    const age = t - (step - chance(n, 1, 5)) * life
+    if (age < 0.24 && Math.floor(age / 0.06) % 2) continue // it flickers on, as theirs do
+    const size = medium ? 3 + Math.floor(chance(n, step, 7) * 3) : 1 + Math.floor(chance(n, step, 7) * 2)
+    const kind = medium ? KINDS.medium : KINDS.small
+    drawBox(ctx, (pick.col - Math.floor(size / 2)) * cell, (pick.row - Math.floor(size / 2)) * cell, size * cell, size * cell, kind, u)
+  }
 }
