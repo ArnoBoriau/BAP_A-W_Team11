@@ -165,7 +165,7 @@ export function PresenceTile() {
         <Cuts />
         <figcaption className="tile__label">
           {live && <span className="tile__live" aria-label="Live" />}
-          {computer ? 'Computer' : 'Other hall'}
+          {computer ? 'Computer' : 'The other side'}
         </figcaption>
       </figure>
     </section>

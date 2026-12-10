@@ -5,9 +5,9 @@
 // you choose; after they've placed it, you see what they did (ui/Interlude.jsx).
 // Little text: one small line, one title, the cards.
 //
-//   material phase → choose PICKS, then "Send to hall X"
+//   material phase → choose PICKS, then "Send to the other side"
 //   place phase    → the laser takes it away (MaterialLaser.jsx), then
-//                    "Your material is on its way", while they design
+//                    "Your material is on its way", while they place it
 //
 // Built for the full screen (1920 × 1080, or a 4K TV: the sizes are in rem and
 // the root size follows the screen, see index.css). Three rows: a header as
@@ -63,9 +63,7 @@ function Picker() {
     <>
       <header className="give__head">
         <span className="give__eyebrow">Your turn</span>
-        <h2 className="give__title">
-          What would you give them?
-        </h2>
+        <h2 className="give__title">Which material will you send to the other side?</h2>
       </header>
 
       <div className="give__grid give__grid--offer">
@@ -99,12 +97,12 @@ function Picker() {
 
       <footer className="give__bar">
         <button type="button" className="primary primary--action give__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
-          {full ? 'Send it to them' : `Choose ${materialsWord(needed)}`}
+          {full ? 'Send to the other side' : `Choose ${materialsWord(needed)}`}
         </button>
         <div className="give__picked" aria-live="polite">
           {!single && (
             <span className="give__count">
-              {chosen.length} of {needed} selected
+              {chosen.length} of {needed} chosen
             </span>
           )}
           <Controls for="picker" />
@@ -123,7 +121,7 @@ function Sent() {
         <div className="sent" role="status">
           <span className="give__eyebrow">Sent</span>
           <h2 className="give__title">{one ? 'Your material is on its way' : 'Your materials are on their way'}</h2>
-          <p className="give__lead">Curious where they’ll put it?</p>
+          <p className="give__lead">Where will they place it?</p>
           <span className="waiting__dots" aria-hidden="true">
             <i />
             <i />

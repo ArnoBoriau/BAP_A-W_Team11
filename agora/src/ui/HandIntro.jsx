@@ -3,11 +3,11 @@
 // shows, one by one, what your hand can do. One title each, in this order
 // (the designers asked to keep it):
 //
-//   Move your hands            the hand follows your own hand, live
-//   Pinch to select            thumb and index tap together, twice
-//   Pinch and drag to rotate   pinched, it sweeps left and right
-//   Move closer to zoom        it comes towards you and back
-//   Fist to drag               it closes and moves
+//   Move your hand                 the hand follows your own hand, live
+//   Pinch to choose                thumb and index tap together, twice
+//   Pinch and move to turn around  pinched, it sweeps left and right
+//   Come closer to look closer     it comes towards you and back
+//   Make a fist to move along      it closes and moves
 //
 // It only starts once the camera sees their hand: "Raise your hand" waits until
 // then, so we know they're paying attention. (A click starts it too, for testing
@@ -120,7 +120,7 @@ function Sequence({ onDone }) {
     <div ref={root} className="hand-intro" role="status">
       <canvas ref={canvas} className="hand-intro__hand" aria-hidden="true" />
       <div className="hand-intro__titles">
-        <h2 className="hand-intro__title">Raise your hand</h2>
+        <h2 className="hand-intro__title">Raise a hand to step in</h2>
         {STEPS.map((step) => (
           <h2 key={step.id} className="hand-intro__title">
             {step.title}

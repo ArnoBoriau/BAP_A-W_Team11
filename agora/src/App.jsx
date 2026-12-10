@@ -9,7 +9,7 @@
 // The flow, per hall (as in the designer's wireframes):
 //   waiting for the other hall → "Hall B has joined!" + how a round works
 //   giver:  choose 3 materials → send → "on their way" → see what the other
-//           hall changed → "your turn to design"
+//           hall changed → "Now you place what they send"
 //   placer: the house, waiting for materials → "materials have arrived" →
 //           pick one + a part → apply → "your turn to choose materials"
 // Each turn the two screens are different: the giver gets a full-screen

@@ -1,12 +1,14 @@
 // The placer's screen, laid over the room (Figma, BAP - Design, "Process"
-// 788:1160: "It's your turn to design"). The house fills the screen; around
+// 788:1160). The house fills the screen; around
 // it, a HUD with only what matters:
 //
-//   bottom left      → the title, big, a dashed rule over it and a ruler under it
+//   bottom left      → the title, big, a dashed rule over it and a ruler under it:
+//                      "Where will you place it?", or while the material is on
+//                      its way, "Take a look around the house"
 //   right, centred   → the material you got: its texture, name and a small line
 //                      (several: choose one)
 //   bottom, centred  → Confirm; while the material is on its way, the status
-//                      bar "Waiting for materials from the other hall" instead
+//                      bar "Waiting for the other side to choose" instead
 //   bottom right     → how to move around (Controls.jsx)
 //   left, centred    → the floor buttons (FloorButtons.jsx, from App.jsx)
 //
@@ -28,13 +30,13 @@ import statusRuler from '../assets/hud/status-ruler.svg'
 export function PlacePanel({ selection }) {
   const { game } = useGame()
   if (isFinished(game)) {
-    return <Title text="Together you finished this house. A new one is starting next door" />
+    return <Title text={"Together you built this house.\nNext door awaits"} />
   }
 
   const placing = game.phase === 'place'
   return (
     <>
-      <Title text={"It’s your\nturn to design"} />
+      <Title text={placing ? 'Where will you\nplace it?' : 'Take a look\naround the house'} />
       {placing && <Materials selection={selection} />}
       <div className="place__action">{placing ? <Confirm selection={selection} /> : <Waiting />}</div>
       <Controls for="house" />
@@ -120,7 +122,7 @@ function Title({ text }) {
 function Waiting() {
   return (
     <p className="place__waiting" role="status" style={{ backgroundImage: `url("${statusBg}")` }}>
-      Waiting for materials from the other hall
+      Waiting for the other side to choose
       <span className="waiting__dots" aria-hidden="true">
         <i />
         <i />

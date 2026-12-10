@@ -6,7 +6,7 @@
 //           "4 GESTURES" over it, a numbered row per gesture with dashes
 //           under it, thin rules between.
 //   picker  the giver's picker, in the row under the cards (GiveScreen.jsx):
-//           just "Pinch • select", in the earlier rounded style (node 650:510).
+//           just "Pinch • choose", in the earlier rounded style (node 650:510).
 //
 // The icons are the designers' (src/assets/gestures, src/assets/hud).
 
@@ -29,12 +29,12 @@ import rule from '../assets/hud/controls-rule.svg'
 
 const ROWS = {
   house: [
-    ['pinch', 'Pinch', 'select'],
-    ['drag', 'Pinch + move', 'rotate'],
-    ['zoom', 'Move closer', 'zoom'], // the hand nearer to the camera (hands/config.js HANDS.zoom)
-    ['fist', 'Fist + move', 'drag'],
+    ['pinch', 'Pinch', 'choose'],
+    ['drag', 'Pinch + move', 'turn'],
+    ['zoom', 'Come closer', 'zoom'], // the hand nearer to the camera (hands/config.js HANDS.zoom)
+    ['fist', 'Fist + move', 'move'],
   ],
-  picker: [['pinch', 'Pinch', 'select']],
+  picker: [['pinch', 'Pinch', 'choose']],
 }
 
 // for: 'house' | 'picker'
@@ -62,7 +62,7 @@ function HouseControls() {
       <img className="hud-controls__brackets" src={brackets} alt="" />
       <img className="hud-controls__frame" src={frame} alt="" />
       <span className="hud-controls__caption" aria-hidden="true">
-        Controls
+        Your hand
       </span>
       <span className="hud-controls__caption hud-controls__caption--count" aria-hidden="true">
         {rows.length} gestures
