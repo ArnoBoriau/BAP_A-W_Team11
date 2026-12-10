@@ -10,11 +10,11 @@ import { handInput } from '../hands/handTracker'
 import { BONES, FINGERTIPS, handPoints } from './handPoses'
 
 export const STEPS = [
-  { id: 'live', title: 'Move your hands' },
-  { id: 'pinch', title: 'Pinch to select' },
-  { id: 'drag', title: 'Pinch and drag to rotate' },
-  { id: 'zoom', title: 'Move closer to zoom' },
-  { id: 'fist', title: 'Fist to drag' },
+  { id: 'live', title: 'Move your hand' },
+  { id: 'pinch', title: 'Pinch to choose' },
+  { id: 'drag', title: 'Pinch and move to turn around' },
+  { id: 'zoom', title: 'Come closer to look closer' },
+  { id: 'fist', title: 'Make a fist to move along' },
 ]
 
 // The pace: calm, for people who have never used their hands like this.

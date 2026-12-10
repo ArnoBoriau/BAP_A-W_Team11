@@ -1,12 +1,15 @@
 // The placer's screen, laid over the room (Figma, BAP - Design, "Process"
-// 788:1160: "It's your turn to design"). The house fills the screen; around
+// 788:1160). The house fills the screen; around
 // it, a HUD with only what matters:
 //
-//   bottom left      → the title, big, a dashed rule over it and a ruler under it
+//   bottom left      → the title, big, a dashed rule over it and a ruler under it:
+//                      "Where will you place it?", or while the material is on
+//                      its way, "Take a look around the house"
 //   right, centred   → the material you got: its texture, name and a small line
 //                      (several: choose one)
-//   bottom, centred  → Confirm; while the material is on its way, the status
-//                      bar "Waiting for materials from the other hall" instead
+//   bottom, centred  → Confirm (while the material is on its way: the status
+//                      bar, WaitingBar below, drawn by App.jsx so it's there
+//                      during the reveal already)
 //   bottom right     → how to move around (Controls.jsx)
 //   left, centred    → the floor buttons (FloorButtons.jsx, from App.jsx)
 //
@@ -28,15 +31,19 @@ import statusRuler from '../assets/hud/status-ruler.svg'
 export function PlacePanel({ selection }) {
   const { game } = useGame()
   if (isFinished(game)) {
-    return <Title text="Together you finished this house. A new one is starting next door" />
+    return <Title text={"Together you built this house.\nNext door awaits"} />
   }
 
   const placing = game.phase === 'place'
   return (
     <>
-      <Title text={"It’s your\nturn to design"} />
+      <Title text={placing ? 'Where will you\nplace it?' : 'Take a look\naround the house'} />
       {placing && <Materials selection={selection} />}
-      <div className="place__action">{placing ? <Confirm selection={selection} /> : <Waiting />}</div>
+      {placing && (
+        <div className="place__action">
+          <Confirm selection={selection} />
+        </div>
+      )}
       <Controls for="house" />
     </>
   )
@@ -116,11 +123,23 @@ function Title({ text }) {
   )
 }
 
-// The status bar: cut corners, a light blue line, a ruler under it.
+// Waiting on the other side to choose: the status bar (cut corners, a light
+// blue line, a ruler under it), big in the middle of the screen so nobody
+// misses it. It comes with the reveal of your last material (ui/Interlude.jsx),
+// lower then so the placement in the middle stays visible, and glides up to
+// the middle when the reveal ends.
+export function WaitingBar({ reveal }) {
+  return (
+    <div className="place__action place__action--waiting" data-reveal={reveal}>
+      <Waiting />
+    </div>
+  )
+}
+
 function Waiting() {
   return (
     <p className="place__waiting" role="status" style={{ backgroundImage: `url("${statusBg}")` }}>
-      Waiting for materials from the other hall
+      Waiting for the other side to choose
       <span className="waiting__dots" aria-hidden="true">
         <i />
         <i />

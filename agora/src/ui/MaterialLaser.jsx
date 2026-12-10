@@ -272,9 +272,9 @@ export function MaterialLaser({ materialIds, mode, startedAt, round = 1 }) {
           </span>
         ))}
         <div className="laser__readout">
-          <span>{incoming ? 'Loading material' : 'Sending material'}</span>
+          <span>{incoming ? 'Receiving material' : 'Sending material'}</span>
           <strong className="laser__percent">0%</strong>
-          <span className="laser__loaded">{incoming ? 'Locked' : 'Delivered'}</span>
+          <span className="laser__loaded">{incoming ? 'Arrived' : 'Delivered'}</span>
         </div>
       </div>
     </div>
