@@ -21,6 +21,7 @@ import { MATERIALS_BY_ID } from '../../config/materials.js'
 import { materialPixels } from '../../textures/pixels.js'
 import { ROWS, createSwarm } from './swarm.js'
 import { COLOR as BOX_COLOR, KINDS, createTracker, drawBox } from './tracker.js'
+import { PIXEL_RATIO } from '../../pixelRatio'
 
 export const COLORS = { bg: '#0e1111', white: [255, 255, 255], blue: [158, 197, 255] }
 const LEVELS = 6 // brightness steps: one path each, much faster than one per pixel
@@ -53,7 +54,7 @@ export function createRenderer(canvas) {
   let laser = null // see swoosh(); x in pixels of the grid
 
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2)
+    const dpr = PIXEL_RATIO
     W = innerWidth
     H = innerHeight
     canvas.width = Math.round(W * dpr)

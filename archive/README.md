@@ -2,7 +2,7 @@
 
 The website for after ARCHITECT@WORK: a street of all the houses people built together. Walk past them
 (scroll, drag or ← →) and click one to visit it: turn it
-around, go through its floors, click a part to see who chose it, and watch it being built again.
+around, go through its floors, click a part to see who chose it, walk through it, or go down its history.
 
 ```
 agora (the game) ──► its dev server ──► Supabase ──► archive (this site)
@@ -55,6 +55,11 @@ seconds a house). After the last house it fades back to the first. Any touch, sc
 To start it right away (a big screen, or to try it out), add `?tour` to the address:
 `http://localhost:5173/?tour#/`. Then it begins after a second, and comes back a second after
 someone stops touching it.
+
+On a house's own page, **Walk through the house** takes that same walk through only that house. Its
+**History** lists every material placed, first to last: pick one and the camera goes and stands in
+front of that wall, floor or piece of furniture, with the house as it was right then (where to stand
+for each part is in `src/scene/spots.js`). Escape, the house button or **The whole house** go back.
 
 ## The QR code
 

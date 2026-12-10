@@ -23,6 +23,7 @@ import { useEffect, useRef } from 'react'
 import { particleMaterial } from '../particles/catalogue'
 import { findVersion } from '../particles/data/materials'
 import { toSettings } from '../particles/data/characteristics'
+import { PIXEL_RATIO } from '../pixelRatio'
 
 const LINE = 'rgba(59, 91, 224, 0.85)'
 const CLUSTERS = 46 // on a 1920 × 1080 screen at the default density; scales with the area
@@ -107,7 +108,7 @@ export function Constellation({ active = true, materialId = null }) {
     let clusters = []
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = PIXEL_RATIO
       w = el.clientWidth
       h = el.clientHeight
       el.width = Math.round(w * dpr)

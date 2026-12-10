@@ -13,17 +13,17 @@ import { Room } from './Room'
 import { CameraRig } from './CameraRig'
 import { HandControls } from './HandControls'
 import { ShadowsOnDemand } from './shadows'
+import { PIXEL_RATIO } from '../pixelRatio'
 
 // The A@W black box: the house is a model standing in a dark room.
 const BACKGROUND = '#0e1111'
 const SHADOW_REACH = Math.max(FOOTPRINT.width, FOOTPRINT.depth) / 2 + 4 // metres around the centre
 
-// Sharpness (device pixel ratio): fixed, at most 1.5. 2 on a retina screen or
-// a 4K TV is a full 3840 × 2160 render, for little you can see on a soft, lit
-// model. Fixed, not adaptive: changing it resizes the canvas, a hitch each time.
-// ?dpr=2 (or 1) in the URL to try another one on the real setup.
+// Sharpness (device pixel ratio): PIXEL_RATIO (1, no retina), fixed: changing
+// it resizes the canvas, a hitch each time. ?dpr=2 in the URL to try another
+// one on the real setup.
 const DPR_PARAM = Number(new URLSearchParams(location.search).get('dpr'))
-const DPR = DPR_PARAM > 0 ? DPR_PARAM : Math.min(1.5, window.devicePixelRatio || 1)
+const DPR = DPR_PARAM > 0 ? DPR_PARAM : PIXEL_RATIO
 const IDLE_MS = 500 // behind the waiting screen: a frame now and then keeps the house warm
 
 // sidePanel: the room is centred in the space next to the player's side panel
