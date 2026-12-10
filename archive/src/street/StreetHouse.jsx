@@ -2,6 +2,9 @@
 // (house/scene/Room.jsx), but there are many, so it's drawn in fewer pieces: one
 // mesh per material for the building. Furniture is most of the model, so every
 // house shares that. Nothing folds and nothing is picked.
+//   step   given: the house after that many moves, being built again (the tour
+//          on the street). Then one mesh per surface, shared by every house,
+//          so a move only swaps a material.
 
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -22,11 +25,12 @@ const BURIED = -9 // metres: a new house starts below the ground
 const risen = new Set() // the numbers that did: only once, not every time you walk past
 const RISE = 1.1 // higher = it rises faster
 
-export function StreetHouse({ house, rising, ...groupProps }) {
+export function StreetHouse({ house, rising, step, ...groupProps }) {
   const model = useHouseModel()
   const scenery = sceneryOf(model)
   const meshes = useMemo(() => build(house, model), [house, model])
   useEffect(() => () => meshes.forEach((m) => m.own && m.geometry.dispose()), [meshes])
+  const replay = useMemo(() => (step == null ? null : piecesAt(house, model, step)), [house, model, step])
 
   // A new house comes up out of the ground.
   const ref = useRef()
@@ -45,7 +49,7 @@ export function StreetHouse({ house, rising, ...groupProps }) {
   return (
     <group {...groupProps} dispose={null}>
       <group ref={ref}>
-        {meshes.map(({ id, definition, geometry, mirror }) =>
+        {(replay ?? meshes).map(({ id, definition, geometry, mirror }) =>
           mirror ? (
             <Mirror key={`${id}-${definition.id}`} definition={definition} geometry={geometry} surface={mirror} settled={settled} />
           ) : (
@@ -79,6 +83,17 @@ function build(house, model) {
     if (geometries.length) meshes.push({ id: `all-${definition.id}`, definition, geometry: merge(geometries), own: true })
   }
   return meshes
+}
+
+// The house after `step` moves, a mesh per surface. A mirror is only shiny
+// here: it reflects once the house is finished again.
+function piecesAt(house, model, step) {
+  const { config, glazing } = houseAt(house, step)
+  return SURFACES.filter((surface) => geometriesOf(model, surface).length).map((surface) => ({
+    id: surface.id,
+    definition: materialOf(glazing[surface.id] ?? config[surface.id]),
+    geometry: geometryOf(model, surface),
+  }))
 }
 
 const geometriesOf = (model, surface) => surface.parts.filter((p) => model.has(p.mesh)).map((p) => model.get(p.mesh))

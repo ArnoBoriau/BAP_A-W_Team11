@@ -13,6 +13,7 @@ import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { useSurfaceMaterial } from './useSurfaceMaterial'
 import { MirrorProbe } from './MirrorProbe'
+import { MOVED, markMoving } from './shadows'
 import { SceneryParts } from './Scenery'
 import { outlineEdges } from './plasterMaterial'
 import { BLOCK, raycastIf } from './pointer'
@@ -170,7 +171,9 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
   useFrame(({ camera }, delta) => {
     if (!fold || !foldRef.current) return
     const target = foldTarget(fold, level, focusRoomId, camera)
-    foldRef.current.scale.y = THREE.MathUtils.damp(foldRef.current.scale.y, target, 8, delta)
+    const before = foldRef.current.scale.y
+    foldRef.current.scale.y = THREE.MathUtils.damp(before, target, 8, delta)
+    if (Math.abs(foldRef.current.scale.y - before) > MOVED) markMoving() // it folds: so do its shadows
   })
 
   return (

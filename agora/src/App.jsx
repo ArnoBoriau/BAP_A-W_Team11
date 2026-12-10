@@ -9,7 +9,7 @@
 // The flow, per hall (as in the designer's wireframes):
 //   waiting for the other hall → "Hall B has joined!" + how a round works
 //   giver:  choose 3 materials → send → "on their way" → see what the other
-//           hall changed → "your turn to design"
+//           hall changed → "Now you place what they send"
 //   placer: the house, waiting for materials → "materials have arrived" →
 //           pick one + a part → apply → "your turn to choose materials"
 // Each turn the two screens are different: the giver gets a full-screen
@@ -23,7 +23,7 @@ import { SURFACES_BY_ID, viewOf } from './config/room'
 import { GameProvider } from './state/GameState'
 import { RoomScene } from './scene/RoomScene'
 import { GiveScreen } from './ui/GiveScreen'
-import { PlacePanel } from './ui/PlacePanel'
+import { PlacePanel, WaitingBar } from './ui/PlacePanel'
 import { FloorButtons } from './ui/FloorButtons'
 import { PresenceTile } from './ui/PresenceTile'
 import { Launcher } from './ui/Launcher'
@@ -37,6 +37,8 @@ import { Notices } from './ui/Notices'
 import { HandInput } from './hands/HandInput'
 import { LoadingScreen } from './ui/LoadingScreen'
 import { HandIntro } from './ui/HandIntro'
+import { PerfMeter } from './ui/PerfMeter'
+import { HandReminder } from './ui/HandReminder'
 
 const HINT_AFTER_MS = 12000 // nothing picked this long: the empty parts pulse
 
@@ -44,6 +46,7 @@ const params = new URLSearchParams(location.search)
 const player = params.get('player')?.toUpperCase()
 const screen = params.get('screen')
 const side = params.get('side')?.toUpperCase() === 'B' ? 'B' : 'A'
+const PERF = params.has('perf') // the readout of ui/PerfMeter.jsx
 
 export default function App() {
   if (screen === 'particles') return <ParticlesScreen side={side} />
@@ -65,6 +68,9 @@ function PlayerScreen({ player }) {
   // Once the house is finished, both see it. While revealing what the other
   // hall did with your materials, you see the room too.
   const giving = !finished && role === 'giver' && step !== 'reveal'
+  // Designing next, but the other hall is still choosing: say so, from the
+  // reveal on (not only once it's over).
+  const awaiting = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch'
 
   // What the placer is trying: one of the materials they got, and a place for
   // it. Local until they apply it, and only for this turn (tied to the round,
@@ -152,6 +158,7 @@ function PlayerScreen({ player }) {
       <div className="viewport" inert={!lookable || giving} hidden={giving}>
         <RoomScene
           active={!giving}
+          idle={!playing}
           config={house.config}
           glazing={house.glazing}
           selectedId={step === 'reveal' ? game.lastMove.surfaceId : selectedId}
@@ -175,12 +182,15 @@ function PlayerScreen({ player }) {
         </div>
       )}
       <Interlude step={step} />
+      {awaiting && <WaitingBar reveal={step === 'reveal'} />}
       <Notices placing={placing} />
       <WaitingScreen />
+      <HandReminder active={live} />
       <HandIntro />
       <PresenceTile />
       <HandInput />
       <LoadingScreen />
+      {PERF && <PerfMeter />}
     </main>
   )
 }

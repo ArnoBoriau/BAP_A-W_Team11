@@ -9,7 +9,7 @@
 //
 // Zoom is absolute (see hands/config.js → zoom): at the home hand size the
 // camera stands where CameraRig framed it (scene/framing.js); nearer or further
-// zooms from there. While a hand is in view it sets the distance, so the
+// zooms from there, in towards the hand cursor and back out the way it came. While a hand is in view it sets the distance, so the
 // mouse wheel only zooms with no hand in view. When the hand leaves, the
 // camera stays where it was.
 //
@@ -21,18 +21,13 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { HANDS } from '../hands/config'
 import { handHover, handInput, onHandEvent } from '../hands/handTracker'
-import { OUTSIDE } from '../config/room'
-import { MAX_DISTANCE, MIN_DISTANCE, framing } from './framing'
+import { BOUNDS, MAX_DISTANCE, MIN_DISTANCE, framing } from './framing'
 
 const raycaster = new THREE.Raycaster()
 const ndc = new THREE.Vector2()
 const target = new THREE.Vector3()
-// How far the point the camera looks at may be panned past the house (metres).
-const PAN_MARGIN = 3
-const PAN_BOUNDS = new THREE.Box3(
-  new THREE.Vector3(OUTSIDE.x[0] - PAN_MARGIN, 0, OUTSIDE.z[0] - PAN_MARGIN),
-  new THREE.Vector3(OUTSIDE.x[1] + PAN_MARGIN, OUTSIDE.eyeY + 8, OUTSIDE.z[1] + PAN_MARGIN),
-)
+const now = new THREE.Vector3()
+const shift = new THREE.Vector3()
 
 export function HandControls({ onSelect }) {
   const three = useThree()
@@ -48,7 +43,9 @@ export function HandControls({ onSelect }) {
     up: new THREE.Vector3(),
     smoothTime: undefined,
   })
-  const zoom = useRef({ active: false, distance: 0 })
+  // moving: really zooming (not just the hand's wobble). shift: how far zooming
+  // in to the cursor has moved the view from where CameraRig put it.
+  const zoom = useRef({ active: false, distance: 0, moving: false, shift: new THREE.Vector3(), framed: 0 })
 
   useEffect(
     () =>
@@ -77,11 +74,21 @@ export function HandControls({ onSelect }) {
     // another room. Starts from wherever the camera is, so nothing jumps
     // when the hand comes in.
     const z = zoom.current
+    if (z.framed !== framing.n) {
+      z.framed = framing.n
+      z.shift.set(0, 0, 0)
+    }
     if (usable && handInput.present && handInput.size > 0 && framing.distance) {
       if (!z.active) z.distance = controls.distance
       z.active = true
       const wanted = distanceForSize(handInput.size, framing.distance)
-      z.distance += (wanted - z.distance) * (1 - Math.exp(-delta / HANDS.zoom.smoothTime))
+      const off = Math.abs(wanted / z.distance - 1)
+      z.moving = off > (z.moving ? HANDS.zoom.stop : HANDS.zoom.start)
+      if (z.moving) {
+        const before = z.distance
+        z.distance += (wanted - z.distance) * (1 - Math.exp(-delta / HANDS.zoom.smoothTime))
+        if (pointing) zoomToCursor(z, before, three, controls)
+      }
       controls.dollyTo(z.distance, false)
     } else {
       z.active = false
@@ -115,7 +122,7 @@ export function HandControls({ onSelect }) {
         .copy(s.target)
         .addScaledVector(s.right, -(x - g.start.x) * k * HANDS.panSpeed)
         .addScaledVector(s.up, (y - g.start.y) * k * HANDS.panSpeed)
-        .clamp(PAN_BOUNDS.min, PAN_BOUNDS.max)
+        .clamp(BOUNDS.min, BOUNDS.max)
       controls.moveTo(target.x, target.y, target.z, true)
     }
 
@@ -127,6 +134,37 @@ export function HandControls({ onSelect }) {
   })
 
   return null
+}
+
+// The zoom went from `before` to z.distance: move the view along, so what's under
+// the hand cursor stays there. Zooming out takes the same way back, so at the
+// home hand size you're where CameraRig put you (plus what you panned yourself).
+function zoomToCursor(z, before, { camera, gl }, controls) {
+  controls.getTarget(target)
+  controls.getTarget(now, false)
+  if (target.distanceToSquared(now) > 1e-4) return // still gliding somewhere: leave it
+  const home = framing.distance * HANDS.zoom.homeDistance
+  const from = Math.min(before, home)
+  const to = Math.min(z.distance, home)
+  const { x, y } = handInput.cursor
+
+  if (to < from) {
+    if (document.elementFromPoint(x, y) !== gl.domElement) return // on a button: straight in
+    // the cursor, on the plane the camera looks at
+    const rect = gl.domElement.getBoundingClientRect()
+    const height = from * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)
+    const right = (((x - rect.left) / rect.width) * 2 - 1) * height * camera.aspect
+    const up = -(((y - rect.top) / rect.height) * 2 - 1) * height
+    shift.setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(right)
+    shift.addScaledVector(now.setFromMatrixColumn(camera.matrixWorld, 1), up)
+    shift.multiplyScalar(1 - to / from)
+  } else if (from < home) shift.copy(z.shift).multiplyScalar((home - to) / (home - from) - 1)
+  else return
+
+  now.copy(target)
+  target.add(shift).clamp(BOUNDS.min, BOUNDS.max)
+  z.shift.add(target).sub(now)
+  controls.moveTo(target.x, target.y, target.z, false)
 }
 
 // Hand size → camera distance, from the distance CameraRig framed. Apparent

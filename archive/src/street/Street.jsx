@@ -3,6 +3,9 @@
 // drag, swipe or ← →; click a house to visit it.
 // A house built while you watch comes up out of the ground on the empty plot. If
 // you're at the end of the street, you walk along to it.
+// Left alone for a while, the street shows itself: the camera walks from house
+// to house, and each one is built again, move by move, as it gets there. Any
+// touch, scroll or key and you're walking yourself again.
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
@@ -10,6 +13,8 @@ import { Edges } from '@react-three/drei'
 import * as THREE from 'three'
 import { DPR, HANDHELD } from '../device'
 import { dateOf, timeOf } from '../data/houses'
+import { Strip } from '../ui/Strip'
+import { useIdle } from '../useIdle'
 import { FOOTPRINT } from '../house/config/room'
 import { Reflections } from '../scene/HouseScene'
 import { Opened } from '../scene/Opened'
@@ -24,6 +29,15 @@ const FLICK = 30 // px: any swipe longer than this goes at least to the next hou
 const CLICK = 6 // px: moved less than this, it's a click
 const GLIDE = 4 // higher = the camera follows faster
 const SHADOW_REACH = LOT * 2.4
+
+// The tour, when nobody's there
+const IDLE_MS = 20000 // left alone this long, it starts
+const TOUR_GLIDE = 1.4 // slower than walking yourself
+const ARRIVE_MS = 1600 // the camera getting to the house, before it's built
+const BUILD_MS = 7000 // the whole house being built, about
+const MOVE_MS = [45, 220] // min, max per move
+const HOLD_MS = 4000 // the finished house, before the next one
+const CUT_MS = 500 // the end of the street: fade out, back to the first house
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const visit = (house) => (location.hash = `#/${house.number}`)
@@ -66,6 +80,39 @@ export function Street({ houses }) {
   useEffect(() => {
     place.number = houses[focus].number
   }, [houses, focus])
+
+  // The tour. `step`: how far the house you're at is built again; null: all.
+  const touring = useIdle(IDLE_MS) && !still.matches
+  const [step, setStep] = useState(null)
+  const [cut, setCut] = useState(false)
+  useEffect(() => {
+    walk.current.glide = touring ? TOUR_GLIDE : GLIDE
+    if (!touring) return
+    const total = houses[focus].moves.length
+    const pace = THREE.MathUtils.clamp(BUILD_MS / total, ...MOVE_MS)
+    let timer
+    const later = (fn, ms) => (timer = setTimeout(fn, ms))
+    const build = (n) => {
+      setStep(n)
+      if (n < total) later(() => build(n + 1), n ? pace : ARRIVE_MS)
+      else later(onward, HOLD_MS)
+    }
+    const onward = () => {
+      if (focus < last) return walkTo(houseX(focus + 1))
+      setCut(true)
+      later(() => {
+        walk.current.jumps = (walk.current.jumps ?? 0) + 1 // no gliding past every house
+        walkTo(0)
+        setCut(false)
+      }, CUT_MS)
+    }
+    later(() => build(0), 0)
+    return () => {
+      clearTimeout(timer)
+      setStep(null)
+      setCut(false)
+    }
+  }, [touring, focus, last, houses, walkTo])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -121,7 +168,7 @@ export function Street({ houses }) {
   const house = houses[focus]
   const first = Math.max(0, focus - IN_SIGHT.before)
   return (
-    <main className="street">
+    <main className="street" data-touring={touring} data-cut={cut}>
       <div className="street__stage" ref={stage} {...dragging}>
         <Canvas
           shadows="soft"
@@ -147,7 +194,7 @@ export function Street({ houses }) {
             >
               {/* its own Suspense: a house coming in doesn't blank the street */}
               <Suspense fallback={null}>
-                <StreetHouse house={h} rising={!known.has(h.number) && !still.matches} />
+                <StreetHouse house={h} step={first + i === focus ? step : null} rising={!known.has(h.number) && !still.matches} />
                 <Opened />
               </Suspense>
             </Plot>
@@ -159,6 +206,9 @@ export function Street({ houses }) {
       <header className="street__head">
         <p className="eyebrow">agora. at ARCHITECT@WORK</p>
         <h1>The houses you built together</h1>
+        <p className="street__tour" aria-hidden={!touring}>
+          Touch, scroll or press a key to walk the street yourself
+        </p>
       </header>
 
       <nav className="street__foot" aria-label="Houses">
@@ -169,6 +219,9 @@ export function Street({ houses }) {
           <span className="street__name">House {house.number}</span>
           <span className="street__meta">
             {dateOf(house.startedAt)}, {timeOf(house.startedAt)}
+          </span>
+          <span className="street__progress">
+            <Strip moves={house.moves} step={step ?? house.moves.length} />
           </span>
         </a>
         <button type="button" className="quiet street__step" disabled={focus === last} onClick={() => walkTo(houseX(focus + 1))} aria-label="Next house">
@@ -184,9 +237,12 @@ export function Street({ houses }) {
 function Walker({ walk }) {
   const light = useRef()
   const at = useRef(null) // where the camera is
+  const jumped = useRef(0)
   useFrame(({ camera, size }, delta) => {
-    const { to } = walk.current
-    at.current = at.current === null || still.matches ? to : THREE.MathUtils.damp(at.current, to, GLIDE, delta)
+    const { to, glide = GLIDE, jumps = 0 } = walk.current
+    const jump = at.current === null || still.matches || jumped.current !== jumps
+    jumped.current = jumps
+    at.current = jump ? to : THREE.MathUtils.damp(at.current, to, glide, delta)
     const x = at.current
     const view = viewFrom(x, size.width / size.height)
     camera.position.set(...view.position)

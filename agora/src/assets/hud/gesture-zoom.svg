@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icoon">
+<g id="cut">
+<path d="M14 0H50V36L36 50H0V14L14 0Z" fill="#A5A5A5" fill-opacity="0.2"/>
+<mask id="stroke0_0_69" fill="white">
+<path d="M14 0H50V36L36 50H0V14L14 0Z"/>
+</mask>
+<path d="M14 0H50V36L36 50H0V14L14 0Z" stroke-width="2" stroke="#B2D1FF" mask="url(#stroke0_0_69)"/>
+</g>
+<g id="Frame">
+<path id="Vector" d="M26.8333 23.1667L33.25 16.75M28.6667 16.75H33.25V21.3333M23.1667 26.8333L16.75 33.25M21.3333 33.25H16.75V28.6667" stroke-width="2.16667" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+</g>
+</g>
+</svg>

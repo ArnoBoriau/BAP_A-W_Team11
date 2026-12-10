@@ -13,6 +13,12 @@ export const KEYPOINTS = 17
 
 import { startSilhouette } from './silhouette'
 
+// How often the pose model looks (ms). ml5's own detectStart looks as fast as
+// it can, which takes the GPU away from the 3D house and the hand tracker. The
+// poses only say whether someone is here (presence.js) and draw a smoothed
+// figure (figure.js): 30 a second keeps your own figure in the tile with you.
+const POSE_MS = 33
+
 // The pose model is heavy: load it once per window, even when React's
 // StrictMode mounts the tile twice.
 let modelPromise = null
@@ -31,6 +37,7 @@ export function startTracking({ onPose, onStatus, onImage }) {
   let stopSilhouette = null
   let stream = null
   let model = null
+  let wait = 0 // the pause between two looks
   const video = document.createElement('video')
   video.muted = true
   video.playsInline = true
@@ -66,16 +73,20 @@ export function startTracking({ onPose, onStatus, onImage }) {
     const w = video.videoWidth
     const h = video.videoHeight
     const aspect = w / h
-    model.detectStart(video, (poses) => {
+    // One look, then wait out the rest of POSE_MS, then the next.
+    while (!stopped) {
+      const started = performance.now()
+      const poses = await model.detect(video)
       if (stopped) return
       onPose(toPoints(closest(poses), w, h), aspect)
-    })
+      await new Promise((r) => (wait = setTimeout(r, Math.max(0, POSE_MS - (performance.now() - started)))))
+    }
   })().catch(() => status('blocked'))
 
   return () => {
     stopped = true
+    clearTimeout(wait)
     stopSilhouette?.()
-    model?.detectStop()
     stopTracks(stream)
     video.srcObject = null
   }

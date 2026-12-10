@@ -11,6 +11,7 @@
 // hall's status and why the particles look like this, for testing).
 
 import { useEffect, useRef, useState } from 'react'
+import { laserStart } from '../config/laser'
 import { GAME_CHANNEL } from '../state/game'
 import { createTransport } from '../net/transport'
 import { knowsMaterials } from '../net/materials'
@@ -32,6 +33,7 @@ export function ParticlesScreen({ side }) {
     let game = null // the newest game state seen (both player windows send theirs)
     let preview = null // this side's player's latest unsent pick
     let shown = null // the key of the view on screen
+    let swooshed = null // the last laser that played
 
     function update() {
       if (!game) return
@@ -41,7 +43,9 @@ export function ParticlesScreen({ side }) {
       shown = view.key
       try {
         const recipe = resolve(view.move)
-        renderer.show(recipe, clock)
+        if (view.swoosh && view.swoosh !== swooshed) renderer.swoosh(recipe, view.mode, laserStart(game.sentAt), game.materialIds)
+        else renderer.show(recipe, clock)
+        swooshed = view.swoosh ?? swooshed
         setTrace(explain(recipe))
       } catch (err) {
         console.warn(err.message) // a material or room the particles don't know yet
@@ -110,7 +114,7 @@ export function ParticlesScreen({ side }) {
       </section>
       {!trace && (
         <p className="particles__empty">
-          {link === 'offline' ? "Can't reach the server, retrying…" : 'Waiting for the first choice'}
+          {link === 'offline' ? 'The other side is out of reach, trying again…' : 'Waiting for the first choice'}
         </p>
       )}
     </main>
