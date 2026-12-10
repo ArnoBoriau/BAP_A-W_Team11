@@ -1,6 +1,11 @@
 // The houses, from Supabase (supabase/schema.sql), and what the pages need to
 // know about one:
-//   { number, finished, startedAt, updatedAt, moves: [move] }
+//   { number, shown, finished, startedAt, updatedAt, moves: [move] }
+//   number   the database's: every game saved takes the next one, tests and
+//            hidden houses too, so there are gaps. Its link (#/34): never changes.
+//   shown    what people read, "House 6": its place on the street, counting
+//            only the houses in it (1, 2, 3…, no gaps). Hiding a house moves the
+//            ones after it down one.
 // A house is its moves; what it looks like after some of them is houseAt().
 
 import { AREAS_BY_ID, DEFAULT_ROOM_CONFIG, SURFACES_BY_ID } from '../house/config/room'
@@ -14,12 +19,12 @@ export async function loadHouses() {
   if (supabase) {
     const { data, error } = await houses()
     if (error) throw error
-    return toHouses(data)
+    return numbered(toHouses(data))
   }
   // No keys yet: made-up houses to work with, never on the real site.
   if (import.meta.env.DEV) {
     const { sampleRows } = await import('./sample')
-    return toHouses(sampleRows()).sort((a, b) => a.number - b.number)
+    return numbered(toHouses(sampleRows()).sort((a, b) => a.number - b.number))
   }
   throw new Error('VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are not set')
 }
@@ -34,8 +39,12 @@ export async function refreshHouses(known) {
   const changed = toHouses(data)
   if (!changed.length) return known
   const byNumber = new Map([...known, ...changed].map((h) => [h.number, h]))
-  return [...byNumber.values()].sort((a, b) => a.number - b.number)
+  return numbered([...byNumber.values()].sort((a, b) => a.number - b.number))
 }
+
+// The houses in street order, each with the number people read. A house whose
+// number stays is the same object: the street doesn't build it again.
+const numbered = (houses) => houses.map((house, i) => (house.shown === i + 1 ? house : { ...house, shown: i + 1 }))
 
 const toHouses = (rows) => rows.map(fromRow).filter((house) => house.moves.length)
 
