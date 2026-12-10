@@ -4,7 +4,7 @@
 // glass) with the received material previewed on the selected surface, and which
 // surfaces can be clicked (the ones in this turn's room that material fits).
 
-import { Suspense, useLayoutEffect } from 'react'
+import { Suspense, useEffect, useLayoutEffect } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
@@ -12,25 +12,43 @@ import { FOOTPRINT, SURFACES, SURFACES_BY_ID } from '../config/room'
 import { Room } from './Room'
 import { CameraRig } from './CameraRig'
 import { HandControls } from './HandControls'
+import { ShadowsOnDemand } from './shadows'
 
 // The A@W black box: the house is a model standing in a dark room.
 const BACKGROUND = '#0e1111'
 const SHADOW_REACH = Math.max(FOOTPRINT.width, FOOTPRINT.depth) / 2 + 4 // metres around the centre
 
+// Sharpness (device pixel ratio): fixed, at most 1.5. 2 on a retina screen or
+// a 4K TV is a full 3840 × 2160 render, for little you can see on a soft, lit
+// model. Fixed, not adaptive: changing it resizes the canvas, a hitch each time.
+// ?dpr=2 (or 1) in the URL to try another one on the real setup.
+const DPR_PARAM = Number(new URLSearchParams(location.search).get('dpr'))
+const DPR = DPR_PARAM > 0 ? DPR_PARAM : Math.min(1.5, window.devicePixelRatio || 1)
+const IDLE_MS = 500 // behind the waiting screen: a frame now and then keeps the house warm
+
 // sidePanel: the room is centred in the space next to the player's side panel
 // (off for dev mode, which has no panel).
 // view: { id, n } chosen with the floor buttons (config/room.js VIEWS), or null to follow focusId.
-export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, hint = false, active = true, sidePanel = true }) {
+// active: false = not shown at all (the giver's turn): no frames. idle: hidden
+// behind the waiting screen: a frame every IDLE_MS, so the model, textures and
+// shaders are ready when it opens, without the cost of 60 frames a second.
+export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, hint = false, active = true, idle = false, sidePanel = true }) {
   return (
     <Canvas
-      frameloop={active ? 'always' : 'never'}
+      frameloop={!active ? 'never' : idle ? 'demand' : 'always'}
       shadows="soft"
-      dpr={[1, 2]}
+      dpr={DPR}
       camera={{ position: [14, 12.5, 17], fov: 35 }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping
+        // Glass: what you see through it is the house rendered once more,
+        // every frame. At half the resolution it costs a quarter, and
+        // through frosted, tinted glass the difference doesn't show.
+        gl.transmissionResolutionScale = 0.5
       }}
     >
+      <ShadowsOnDemand />
+      {active && idle && <Idle />}
       <color attach="background" args={[BACKGROUND]} />
       <fog attach="fog" args={[BACKGROUND, 40, 70]} />
 
@@ -56,6 +74,16 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
       {sidePanel && <PanelOffset />}
     </Canvas>
   )
+}
+
+// Idle (frameloop 'demand'): ask for a frame now and then.
+function Idle() {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    const timer = setInterval(invalidate, IDLE_MS)
+    return () => clearInterval(timer)
+  }, [invalidate])
+  return null
 }
 
 // Shift the projection so the room is centred in the free space next to the side panel.

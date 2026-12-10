@@ -32,9 +32,12 @@
 // player's screen: it sends `reset` with a seed, and both player windows
 // start a new house with it (the same seed, so the same first offer).
 //
-// Joining shows a short brief (who joined, how a round works) before the game
-// is playable: `brief`. A handover in the middle of a game doesn't: a short
-// `notice` says what happened and the game carries on.
+// Joining shows a short brief before the game is playable: `brief`, the
+// meeting screen (WaitingScreen.jsx): both cameras big in the middle, who
+// joined, "The game starts in a moment". While the gesture intro plays
+// (`intro`, ui/HandIntro.jsx) the brief waits, so the meeting comes after it.
+// A handover in the middle of a game doesn't: a short `notice` says what
+// happened and the game carries on.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { GAME_CHANNEL, initialGame, reducer, activePlayer, other } from './game'
@@ -45,7 +48,7 @@ import { knowsMaterials } from '../net/materials'
 
 const STALE_MS = 3000
 const FALLBACK_MS = 6000 // alone this long, the computer joins
-const BRIEF_MS = 5000 // "Hall B has joined!" and how a round works
+export const BRIEF_MS = 5000 // the meeting: "The other hall has joined"
 const NOTICE_MS = 4000 // "Hall B left, the computer takes over"
 
 const now = () => new Date().toISOString()
@@ -63,6 +66,7 @@ export function GameProvider({ player, children }) {
   const [computer, setComputer] = useState(false) // the opponent is the computer
   const [brief, setBrief] = useState(null) // null | 'person' | 'computer' | 'arrived': shown before playing
   const [notice, setNotice] = useState(null) // null | 'left' | 'joined': a handover mid-game
+  const [intro, setIntro] = useState(false) // the gesture intro is playing (HandIntro.jsx)
   const [otherComputer, setOtherComputer] = useState(false) // the other window replaced us
   const here = seen || faked
   const channel = useRef(null)
@@ -110,11 +114,13 @@ export function GameProvider({ player, children }) {
     return () => clearTimeout(timer)
   }, [computer, replaced, here, people])
 
+  // The brief counts down once the intro is over.
+  const meeting = !!brief && !intro
   useEffect(() => {
-    if (!brief) return
+    if (!meeting) return
     const timer = setTimeout(() => setBrief(null), BRIEF_MS)
     return () => clearTimeout(timer)
-  }, [brief])
+  }, [meeting, brief])
 
   useEffect(() => {
     if (!notice) return
@@ -238,6 +244,8 @@ export function GameProvider({ player, children }) {
       together, // both players are here (or the computer)
       playing, // together, and the brief is over: the game takes input
       brief,
+      meeting, // the brief shows: both cameras big in the middle
+      setIntro,
       notice,
       meter,
       setSeen,
@@ -247,11 +255,11 @@ export function GameProvider({ player, children }) {
       // This turn's role decides the whole screen: the giver gets the
       // full-screen material picker, the placer gets the room.
       role: game.giver === player ? 'giver' : 'placer',
-      sendMaterials: (materialIds) => dispatch({ type: 'sendMaterials', player, materialIds }),
+      sendMaterials: (materialIds) => dispatch({ type: 'sendMaterials', player, materialIds, at: now() }),
       placeMaterial: (materialId, surfaceId) =>
         dispatch({ type: 'placeMaterial', player, materialId, surfaceId, at: now(), computer: computer ? opponent : null }),
     }),
-    [game, player, opponent, opponentOnline, opponentHere, link, here, computer, replaced, together, playing, brief, notice, meter, toggleFake, preview],
+    [game, player, opponent, opponentOnline, opponentHere, link, here, computer, replaced, together, playing, brief, meeting, notice, meter, toggleFake, preview],
   )
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>

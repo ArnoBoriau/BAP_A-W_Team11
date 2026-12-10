@@ -5,6 +5,7 @@
 // Gestures:
 //   hand in view       move the cursor
 //   pinch + release    tap: press the button / select the part under the cursor
+//   pinch or fist, held still  the same tap, without opening your hand
 //   pinch + drag       orbit the camera
 //   fist + move        pan the camera (grab the house and move it)
 //   hand nearer/further  zoom: the bigger the hand looks to the webcam, the
@@ -48,7 +49,7 @@ export const handInput = {
   stats: { fps: 0, inferenceMs: 0 },
   // Current gesture: none | pinch (may become a tap) | drag | grab (a fist). Readers compare
   // `id` to notice a new gesture starting.
-  gesture: { id: 0, kind: 'none', start: { x: 0, y: 0 } },
+  gesture: { id: 0, kind: 'none', start: { x: 0, y: 0 }, startedAt: 0 },
 }
 
 const listeners = new Set()
@@ -196,6 +197,9 @@ let fist = false
 // After a fist, a pinch only counts once thumb and index have come apart:
 // opening a fist passes through a pinch, and that's no tap.
 let pinchLocked = false
+// One tap per time you close your hand: once it tapped or dragged, it can't tap
+// until it has been open again. Survives losing the hand for a frame.
+let spent = false
 
 // No hand (or not our window): drop everything, a half-done pinch is not a tap.
 function lose() {
@@ -235,6 +239,8 @@ function update(result, aspect) {
   if (fist) {
     // A fist ends a pinch or an orbit without a tap, and grabs.
     if (g.kind !== 'grab') beginGesture('grab')
+    if (movedFromStart() > HANDS.tapMaxMove) spent = true // a pan
+    tapIfHeld()
     pinched = false
     pinchLocked = true
     handInput.pinching = false
@@ -249,13 +255,17 @@ function update(result, aspect) {
     else pinchLocked = false
   }
   handInput.pinching = pinched
+  const open = !pinched && ratio >= HANDS.pinchOff
 
   if (pinched && g.kind === 'none') beginGesture('pinch')
   else if (!pinched && g.kind !== 'none') endGesture()
   else if (g.kind === 'pinch' && movedFromStart() > HANDS.tapMaxMove) {
     g.kind = 'drag'
+    spent = true
     g.start = { ...handInput.cursor } // orbit from here, so the tap dead zone doesn't jump
-  }
+  } else if (g.kind === 'pinch') tapIfHeld()
+
+  if (open) spent = false
 }
 
 function beginGesture(kind) {
@@ -263,12 +273,24 @@ function beginGesture(kind) {
   g.id++
   g.kind = kind
   g.start = { ...handInput.cursor }
+  g.startedAt = performance.now()
 }
 
 function endGesture() {
   const g = handInput.gesture
-  if (g.kind === 'pinch') emit('tap', { ...g.start })
+  if (g.kind === 'pinch') tap()
   g.kind = 'none'
+}
+
+// Closed and still for a while: a tap. The gesture goes on, so moving after it still drags.
+function tapIfHeld() {
+  if (performance.now() - handInput.gesture.startedAt >= HANDS.holdToTap) tap()
+}
+
+function tap() {
+  if (spent) return
+  spent = true
+  emit('tap', { ...handInput.gesture.start })
 }
 
 function movedFromStart() {

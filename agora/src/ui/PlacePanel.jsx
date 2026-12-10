@@ -1,12 +1,15 @@
-// The placer's screen, laid over the room (the designers' wireframes, "It's
-// your turn to design"). The house fills the screen; around it, only what
-// matters:
+// The placer's screen, laid over the room (Figma, BAP - Design, "Process"
+// 788:1160). The house fills the screen; around
+// it, a HUD with only what matters:
 //
-//   top, centred     → the small line and the title
+//   bottom left      → the title, big, a dashed rule over it and a ruler under it:
+//                      "Where will you place it?", or while the material is on
+//                      its way, "Take a look around the house"
 //   right, centred   → the material you got: its texture, name and a small line
 //                      (several: choose one)
-//   bottom, centred  → Confirm; while the material is on its way, a dark bar
-//                      "Waiting for a material" instead
+//   bottom, centred  → Confirm (while the material is on its way: the status
+//                      bar, WaitingBar below, drawn by App.jsx so it's there
+//                      during the reveal already)
 //   bottom right     → how to move around (Controls.jsx)
 //   left, centred    → the floor buttons (FloorButtons.jsx, from App.jsx)
 //
@@ -21,26 +24,26 @@ import { isFinished } from '../state/game'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { swatchStyle } from './swatch'
 import { Controls } from './Controls'
+import titleRuler from '../assets/hud/title-ruler.svg'
+import statusBg from '../assets/hud/status-bg.svg'
+import statusRuler from '../assets/hud/status-ruler.svg'
 
 export function PlacePanel({ selection }) {
   const { game } = useGame()
   if (isFinished(game)) {
-    return (
-      <header className="place__head">
-        <h1 className="place__title">Together you finished this house. A new one is starting next door</h1>
-      </header>
-    )
+    return <Title text={"Together you built this house.\nNext door awaits"} />
   }
 
   const placing = game.phase === 'place'
   return (
     <>
-      <header className="place__head">
-        <span className="place__eyebrow">They sent you a material</span>
-        <h1 className="place__title">Where would you place it?</h1>
-      </header>
+      <Title text={placing ? 'Where will you\nplace it?' : 'Take a look\naround the house'} />
       {placing && <Materials selection={selection} />}
-      <div className="place__action">{placing ? <Confirm selection={selection} /> : <Waiting />}</div>
+      {placing && (
+        <div className="place__action">
+          <Confirm selection={selection} />
+        </div>
+      )}
       <Controls for="house" />
     </>
   )
@@ -106,15 +109,43 @@ function Confirm({ selection }) {
   )
 }
 
+// Bottom left: the title, a dashed rule over it, a ruler and a code under it.
+function Title({ text }) {
+  return (
+    <header className="place__head">
+      <i className="hud-dashes" style={{ '--dashes': 30, '--step': '0.5625rem' }} aria-hidden="true" />
+      <h1 className="place__title">{text}</h1>
+      <span className="place__code" aria-hidden="true">
+        <img src={titleRuler} alt="" />
+        AGORA · DESIGN · 0284
+      </span>
+    </header>
+  )
+}
+
+// Waiting on the other side to choose: the status bar (cut corners, a light
+// blue line, a ruler under it), big in the middle of the screen so nobody
+// misses it. It comes with the reveal of your last material (ui/Interlude.jsx),
+// lower then so the placement in the middle stays visible, and glides up to
+// the middle when the reveal ends.
+export function WaitingBar({ reveal }) {
+  return (
+    <div className="place__action place__action--waiting" data-reveal={reveal}>
+      <Waiting />
+    </div>
+  )
+}
+
 function Waiting() {
   return (
-    <p className="place__waiting" role="status">
-      They’re choosing something for you. Take a look around
+    <p className="place__waiting" role="status" style={{ backgroundImage: `url("${statusBg}")` }}>
+      Waiting for the other side to choose
       <span className="waiting__dots" aria-hidden="true">
         <i />
         <i />
         <i />
       </span>
+      <img className="place__ruler" src={statusRuler} alt="" />
     </p>
   )
 }
