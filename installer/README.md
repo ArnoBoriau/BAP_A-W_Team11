@@ -84,6 +84,11 @@ The host's firewall asks once whether `node` may accept incoming connections: **
 second computer can't connect. On Windows, tick **Private and Public** networks: a venue's Wi-Fi
 is often marked Public, and then only ticking Private blocks the second computer.
 
+Guest and event Wi-Fi often blocks devices from reaching each other (client isolation): both
+computers are online, but the link doesn't load on the second one. Then use your own router, or
+a phone's hotspot that both join, and **Try again** on the page (the link changes with the
+network). The read-me tells the client the same.
+
 ## Getting it to the client
 
 It's not an App Store app and needs no developer account (Apple or Microsoft): send the zip however

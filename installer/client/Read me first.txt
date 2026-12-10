@@ -47,6 +47,11 @@ Wi-Fi). Chrome says the connection isn't private: choose Advanced, then
 Proceed. That's expected and only asked once. The two may be a Mac and a
 Windows PC.
 
+The link doesn't load on the second computer? Many guest and event Wi-Fi
+networks don't let computers reach each other. Use your own router, or
+turn on a phone's hotspot and connect both computers to it. Then choose
+Try again on the Agora page: the link changes with the network.
+
 Every day after that
 --------------------
 Double-click Agora. It starts in a few seconds, also without internet.
