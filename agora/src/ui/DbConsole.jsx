@@ -23,6 +23,10 @@ import { swatchStyle } from './swatch'
 
 const CATEGORY_IDS = CATEGORIES.map((c) => c.id)
 const FAMILY_IDS = Object.keys(FAMILIES).sort()
+// The key that goes with a click or a letter: ⌘ on a Mac, Ctrl elsewhere.
+const MAC = /Mac/.test(navigator.platform)
+const MOD = MAC ? '⌘' : 'Ctrl+'
+const MOD_CLICK = MAC ? '⌘-click' : 'Ctrl-click'
 
 // The columns, in the order you'd edit them, with what each one means
 // (the hints are the comments in archive/supabase/*.sql).
@@ -690,10 +694,10 @@ export function DbConsole({ onClose }) {
         ) : (
           <div className="db__empty">
             <p>Pick a {noun} on the left to see and change it.</p>
-            <p className="db__quiet">⌘-click or shift-click to select several, then hide, show or delete them together.</p>
+            <p className="db__quiet">{MOD_CLICK} or shift-click to select several, then hide, show or delete them together.</p>
             <p className="db__quiet db__keys">
               <kbd>/</kbd> search <kbd>↑</kbd>
-              <kbd>↓</kbd> walk <kbd>⌘A</kbd> select all <kbd>⌘S</kbd> save <kbd>esc</kbd> close
+              <kbd>↓</kbd> walk <kbd>{MOD}A</kbd> select all <kbd>{MOD}S</kbd> save <kbd>esc</kbd> close
             </p>
           </div>
         )}
@@ -730,7 +734,7 @@ function Many({ rows, noun, canAdd, busy, label, onHide, onShow, onDelete, onCle
       <h2>{what} selected</h2>
       <p className="db__quiet">
         {hidden === 0 ? 'All visible' : hidden === rows.length ? 'All hidden' : `${hidden} hidden, ${rows.length - hidden} visible`} ·
-        ⌘-click to add or take one away
+        {MOD_CLICK} to add or take one away
       </p>
       <ul className="db__picked">
         {rows.map((row) => (
@@ -981,7 +985,7 @@ function Actions({ isNew, noun, canAdd, hidden, busy, canSave, onSave, onRevert,
   return (
     <div className="db__actions">
       <button type="button" className="db__save" disabled={!canSave || busy} onClick={onSave}>
-        {isNew ? `Add ${noun}` : 'Save'} <kbd>⌘S</kbd>
+        {isNew ? `Add ${noun}` : 'Save'} <kbd>{MOD}S</kbd>
       </button>
       <button type="button" className="db__ghost" onClick={onRevert}>
         {isNew ? 'Cancel' : 'Revert'}

@@ -9,6 +9,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "serve": "node scripts/serve.mjs",
     "house": "node scripts/house-manifest.mjs",
     "materials:push": "node --env-file=.env.local scripts/materials.mjs push",
     "materials:pull": "node --env-file=.env.local scripts/materials.mjs pull",
