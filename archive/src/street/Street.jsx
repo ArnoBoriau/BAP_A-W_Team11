@@ -226,7 +226,7 @@ export function Street({ houses }) {
           ←
         </button>
         <a className="street__house" href={`#/${house.number}`}>
-          <span className="street__name">House {house.number}</span>
+          <span className="street__name">House {house.shown}</span>
           <span className="street__meta">
             {dateOf(house.startedAt)}, {timeOf(house.startedAt)}
           </span>
