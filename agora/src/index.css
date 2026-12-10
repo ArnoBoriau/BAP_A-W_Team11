@@ -90,43 +90,65 @@ button {
 /* As in the wireframes: the title top centre, the material on the right, the
    action bottom centre, the controls bottom left. The house fills the rest. */
 
+/* The HUD's dashes: a row of short light-blue bars (Figma 788:1356 and
+   others), --dashes of them, --step apart. */
+.hud-dashes {
+  --dashes: 5;
+  --step: 0.625rem;
+  display: block;
+  width: calc(var(--dashes) * var(--step) - var(--step) + 0.4375rem);
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(158, 197, 255, 0.85) 0.4375rem, transparent 0) 0 0 / var(--step) 100% repeat-x;
+}
+
+/* Bottom left: the title (Figma 788:1206), a dashed rule over it, a ruler
+   and a code under it. */
 .place__head {
   position: absolute;
-  top: calc(var(--edge-y) - 0.25rem);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max(24rem, calc(100% - 2 * (var(--edge-x) + 38.5rem))); /* clear of the camera tiles (and their mirror on the left) */
+  left: 3.375rem;
+  bottom: 1.75rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  text-align: center;
+  align-items: flex-start;
   pointer-events: none;
 }
 
-.place__eyebrow {
-  color: var(--accent-text);
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.place__head .hud-dashes {
+  margin: 0 0 0.5rem 0.03rem;
 }
 
 .place__title {
+  max-width: 52rem;
+  white-space: pre-line; /* "Where will you / place it?": the break is in the text, as in the design */
   margin: 0;
-  font-size: 3.25rem;
-  font-weight: 700;
-  line-height: 1.02;
-  text-transform: uppercase;
+  font-family: 'Michroma', var(--font-display);
+  font-size: 3.75rem;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1.144;
 }
 
-/* Not enough room beside the camera tiles (a half-width window): the title
-   goes under them instead. */
+.place__code {
+  display: flex;
+  align-items: center;
+  gap: 1.5625rem;
+  margin-top: 0.6875rem;
+  color: #8798ad;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.12em;
+}
+
+.place__code img {
+  width: 15.05rem;
+  height: 0.625rem;
+}
+
+/* A half-width window: a smaller title. */
 @media (max-width: 1400px) {
-  .place__head {
-    top: calc(var(--edge-y) + 15.3125rem);
-    width: calc(100% - 2rem);
+  .place__title {
+    max-width: 30rem;
+    font-size: 2.25rem;
   }
 }
 
@@ -198,27 +220,72 @@ button.place__card {
   transform: translateX(-50%);
 }
 
+/* Waiting on the other side: the status bar moves to the middle of the
+   screen, bigger, so it's the first thing you see. */
+.place__action--waiting {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: top 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: notice-fade 0.4s ease-out;
+}
+
+/* During the reveal: lower, so the placement in the middle stays in view. */
+.place__action--waiting[data-reveal='true'] {
+  top: 78%;
+}
+
+.place__action--waiting .place__waiting {
+  gap: 1rem;
+  padding: 2rem 2.75rem;
+  font-size: 2rem;
+}
+
+.place__action--waiting .place__waiting .waiting__dots {
+  gap: 0.375rem;
+}
+
+.place__action--waiting .place__waiting .waiting__dots i {
+  width: 0.375rem;
+  height: 0.375rem;
+}
+
+/* While the material is on its way: the status bar (Figma 788:1242), cut
+   corners and a light blue line (its picture, as a background), a ruler under it. */
 .place__waiting {
+  position: relative;
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  min-height: 4rem;
-  padding: 0 1.75rem;
-  background: var(--panel);
-  backdrop-filter: blur(0.75rem);
-  border: 1px solid var(--line);
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  gap: 0.75rem;
+  padding: 1.5625rem 1.875rem;
+  background: center / 100% 100% no-repeat;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.5625rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
   white-space: nowrap;
 }
 
 .place__waiting .waiting__dots {
-  --me: var(--muted);
+  --me: #ffffff;
   height: auto;
+  gap: 0.3125rem;
+}
+
+.place__waiting .waiting__dots i {
+  width: 0.3125rem;
+  height: 0.3125rem;
+}
+
+.place__ruler {
+  position: absolute;
+  top: calc(100% + 0.625rem);
+  left: 50%;
+  width: 40.5625rem;
+  height: 0.4375rem;
+  transform: translateX(-50%);
 }
 
 /* Bottom left: how to move around. A key, then what it does. */
@@ -320,48 +387,258 @@ button.place__card {
 .floors {
   position: absolute;
   top: 50%;
-  left: var(--edge-x);
+  left: 3.375rem;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  width: 5.5rem; /* 88 × 260 px at 1080p (Figma 610:7857) */
-  background: rgba(59, 59, 59, 0.4);
-  backdrop-filter: blur(0.75rem);
-  border-radius: 100rem;
+  gap: 1.71875rem; /* 27.5 px */
+}
+
+/* "LEVEL 3" and the ruler along the left (Figma 788:1349, 788:1350). */
+.floors__level {
+  position: absolute;
+  top: -2.05rem;
+  left: -0.875rem;
+  color: #8798ad;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.floors__rail {
+  position: absolute;
+  top: -0.75rem;
+  left: -0.875rem;
+  width: 0.5rem;
+  height: 21.5rem;
+}
+
+.floors__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* Each button in its thin frame, 8 px out. */
+.floors__frame {
+  position: absolute;
+  top: -0.5rem;
+  left: -0.5rem;
+  width: 6.625rem;
+  height: 6.625rem;
 }
 
 .floors__button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 5.4167rem; /* a third of the pill */
+  width: 5.625rem;
+  height: 5.625rem;
   padding: 0;
   border: none;
-  border-radius: 100rem;
-  background: transparent;
+  /* A dark backing under the light fill, so the buttons hold up over a white
+     wall too (clipped to the cut shape). */
+  background: rgba(14, 17, 17, 0.72);
+  backdrop-filter: blur(0.5rem);
   color: #ffffff;
-  transition: background 0.15s, opacity 0.15s;
+  clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%);
+  transition: filter 0.15s;
+}
+
+.floors__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.floors__hatch {
+  position: absolute;
+  top: 0.3125rem;
+  left: 0.3125rem;
+  width: 5rem;
+  height: 5rem;
 }
 
 .floors__icon {
-  width: 1.5rem;
-  height: 1.5rem;
+  position: relative;
+  width: 1.875rem;
+  height: 1.875rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.25;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* The view you're in. */
-.floors__button[aria-current] {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
 .floors__button:not([aria-current]):hover,
 .floors__button:not([aria-current])[data-hand-hover] {
-  background: rgba(255, 255, 255, 0.12);
+  filter: brightness(1.8);
+}
+
+/* Its name, height and dashes beside it. */
+.floors__name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 1.25rem;
+  color: #ffffff;
+  /* No backing: a tight dark edge keeps the names readable over a white wall. */
+  --edge: rgba(14, 17, 17, 0.8);
+  text-shadow:
+    0.0625rem 0 0 var(--edge),
+    -0.0625rem 0 0 var(--edge),
+    0 0.0625rem 0 var(--edge),
+    0 -0.0625rem 0 var(--edge),
+    0 0.0625rem 0.375rem rgba(14, 17, 17, 0.5);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.40625rem;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.floors__row[data-current='true'] .floors__name {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.floors__name small {
+  margin: 0.375rem 0 0.625rem;
+  color: #a9b8ca;
+  font-size: 0.5rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.floors__name .hud-dashes {
+  margin-left: 0.03rem;
+}
+
+/* The placer's controls (ui/Controls.jsx; Figma 788:1245, 788:1389): a dark
+   panel with cut corners (its picture, as a background), in a thin frame and
+   corner brackets, "CONTROLS" and "4 GESTURES" over it. Bottom right. */
+.hud-controls {
+  position: absolute;
+  right: 3.3125rem;
+  bottom: 2.5938rem;
+  width: 21.1875rem;
+  color: #ffffff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hud-controls__brackets,
+.hud-controls__frame {
+  position: absolute;
+}
+
+.hud-controls__brackets {
+  top: -1rem;
+  left: -1rem;
+  width: 23.1875rem;
+  height: 20.75rem;
+}
+
+.hud-controls__frame {
+  top: -0.5rem;
+  left: -0.5rem;
+  width: 22.1875rem;
+  height: 19.75rem;
+}
+
+.hud-controls__caption {
+  position: absolute;
+  bottom: calc(100% + 1.5rem);
+  left: 0;
+  color: #9ec5ff;
+  font-size: 0.5rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.hud-controls__caption--count {
+  left: auto;
+  right: 0;
+  color: #8798ad;
+  letter-spacing: 0.12em;
+}
+
+.hud-controls__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 18.75rem;
+  margin: 0;
+  padding: 1.625rem 1.375rem;
+  background: center / 100% 100% no-repeat;
+}
+
+.hud-controls__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.125rem auto 1fr;
+  grid-template-rows: 3.125rem;
+  align-items: center;
+  column-gap: 0.875rem;
+}
+
+.hud-controls__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.125rem;
+  height: 3.125rem;
+}
+
+.hud-controls__icon--drag > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hud-controls__row dt {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.hud-controls__row dd {
+  margin: 0 0 0 -0.5rem; /* "Pinch • select": one space, not the column gap */
+  color: #b2d1ff;
+  font-size: 1rem;
+}
+
+.hud-controls__row dd::before {
+  content: '• ';
+}
+
+.hud-controls__row .hud-dashes {
+  position: absolute;
+  left: 3.75rem;
+  bottom: -0.0156rem;
+}
+
+.hud-controls__rule {
+  position: absolute;
+  top: -0.5rem;
+  left: 0;
+  width: 18.4375rem;
+  height: 1px;
+}
+
+.hud-controls__number {
+  position: absolute;
+  top: 0;
+  right: 0.5rem;
+  color: #6f8197;
+  font-size: 0.4375rem;
+  letter-spacing: 0.1em;
 }
 
 /* In the giver's picker (GiveScreen.jsx): in the row under the cards, not over it. */
@@ -467,33 +744,51 @@ a:focus-visible {
 
 /* --- presence tile: the other player, abstracted -------------------------- */
 
-/* Two cameras side by side, top right (ui/PresenceTile.jsx; Figma 643:9880):
-   "You" 246 × 221, the other hall 333 × 221, 11 apart, on the screen edge. */
+/* Two cameras side by side, top right (ui/PresenceTile.jsx; Figma 813:128):
+   "You" 245 × 222, the other hall 335 × 222, 13 apart, on the screen edge,
+   in a viewfinder (813:139). */
 .tile {
   position: absolute;
   top: var(--edge-y);
   right: var(--edge-x);
   display: flex;
-  gap: 0.6875rem;
+  gap: 0.8125rem;
   pointer-events: none;
+  /* back to the corner once the meeting's screen has started to fade */
+  transition-property: top, right, gap;
+  transition-duration: 0.9s;
+  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: 0.6s;
 }
 
 .tile__cam {
+  --cut: 1.125rem; /* the cut corners: 18 px, twice that in the meeting */
   position: relative;
   margin: 0;
-  height: 13.8125rem;
+  height: 13.875rem;
   overflow: hidden;
-  border: 1px solid #666666;
-  border-radius: 0.9375rem;
+  border: 1px solid #415064;
   background: var(--bg);
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  transition-property: width, height, border-color, border-width, --cut;
+  transition-duration: 0.9s;
+  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: inherit;
 }
 
 .tile__cam--self {
-  width: 15.3858rem;
+  width: 15.3125rem;
 }
 
 .tile__cam--remote {
-  width: 20.8013rem;
+  width: 20.9375rem;
 }
 
 .tile__cam canvas {
@@ -502,44 +797,126 @@ a:focus-visible {
   height: 100%;
 }
 
-/* The dark fade along the bottom, under the label. */
-.tile__cam::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 2.9198rem;
-  background: linear-gradient(
-    180deg,
-    rgba(14, 17, 17, 0) 0%,
-    rgba(14, 17, 17, 0.3) 19.231%,
-    rgba(14, 17, 17, 0.5) 45.673%,
-    rgba(14, 17, 17, 0.8) 73.077%,
-    #0e1111 100%
-  );
-}
-
+/* The label: a dark chip in the bottom-left corner. */
 .tile__label {
   position: absolute;
-  left: 0;
-  bottom: 0.2rem;
+  left: 0.75rem;
+  bottom: 0.75rem;
   z-index: 1;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  height: 2.1875rem;
-  padding: 0.625rem 1.25rem;
+  padding: 0.3125rem 0.625rem;
+  border-radius: 0.5rem;
+  background: rgba(0, 0, 0, 0.5);
   color: #ffffff;
-  font-family: var(--font-text);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .tile__live {
-  width: 0.4155rem;
-  height: 0.4155rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
-  background: #8bff64;
+  background: #73ff99;
+}
+
+/* The border along the cut corners (the frame's own border is clipped off there). */
+.tile__cut {
+  position: absolute;
+  z-index: 1;
+  width: 1.125rem;
+  height: 1.125rem;
+  transition-property: width, height;
+  transition-duration: 0.9s;
+  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: inherit;
+}
+
+.tile__cut line {
+  stroke: #415064;
+  stroke-width: 2px; /* half of it is clipped off with the corner */
+  vector-effect: non-scaling-stroke;
+}
+
+.tile__cut--start {
+  top: 0;
+  left: 0;
+}
+
+.tile__cut--end {
+  right: 0;
+  bottom: 0;
+}
+
+/* The viewfinder around both cameras: corner brackets 12 px out, captions
+   over them. Gone in the meeting, where the cameras leave the corner. */
+.tile__viewfinder {
+  position: absolute;
+  inset: -0.75rem;
+  transition: opacity 0.4s ease 0.9s;
+}
+
+.tile[data-meeting='true'] .tile__viewfinder {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.tile__bracket {
+  position: absolute;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 0 solid rgba(255, 255, 255, 0.7);
+}
+
+.tile__bracket--top-left {
+  top: 0;
+  left: 0;
+  border-width: 1.6px 0 0 1.6px;
+}
+
+.tile__bracket--top-right {
+  top: 0;
+  right: 0;
+  border-width: 1.6px 1.6px 0 0;
+}
+
+.tile__bracket--bottom-left {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1.6px 1.6px;
+}
+
+.tile__bracket--bottom-right {
+  right: 0;
+  bottom: 0;
+  border-width: 0 1.6px 1.6px 0;
+}
+
+/* "CAM 01 · YOU" over each camera, "● LIVE" over the right edge. */
+.tile__caption {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0.75rem;
+  color: #8798ad;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tile__caption--remote {
+  left: calc(0.75rem + 15.3125rem + 0.8125rem);
+}
+
+.tile__caption--live {
+  left: auto;
+  right: 0.75rem;
+  color: #7cffb2;
 }
 
 @media (max-width: 640px) {
@@ -554,6 +931,47 @@ a:focus-visible {
   .tile__cam--remote {
     width: 9.75rem;
   }
+}
+
+/* The meeting (Figma 731:16253, 731:16281): both cameras in the middle of
+   the screen, 673 × 447 each, 130 apart, bigger cut corners, a bigger
+   label. The title and the bar under
+   them are the waiting screen's (.meeting). */
+@property --cut {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0rem;
+}
+
+.tile[data-meeting='true'] {
+  top: calc(50% - 20.85rem);
+  right: calc(50% - 46.125rem);
+  gap: 8.125rem;
+  transition-delay: 0s;
+}
+
+.tile[data-meeting='true'] .tile__cam {
+  --cut: 2.25rem;
+  width: 42.0625rem;
+  height: 27.9375rem;
+  border-width: 1.5px;
+  background: #0f1111;
+}
+
+.tile[data-meeting='true'] .tile__cut {
+  width: 2.25rem;
+  height: 2.25rem;
+  transition-delay: 0s;
+}
+
+.tile[data-meeting='true'] .tile__label {
+  gap: 0.75rem;
+  font-size: 1.875rem;
+}
+
+.tile[data-meeting='true'] .tile__live {
+  width: 0.5378rem;
+  height: 0.5378rem;
 }
 
 /* --- launcher -------------------------------------------------------------- */
@@ -821,6 +1239,91 @@ kbd {
   font-weight: 700;
   line-height: 1.15;
   text-transform: uppercase;
+}
+
+/* The meeting's title and "The game starts in a moment", under the two
+   cameras (PresenceTile moves them to the middle): Figma 731:16253. */
+.meeting {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.waiting .meeting__title {
+  position: absolute;
+  top: calc(50% + 13.15rem);
+  left: 50%;
+  width: 94.7rem;
+  max-width: calc(100% - 2 * var(--edge-x));
+  margin: 0;
+  transform: translateX(-50%);
+  color: #ffffff;
+  font-family: 'Michroma', var(--font-display);
+  font-size: 5rem;
+  font-weight: 400;
+  line-height: 1.144;
+  letter-spacing: -0.15rem;
+  text-align: center;
+  text-transform: none;
+  animation: meeting-in 0.6s ease-out 0.5s both;
+}
+
+.meeting__start {
+  position: absolute;
+  top: calc(50% + 26.7575rem);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  transform: translateX(-50%);
+  animation: meeting-in 0.6s ease-out 0.7s both;
+}
+
+.meeting__bar {
+  position: relative;
+  width: 42.2843rem;
+  height: 0.235rem;
+  overflow: hidden;
+  border-radius: 100px;
+  background: #d0e3ff;
+}
+
+.meeting__bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #4da6dc;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: meeting-fill var(--brief) linear forwards paused;
+}
+
+.meeting__bar i[data-running='true'] {
+  animation-play-state: running;
+}
+
+.meeting__start p {
+  margin: 0;
+  color: #d8e8ff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.0625rem;
+  white-space: nowrap;
+}
+
+@keyframes meeting-in {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes meeting-fill {
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* "We see you, hold still": fills while the presence timer runs. */
@@ -1161,18 +1664,6 @@ kbd {
   text-align: center;
 }
 
-.sent__swatches {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.sent__swatch {
-  width: 14rem;
-  aspect-ratio: 1;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
 .sent .waiting__dots {
   --me: var(--muted);
 }
@@ -1284,13 +1775,12 @@ kbd {
   margin-bottom: 0.375rem;
 }
 
-/* A particles screen: the field full screen, black like the test it comes from
-   (tests/material-particles), with a quiet caption that says why it looks like
+/* A particles screen: the field full screen, with a quiet caption that says why it looks like
    this (hidden unless you press h). The mouse stays visible. */
 .particles {
   position: fixed;
   inset: 0;
-  background: #000;
+  background: var(--bg);
 }
 
 .particles canvas {
@@ -1381,110 +1871,389 @@ kbd {
   text-transform: uppercase;
 }
 
-/* A material came in (ui/Notices.jsx, Received; Figma 612:8292). The layout
-   only: GSAP animates it (lines drawing in and breathing, the glow, the
-   texture and its corners settling). Sizes in design pixels / 16. */
-.received {
+/* A material comes in or goes out (ui/MaterialLaser.jsx; Figma 813:2,
+   "Process"): the screen goes dark under scan lines, a scanner HUD loads the
+   material in pixels in the middle. Positions are the design's (1920 × 1080,
+   1rem = 16 px); the centre piece is placed from the middle of the screen. */
+.laser {
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --hud-blue: #9ec5ff;
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: rgba(14, 17, 17, 0.8);
+  background:
+    radial-gradient(ellipse 50% 50% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(180deg, rgba(158, 197, 255, 0.07) 0 0.075rem, transparent 0.075rem 0.25rem),
+    rgba(14, 17, 17, 0.93);
+  color: #ffffff;
+  font-family: var(--mono);
   pointer-events: none;
 }
 
-/* A soft blue ellipse behind the middle (1533 × 295, blurred). */
-.received__glow {
+/* Bands of light across the screen. */
+.laser__band {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 95.8rem;
-  height: 18.44rem;
-  margin: -9.22rem 0 0 -47.9rem;
-  border-radius: 50%;
-  background: rgba(0, 114, 182, 0.6);
-  filter: blur(6.25rem);
-}
-
-/* The lines: the full width, their middle 5 px above the screen's. */
-.received__waves {
-  position: absolute;
-  top: calc(50% - 7.1875rem);
   left: 0;
   width: 100%;
-  height: 13.75rem;
-  overflow: visible;
 }
 
-/* The bright head that draws a line in. */
-.received__head {
-  fill: #e6f5ff;
-  filter: drop-shadow(0 0 0.375rem #9ed8ff) drop-shadow(0 0 1rem #3aa0e8);
+.laser__band--wide {
+  top: 27.78%;
+  height: 10.625rem;
+  background: linear-gradient(180deg, rgba(158, 197, 255, 0), rgba(158, 197, 255, 0.1), rgba(158, 197, 255, 0));
 }
 
-/* The frame's centre sits 53.5 px above the screen's, as in the design. */
-.received__body {
+.laser__band--line {
+  top: 56.67%;
+  height: 0.875rem;
+  background: rgba(158, 197, 255, 0.1);
+}
+
+/* Torn strips of cyan and red (ui/glitch.js). */
+.laser__glitch {
   position: absolute;
-  top: calc(50% - 9.0381rem);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- the HUD around it --- */
+
+/* Top left: the material's settings, in a row. */
+.laser__props {
+  position: absolute;
+  top: 2.5rem;
+  left: 12.375rem;
+  display: flex;
+  gap: 2.5rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.laser__props b {
+  margin-left: 0.5rem;
+  color: var(--hud-blue);
+  font-weight: 700;
+}
+
+/* Top middle: what happened, which material, the time. */
+.laser__head {
+  position: absolute;
+  top: 3.1875rem;
   left: 50%;
-  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2.6875rem;
-}
-
-.received__frame {
-  position: relative;
-  display: flex;
-  gap: 1.125rem;
-}
-
-.received__swatch {
-  width: 11.3886rem;
-  height: 11.3888rem;
-  border-radius: 0.625rem;
-  box-shadow: -0.25rem 0.25rem 1.25rem rgba(0, 0, 0, 0.3);
-}
-
-/* A corner: an L of 24 px, 2 px thick, 18 px outside the textures. */
-.received__corner {
-  position: absolute;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 0 solid #ffffff;
-}
-
-.received__corner--top-left {
-  top: -1.125rem;
-  left: -1.125rem;
-  border-width: 2px 0 0 2px;
-}
-
-.received__corner--top-right {
-  top: -1.125rem;
-  right: -1.125rem;
-  border-width: 2px 2px 0 0;
-}
-
-.received__corner--bottom-left {
-  bottom: -1.125rem;
-  left: -1.125rem;
-  border-width: 0 0 2px 2px;
-}
-
-.received__corner--bottom-right {
-  bottom: -1.125rem;
-  right: -1.125rem;
-  border-width: 0 2px 2px 0;
-}
-
-.received__title {
-  color: #ffffff;
-  font-family: var(--font-text);
-  font-size: 3.125rem;
-  font-weight: 700;
-  line-height: 1.144;
+  gap: 0.375rem;
+  transform: translateX(-50%);
   white-space: nowrap;
+}
+
+.laser__title {
+  font-family: 'Michroma', var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.laser__subtitle {
+  color: var(--hud-blue);
+  font-size: 0.5625rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+}
+
+.laser__subtitle::first-letter {
+  text-transform: uppercase;
+}
+
+.laser__clock {
+  position: absolute;
+  top: 3.8125rem;
+  left: calc(50% + 14.375rem);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.5625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Left: the material's name and specs, typed in. */
+.laser__specs {
+  position: absolute;
+  top: 9.375rem;
+  left: 4.4375rem;
+}
+
+.laser__name {
+  min-height: 2.6875rem;
+  margin: 0 0 0.75rem;
+  font-family: 'Michroma', var(--font-display);
+  font-size: 1.875rem;
+  line-height: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.laser__specs dl {
+  display: grid;
+  gap: 0.8125rem;
+  margin: 0;
+}
+
+.laser__specs dl div {
+  display: grid;
+  grid-template-columns: 5.5625rem auto;
+  align-items: baseline;
+}
+
+.laser__specs dt {
+  color: var(--hud-blue);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+}
+
+.laser__specs dd {
+  min-height: 1.0625rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: pre;
+}
+
+/* Bottom left: the round, big and faint, and what this is. */
+.laser__caption {
+  position: absolute;
+  left: 4.4375rem;
+  top: calc(50% + 2.0625rem);
+  bottom: 4rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.laser__round {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.18);
+  font-family: 'Michroma', var(--font-display);
+  font-size: 4rem;
+  line-height: normal;
+}
+
+.laser__caption strong {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.laser__caption strong span:first-child {
+  color: var(--hud-blue);
+}
+
+.laser__caption small {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.5625rem;
+  line-height: 0.875rem;
+}
+
+/* Bottom right: the radar. */
+.laser__radar {
+  position: absolute;
+  right: 3.75rem;
+  bottom: 5rem;
+  width: 18.75rem;
+  height: 18.75rem;
+  overflow: visible;
+}
+
+.laser__radar-line {
+  fill: none;
+  stroke: rgba(158, 197, 255, 0.45);
+  stroke-width: 1;
+}
+
+.laser__radar-line--strong {
+  stroke: var(--hud-blue);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 4px #0072b6);
+}
+
+.laser__radar-line--dots {
+  stroke: var(--hud-blue);
+  stroke-dasharray: 1 3;
+  transform-origin: 150px 150px;
+  animation: laser-spin 12s linear infinite;
+}
+
+.laser__radar-ping {
+  fill: none;
+  stroke: var(--hud-blue);
+  stroke-width: 1.5;
+  transform-origin: 150px 150px;
+  animation: laser-ping 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+@keyframes laser-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes laser-ping {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(4.5);
+  }
+}
+
+/* --- the centre piece --- */
+
+/* The solid frame, 375 px, where the material lands. Everything else of the
+   centre piece is placed from its top-left corner. */
+.laser__stage {
+  position: absolute;
+  top: calc(50% - 11.725rem);
+  left: calc(50% - 12.2rem);
+  width: 23.45rem;
+  height: 23.45rem;
+}
+
+.laser__pixels,
+.laser__solid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.laser__pixels {
+  image-rendering: pixelated;
+}
+
+/* The real material, once the pixels resolve (several: side by side). */
+.laser__solid {
+  display: flex;
+  opacity: 0;
+}
+
+.laser__solid span {
+  flex: 1;
+}
+
+.laser__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 1.5 px of the 375 (in the viewBox's 100). Not a non-scaling stroke: that
+   would measure the dashes in px, and the line draws itself in by them. */
+.laser__frame rect {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 0.4;
+  stroke-dasharray: 1;
+}
+
+/* The scanner window: 363 × 361 px, moved by MaterialLaser.jsx. Its dashes
+   (5 px on, 3.4 off, as in the design) keep running, the way the material comes. */
+.laser__window {
+  --dash: rgba(255, 255, 255, 0.85);
+  --period: 0.525rem;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 96.82%;
+  height: 96.28%;
+  background:
+    linear-gradient(90deg, var(--dash) 60%, transparent 0) 0 0 / var(--period) 1.25px repeat-x,
+    linear-gradient(90deg, var(--dash) 60%, transparent 0) 0 100% / var(--period) 1.25px repeat-x,
+    linear-gradient(180deg, var(--dash) 60%, transparent 0) 0 0 / 1.25px var(--period) repeat-y,
+    linear-gradient(180deg, var(--dash) 60%, transparent 0) 100% 0 / 1.25px var(--period) repeat-y;
+  animation: laser-ants 0.5s linear infinite;
+}
+
+.laser--out .laser__window {
+  animation-direction: reverse;
+}
+
+@keyframes laser-ants {
+  to {
+    background-position:
+      calc(-1 * var(--period)) 0,
+      var(--period) 100%,
+      0 var(--period),
+      100% calc(-1 * var(--period));
+  }
+}
+
+/* The window's tag: a recognition box's label, as the particles screen
+   draws it (particles/render/tracker.js), on its top-left corner. */
+.laser__tag {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  padding: 0.125rem 0.5rem 0.1875rem 0.25rem;
+  background: #0e1111;
+  color: rgba(225, 238, 255, 0.9);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The axis numbers around it. */
+.laser__tick {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.laser__tick[data-live] {
+  color: var(--hud-blue);
+}
+
+/* Right of it: how far it is. */
+.laser__readout {
+  position: absolute;
+  top: 3.725rem;
+  left: 39.7875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  white-space: nowrap;
+}
+
+.laser__readout span {
+  color: var(--hud-blue);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.laser__percent {
+  min-width: 7.125rem;
+  font-family: 'Michroma', var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.laser__readout .laser__loaded {
+  color: #7cffb2;
+  opacity: 0;
 }
 
 @keyframes notice {
@@ -1662,6 +2431,20 @@ button[data-hand-press] {
   font-variant-numeric: tabular-nums;
 }
 
+/* ?perf: the readout of ui/PerfMeter.jsx, over everything, top left. */
+.perf {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 200;
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  background: rgba(0, 0, 0, 0.7);
+  color: #7cffb2;
+  font: 0.75rem/1.4 'JetBrains Mono', ui-monospace, monospace;
+  pointer-events: none;
+}
+
 /* --- the gesture intro (ui/HandIntro.jsx) ----------------------------------
    Over everything but the camera tiles, when someone arrives: a drawn hand in
    the middle, one title under it at a time. Takes the clicks (and the hand's
@@ -1705,6 +2488,57 @@ button[data-hand-press] {
 /* Your own hand shows in the drawing: no cursor on top of it. */
 .hand-intro ~ .hand-cursor {
   visibility: hidden;
+}
+
+/* --- the idle reminder (ui/HandReminder.jsx) --------------------------------
+   No gesture for a long while: the intro's hand, small, in the bottom-left
+   corner (free on both screens: the floor buttons sit higher, the actions in
+   the middle and on the right). Never in the way: clicks and the hand's taps
+   go straight through to what's under it. */
+.hand-reminder {
+  position: absolute;
+  left: var(--edge-x);
+  bottom: var(--edge-y);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 22rem;
+  padding: 1rem 1.5rem 1.5rem;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--accent);
+  pointer-events: none;
+}
+
+.hand-reminder__eyebrow {
+  align-self: flex-start;
+  color: var(--accent-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hand-reminder__hand {
+  width: 100%;
+  height: 14rem;
+}
+
+.hand-reminder__titles {
+  display: grid;
+  margin-top: -2.5rem;
+}
+
+.hand-reminder__title {
+  grid-area: 1 / 1;
+  margin: 0;
+  justify-self: center;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0;
 }
 
 /* --- loading: while the camera, the trackers and the house load ------------
@@ -1775,4 +2609,706 @@ button[data-hand-press] {
 
 .loading__dots i:nth-child(3) {
   animation-delay: 0.3s;
+}
+
+/* --- database console (ui/DbConsole.jsx): type "dev" on the launcher ------- */
+/* A terminal: near-black, monospace, thin rules, the light blue for what you
+   act on. Sizes in px on purpose: a desk tool on the laptop, not a TV screen. */
+
+.db {
+  --db-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --db-line: rgba(158, 197, 255, 0.14);
+  --db-soft: #8798ad;
+  --db-quiet: #66778b;
+  --db-red: #ff9a8a;
+  --db-yellow: #ffd27a;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template: auto 1fr 120px / minmax(300px, 380px) 1fr;
+  grid-template-areas: 'top top' 'list editor' 'log log';
+  background: #0a0c0c;
+  color: #d9e4f2;
+  font: 13px/1.5 var(--db-mono);
+  animation: notice-fade 0.2s ease-out;
+}
+
+.db[data-busy='true'] {
+  cursor: progress;
+}
+
+.db button,
+.db input,
+.db select,
+.db textarea,
+.db output {
+  font: inherit;
+  color: inherit;
+}
+
+.db button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.db kbd {
+  padding: 0 4px;
+  border-color: var(--db-line);
+  font: 11px var(--db-mono);
+  color: var(--db-soft);
+}
+
+.db__quiet {
+  margin: 0;
+  color: var(--db-quiet);
+}
+
+.db__pad {
+  padding: 10px 16px;
+}
+
+.db__problem {
+  margin: 8px 16px;
+  color: var(--db-red);
+}
+
+.db__ghost {
+  padding: 5px 12px;
+  border: 1px solid var(--db-line);
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.db__ghost:not(:disabled):hover {
+  border-color: #9ec5ff;
+  color: #ffffff;
+}
+
+.db__ghost--danger:not(:disabled):hover,
+.db__danger {
+  border-color: var(--db-red);
+  color: var(--db-red);
+}
+
+.db__danger {
+  padding: 5px 12px;
+  border: 1px solid;
+  background: rgba(255, 154, 138, 0.12);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.db__clear {
+  padding: 2px 6px;
+  border: none;
+  background: none;
+  color: var(--db-quiet);
+  cursor: pointer;
+}
+
+.db__clear:hover {
+  color: #ffffff;
+}
+
+/* The bar on top: what this is, the two tables, refresh and close. */
+.db__top {
+  grid-area: top;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--db-line);
+}
+
+.db__brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.db__brand strong {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.db__brand span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--db-quiet);
+  font-size: 11px;
+}
+
+.db__status {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4fd18b;
+  box-shadow: 0 0 6px #4fd18b;
+}
+
+.db__status[data-status='loading'] {
+  background: var(--db-yellow);
+  box-shadow: none;
+}
+
+.db__status[data-status='error'] {
+  background: var(--db-red);
+  box-shadow: none;
+}
+
+/* The tables: plain tabs, the open one underlined in blue. */
+.db__tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.db__tabs button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--db-soft);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.db__tabs button:hover {
+  color: #ffffff;
+}
+
+.db__tabs button[aria-current='page'] {
+  border-bottom-color: #9ec5ff;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.db__tabs small {
+  padding: 0 6px;
+  background: rgba(158, 197, 255, 0.1);
+  color: var(--db-soft);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.db__tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Left: search, filters, the rows, and the bulk bar under them. */
+.db__list {
+  grid-area: list;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--db-line);
+}
+
+.db__find {
+  display: flex;
+  gap: 8px;
+  margin: 12px 16px 0;
+}
+
+.db__search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--db-line);
+  background: #111515;
+}
+
+.db__search:focus-within {
+  border-color: #9ec5ff;
+}
+
+.db__search input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  border: none;
+  background: transparent;
+  outline: none;
+}
+
+.db__filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+}
+
+.db__chips {
+  display: flex;
+  flex: 1;
+}
+
+.db__chips button {
+  flex: 1;
+  padding: 4px 8px;
+  white-space: nowrap;
+  border: 1px solid var(--db-line);
+  background: transparent;
+  color: var(--db-soft);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.db__chips button + button {
+  border-left: none;
+}
+
+.db__chips button[aria-checked='true'] {
+  background: rgba(0, 114, 182, 0.25);
+  color: #ffffff;
+}
+
+.db__chips small {
+  color: var(--db-quiet);
+}
+
+.db__new {
+  padding: 0 12px;
+  border: 1px solid #0072b6;
+  background: #0072b6;
+  color: #ffffff;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.db__new:hover {
+  background: #0a84cc;
+}
+
+.db__count {
+  margin: 0;
+  padding: 6px 16px;
+  border-top: 1px solid var(--db-line);
+  border-bottom: 1px solid var(--db-line);
+  color: var(--db-quiet);
+  font-size: 11px;
+}
+
+.db__count b {
+  color: #9ec5ff;
+  font-weight: 400;
+}
+
+.db__list ul {
+  flex: 1;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.db__list li:not(.db__quiet) {
+  display: flex;
+  border-left: 2px solid transparent;
+}
+
+.db__list li:not(.db__quiet):hover {
+  background: rgba(158, 197, 255, 0.05);
+}
+
+/* Selected: one or several, as in Finder. */
+.db__list li[data-picked='true'] {
+  border-left-color: #9ec5ff;
+  background: rgba(0, 114, 182, 0.26);
+}
+
+.db__list li[data-picked='true'] + li[data-picked='true'] {
+  box-shadow: inset 0 1px 0 rgba(158, 197, 255, 0.12);
+}
+
+.db__list li button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 16px 6px 14px;
+  user-select: none;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.db__list li[data-hidden='true'] .db__name {
+  color: var(--db-quiet);
+}
+
+.db__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.db__num {
+  flex: none;
+  min-width: 36px;
+  color: #9ec5ff;
+}
+
+.db__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db__meta {
+  margin-left: auto;
+  flex: none;
+  color: var(--db-quiet);
+  font-size: 11px;
+}
+
+.db__flag {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid var(--db-quiet);
+  color: var(--db-soft);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.db__flag--done {
+  border-color: #0072b6;
+  color: #9ec5ff;
+}
+
+.db__head h2 .db__flag {
+  margin-left: 12px;
+}
+
+/* Right, with several selected: who they are and what to do with them all. */
+.db__many {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.db__many h2 {
+  margin: 0 0 4px;
+  color: #ffffff;
+  font: 700 20px/1.2 var(--db-mono);
+}
+
+.db__picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  flex: 1;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.db__picked li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--db-line);
+  background: #111515;
+  font-size: 12px;
+}
+
+.db__picked li[data-hidden='true'] {
+  color: var(--db-quiet);
+}
+
+/* Right: the row being edited. */
+.db__editor {
+  grid-area: editor;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 28px;
+}
+
+.db__empty {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  height: 100%;
+  text-align: center;
+}
+
+.db__empty p {
+  margin: 0;
+}
+
+.db__keys {
+  margin-top: 12px !important;
+  font-size: 11px;
+}
+
+.db__keys kbd {
+  margin-left: 10px;
+}
+
+.db__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.db__head h2 {
+  margin: 0;
+  color: #ffffff;
+  font: 700 20px/1.2 var(--db-mono);
+}
+
+.db__dirty {
+  color: var(--db-yellow);
+}
+
+.db__preview {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.db__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px 28px;
+}
+
+.db__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.db__field[data-wide='true'] {
+  grid-column: 1 / -1;
+}
+
+.db__field label {
+  color: var(--db-soft);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.db__field[data-changed='true'] label {
+  color: var(--db-yellow);
+}
+
+.db__field small {
+  color: var(--db-quiet);
+  font-size: 11px;
+}
+
+.db__field input:not([type='range'], [type='color']),
+.db__field select,
+.db__field textarea,
+.db__field output {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--db-line);
+  background: #111515;
+  outline: none;
+}
+
+.db__field output {
+  border-style: dashed;
+  color: var(--db-soft);
+  overflow-wrap: anywhere;
+}
+
+.db__field textarea {
+  resize: vertical;
+  font-size: 12px;
+}
+
+.db__field :is(input, select, textarea):focus {
+  border-color: #9ec5ff;
+}
+
+.db__field[data-bad='true'] :is(input, textarea) {
+  border-color: var(--db-red);
+}
+
+.db__pair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.db__pair input[type='range'] {
+  flex: 1;
+  accent-color: #0072b6;
+}
+
+.db__pair input[type='number'] {
+  width: 90px;
+  flex: none;
+}
+
+.db__pair input[type='color'] {
+  flex: none;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--db-line);
+  background: none;
+  cursor: pointer;
+}
+
+.db__switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.db__switch i {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border: 1px solid var(--db-line);
+  background: #111515;
+}
+
+.db__switch i::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  background: var(--db-quiet);
+  transition: transform 0.15s;
+}
+
+.db__switch[aria-checked='true'] i {
+  border-color: #0072b6;
+  background: rgba(0, 114, 182, 0.3);
+}
+
+.db__switch[aria-checked='true'] i::after {
+  background: #9ec5ff;
+  transform: translateX(14px);
+}
+
+.db__actions {
+  position: sticky;
+  bottom: -20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px -28px -20px;
+  padding: 14px 28px;
+  border-top: 1px solid var(--db-line);
+  background: #0a0c0c;
+}
+
+.db__gap {
+  flex: 1;
+}
+
+.db__actions--ask span {
+  margin-right: auto;
+  color: var(--db-red);
+}
+
+.db__save {
+  padding: 5px 16px;
+  border: 1px solid #0072b6;
+  background: #0072b6;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.db__save kbd {
+  margin-left: 6px;
+  border-color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.db__save:disabled {
+  border-color: var(--db-line);
+  background: transparent;
+  color: var(--db-quiet);
+  opacity: 1;
+}
+
+/* Bottom: the log, like a terminal's output. */
+.db__log {
+  grid-area: log;
+  overflow-y: auto;
+  padding: 8px 20px;
+  border-top: 1px solid var(--db-line);
+  background: #070808;
+  font-size: 12px;
+}
+
+.db__log p {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 1px 0;
+}
+
+.db__log time {
+  color: #4d5b6b;
+}
+
+.db__log b {
+  min-width: 52px;
+  color: #9ec5ff;
+}
+
+.db__log [data-verb='delete'] b,
+.db__log [data-verb='error'] b,
+.db__log [data-verb='error'] span {
+  color: var(--db-red);
+}
+
+.db__log [data-verb='hide'] b,
+.db__log [data-verb='undo'] b {
+  color: var(--db-yellow);
+}
+
+.db__log [data-undone='true'] span {
+  color: #4d5b6b;
+  text-decoration: line-through;
+}
+
+.db__where {
+  color: var(--db-soft);
+}
+
+.db__log .db__ghost {
+  padding: 0 6px;
+  font-size: 11px;
 }

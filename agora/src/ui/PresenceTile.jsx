@@ -1,7 +1,9 @@
 // Two camera tiles, top right, on every player screen (Figma, BAP - Design,
-// "Abstract camera", node 643:9880): "You" on the left, the other hall on the
-// right and wider. Rounded, a thin grey border, a dark fade at the bottom with
-// the label in it; a green dot by "Other hall" while someone's there. The
+// "Process" 813:128 and 813:139): "You" on the left, the other hall on the
+// right and wider. Cut corners (top left, bottom right), a thin blue-grey
+// border, the label on a dark chip; a green dot by "Other hall" while
+// someone's there. Around both a camera viewfinder: four corner brackets and
+// tiny captions above ("CAM 01 · YOU", "CAM 02 · HALL B", "● LIVE"). The
 // design's photos are only a stand-in: the tiles draw the live figures.
 //
 //   other hall   → the other player as a soft, glowing figure: their real
@@ -17,8 +19,14 @@
 // Both figures get real hands with fingers from the hand tracker
 // (src/hands/handTracker.js), sent along with the pose.
 //
+// The meeting (the brief, when someone joins; Figma 731:16253 and 731:16281):
+// the two tiles glide from the corner to the middle of the screen and grow,
+// side by side and the same size, with cut corners, until the game starts.
+// The canvases draw at whatever size they are, so it's the same live figures.
+// The waiting screen puts the title and the progress bar under them.
+//
 // Everything moves in a requestAnimationFrame loop outside React; React
-// renders the tile once.
+// renders the tile once (and again when the meeting starts or ends).
 //
 // The same poses also feed the presence detector (the pulse mechanism): is
 // this player really standing here? That goes to GameState, which pauses the
@@ -26,7 +34,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useGame } from '../state/GameState'
-import { COLORS, other } from '../state/game'
+import { COLORS, hallName, other } from '../state/game'
 import { startTracking } from '../presence/tracking'
 import { createPoseLink } from '../presence/poseLink'
 import { createFigure } from '../presence/figure'
@@ -44,7 +52,8 @@ const myHand = () => (handInput.present && handInput.hand ? handInput.hand.flatM
 const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
-  const { player, computer, otherHere, setSeen, meter } = useGame()
+  const { player, computer, otherHere, setSeen, meter, meeting } = useGame()
+  const them = computer ? 'Computer' : hallName(other(player))
   const remoteCanvas = useRef(null)
   const selfCanvas = useRef(null)
   const computerRef = useRef(computer)
@@ -88,6 +97,7 @@ export function PresenceTile() {
     let last = performance.now()
     let cpu = computerRef.current ? 1 : 0 // how much of the computer shows (0…1)
     const loop = (now) => {
+      raf = requestAnimationFrame(loop)
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
       const r = link.remote
@@ -122,8 +132,6 @@ export function PresenceTile() {
           under: () => meGhost.draw(selfCanvas.current, { aspect: mine.aspect, quiet: me.handRegions() }),
         })
       }
-
-      raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
 
@@ -135,20 +143,46 @@ export function PresenceTile() {
     }
   }, [player, setSeen, meter])
 
-  const live = otherHere && !computer
+  // In the meeting the computer gets the dot too: it has joined.
+  const live = (otherHere && !computer) || (meeting && computer)
   return (
-    <section className="tile" aria-label="The other side, abstracted">
+    <section className="tile" data-meeting={meeting} aria-label="The other side, abstracted">
+      <div className="tile__viewfinder" aria-hidden="true">
+        <span className="tile__caption">CAM 01 · You</span>
+        <span className="tile__caption tile__caption--remote">CAM 02 · {them}</span>
+        <span className="tile__caption tile__caption--live">● Live</span>
+        {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((corner) => (
+          <span key={corner} className={`tile__bracket tile__bracket--${corner}`} />
+        ))}
+      </div>
       <figure className="tile__cam tile__cam--self">
         <canvas ref={selfCanvas} title="What the other side sees of you" />
+        <Cuts />
         <figcaption className="tile__label">You</figcaption>
       </figure>
       <figure className="tile__cam tile__cam--remote">
         <canvas ref={remoteCanvas} />
+        <Cuts />
         <figcaption className="tile__label">
           {live && <span className="tile__live" aria-label="Live" />}
-          {computer ? 'Computer' : 'Other hall'}
+          {computer ? 'Computer' : 'The other side'}
         </figcaption>
       </figure>
     </section>
+  )
+}
+
+// The border along the two cut corners (top left, bottom right) in the
+// meeting: the frame's own border stops where the corner is clipped off.
+function Cuts() {
+  return (
+    <>
+      <svg className="tile__cut tile__cut--start" viewBox="0 0 36 36" aria-hidden="true">
+        <line x1="0" y1="36" x2="36" y2="0" />
+      </svg>
+      <svg className="tile__cut tile__cut--end" viewBox="0 0 36 36" aria-hidden="true">
+        <line x1="0" y1="36" x2="36" y2="0" />
+      </svg>
+    </>
   )
 }

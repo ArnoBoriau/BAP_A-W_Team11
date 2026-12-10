@@ -30,7 +30,7 @@ import { CATEGORIES } from './categories'
 import { ROWS } from '../data/catalogue'
 import { familySwatch, hasPattern } from '../textures/patterns'
 
-function fromRow(row) {
+export function fromRow(row) {
   const params = row.params ?? {}
   const transmission = params.transmission ?? 0
   // The house stands in a dark room: a near-mirror metal reflects that

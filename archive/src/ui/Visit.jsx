@@ -71,34 +71,40 @@ export function Visit({ house, previous, next }) {
       </div>
 
       <header className="visit__head">
-        <a className="quiet" href="#/">
+        <a className="chip" href="#/">
           ← The street
         </a>
-        <h1>House {house.number}</h1>
+        <div className="visit__title">
+          <h1>House {house.number}</h1>
+          <p className="eyebrow">
+            {dateOf(house.startedAt)}, {timeOf(house.startedAt)}
+          </p>
+        </div>
         <nav className="visit__others" aria-label="Other houses">
           {previous && (
-            <a className="quiet" href={`#/${previous.number}`} aria-label={`House ${previous.number}`}>
-              ←
+            <a className="chip" href={`#/${previous.number}`} aria-label={`House ${previous.number}`}>
+              ← {previous.number}
             </a>
           )}
           {next && (
-            <a className="quiet" href={`#/${next.number}`} aria-label={`House ${next.number}`}>
-              →
+            <a className="chip" href={`#/${next.number}`} aria-label={`House ${next.number}`}>
+              {next.number} →
             </a>
           )}
         </nav>
       </header>
 
-      <FloorButtons current={view.id} onChange={(id) => setView((v) => ({ id, n: v.n + 1 }))} />
-
       <footer className="visit__foot">
-        <div className="told" aria-live={playing ? 'off' : 'polite'}>
-          {move ? <Told move={move} /> : <p>{selectedId ? 'Not filled in yet' : dateOf(house.startedAt)}</p>}
+        <div className="visit__row">
+          <div className="card" aria-live={playing ? 'off' : 'polite'}>
+            {move ? <Told move={move} /> : <About house={house} selectedId={selectedId} />}
+          </div>
+          <FloorButtons current={view.id} onChange={(id) => setView((v) => ({ id, n: v.n + 1 }))} />
         </div>
         <div className="timeline">
           <button type="button" className="timeline__play" onClick={play} aria-label={playing ? 'Pause' : 'Watch it being built'}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 3.5v17l14-8.5z'} />
+              <path d={playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4.5v15l12-7.5z'} />
             </svg>
           </button>
           <div className="timeline__track">
@@ -115,6 +121,9 @@ export function Visit({ house, previous, next }) {
               aria-valuetext={`${step} of ${total} materials placed`}
             />
           </div>
+          <span className="timeline__count" aria-hidden="true">
+            {step}/{total}
+          </span>
         </div>
       </footer>
     </main>
@@ -125,15 +134,38 @@ function Told({ move }) {
   const material = MATERIALS_BY_ID[move.materialId]
   return (
     <>
-      <span className="told__swatch" style={swatchStyle(material)} />
+      <span className="card__swatch" style={swatchStyle(material)} />
       <div>
-        <p className="told__material">{material.label}</p>
+        <p className="card__title">{material.label}</p>
         <p>{placeOf(move)}</p>
-        <p className="told__who">
+        <p className="card__meta">
           {whoOf(move)}
           {move.at && `, ${timeOf(new Date(move.at))}`}
         </p>
       </div>
     </>
+  )
+}
+
+// Nothing to tell about a move: the house itself, or the part you clicked
+// that nobody gave a material.
+function About({ house, selectedId }) {
+  if (selectedId) {
+    return (
+      <div>
+        <p className="card__title">{placeOf({ surfaceId: selectedId })}</p>
+        <p className="card__meta">Not filled in yet</p>
+      </div>
+    )
+  }
+  const { length } = house.moves
+  return (
+    <div>
+      <p className="card__title">
+        {length} {length === 1 ? 'material' : 'materials'} placed
+      </p>
+      <p>{house.finished ? 'Finished at the event' : 'Left unfinished'}</p>
+      <p className="card__meta">Click a part of the house to see who chose it</p>
+    </div>
   )
 }

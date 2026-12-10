@@ -6,10 +6,12 @@
 // Restarting the game happens here too, never on a player's screen, and so does
 // deleting every saved house. Below it,
 // dev mode: the house on its own, to test the surfaces (ui/DevScreen.jsx).
+// Typing "dev" here (and only here) opens the database console (ui/DbConsole.jsx).
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { GAME_CHANNEL, PLAYERS, newHouseId, newSeed } from '../state/game'
 import { createTransport } from '../net/transport'
+import { DbConsole } from './DbConsole'
 
 /* global __LAN_ADDRESSES__, __LAN_MODE__ */
 const LAN_ADDRESSES = __LAN_ADDRESSES__
@@ -26,6 +28,8 @@ function savedMode() {
 
 export function Launcher() {
   const [mode, setMode] = useState(savedMode)
+  const [db, setDb] = useState(false)
+  useTyped('dev', () => setDb(true))
 
   const choose = (m) => {
     setMode(m)
@@ -59,8 +63,26 @@ export function Launcher() {
       <RestartGame mode={mode} />
       <ClearHouses mode={mode} />
       <DevMode />
+      {db && <DbConsole onClose={() => setDb(false)} />}
     </main>
   )
+}
+
+// Calls `then` when `word` is typed, outside a text field.
+function useTyped(word, then) {
+  useEffect(() => {
+    let typed = ''
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.target.closest?.('input, textarea, select')) return
+      typed = (typed + e.key.toLowerCase()).slice(-word.length)
+      if (typed === word) {
+        typed = ''
+        then()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [word, then])
 }
 
 // Restart the game in the player windows: a `reset` on the game channel, with

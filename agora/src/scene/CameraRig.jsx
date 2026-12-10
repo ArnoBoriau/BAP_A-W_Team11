@@ -3,13 +3,14 @@
 // back to an overview of the whole house. A view the player chose with the
 // floor buttons (config/room.js VIEWS) goes before the focus: the camera
 // glides to that storey (or the whole house) and keeps the angle it has.
+// The mouse wheel and the trackpad zoom to the cursor (the hand: HandControls).
 
 import { useEffect, useRef } from 'react'
 import { CameraControls } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { AREAS_BY_ID, OUTSIDE, OUTSIDE_ID, VIEWS_BY_ID } from '../config/room'
-import { MAX_DISTANCE, MIN_DISTANCE, framing } from './framing'
+import { BOUNDS, MAX_DISTANCE, MIN_DISTANCE, framing } from './framing'
 
 const WALL_POLAR = 1.05 // radians from straight up
 const FLOOR_POLAR = 0.5
@@ -23,6 +24,7 @@ const WIDE_ASPECT = 1.5
 // Glide to a distance, and remember it for the hand zoom.
 function dollyTo(c, distance) {
   framing.distance = distance
+  framing.n++
   c.dollyTo(distance, true)
 }
 
@@ -31,13 +33,14 @@ export function CameraRig({ surfaces, selectedId, view }) {
   const controls = useRef()
   const aim = view ? `view:${view.id}:${view.n}` : selectedId
   const previousAim = useRef(aim)
-  const { size } = useThree()
+  const { size, gl } = useThree()
   const fit = Math.max(1, WIDE_ASPECT / (size.width / size.height))
 
   useEffect(() => {
     const c = controls.current
     if (!c) return
     c.setTarget(0, OUTSIDE.eyeY, 0, false)
+    c.setBoundary(BOUNDS)
     framing.distance = c.distance
   }, [])
 
@@ -73,10 +76,25 @@ export function CameraRig({ surfaces, selectedId, view }) {
     }
   }, [aim, view, selectedId, surfaces, fit])
 
+  // Pinching a trackpad is a wheel with ctrl, which the controls zoom differently
+  // (the lens, to the middle): pass it on as a normal wheel.
+  useEffect(() => {
+    const onWheel = (e) => {
+      if (!e.ctrlKey || e.target !== gl.domElement) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      const { clientX, clientY, deltaX, deltaY, deltaMode } = e
+      e.target.dispatchEvent(new WheelEvent('wheel', { clientX, clientY, deltaX, deltaY, deltaMode, bubbles: true, cancelable: true }))
+    }
+    window.addEventListener('wheel', onWheel, { capture: true, passive: false })
+    return () => window.removeEventListener('wheel', onWheel, { capture: true })
+  }, [gl])
+
   return (
     <CameraControls
       ref={controls}
       makeDefault
+      dollyToCursor
       minDistance={MIN_DISTANCE}
       maxDistance={MAX_DISTANCE}
       minPolarAngle={0.15}

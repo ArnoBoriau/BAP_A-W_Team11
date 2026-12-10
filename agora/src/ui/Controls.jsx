@@ -1,8 +1,14 @@
-// How to move around: a gesture, its icon, then what it does (Figma, BAP -
-// Design, node 650:510). On the placer's screen at the bottom right over the
-// house, under the material cards (PlacePanel.jsx), in the giver's picker at the right under the cards
-// (GiveScreen.jsx), so the hand is explained on both.
-// The icons are the designer's (src/assets/gestures).
+// How to move around: a gesture, its icon, then what it does.
+//
+//   house   the placer's screen, bottom right over the house (Figma, BAP -
+//           Design, "Process" 788:1245 and its "Legende extra" 788:1389): a
+//           dark panel with cut corners in a double frame, "CONTROLS" and
+//           "4 GESTURES" over it, a numbered row per gesture with dashes
+//           under it, thin rules between.
+//   picker  the giver's picker, in the row under the cards (GiveScreen.jsx):
+//           just "Pinch • choose", in the earlier rounded style (node 650:510).
+//
+// The icons are the designers' (src/assets/gestures, src/assets/hud).
 
 import pinch from '../assets/gestures/pinch.svg'
 import dragHand from '../assets/gestures/drag-hand.svg'
@@ -12,23 +18,31 @@ import dragArrow3 from '../assets/gestures/drag-arrow-3.svg'
 import dragArrow4 from '../assets/gestures/drag-arrow-4.svg'
 import zoom from '../assets/gestures/zoom.svg'
 import fist from '../assets/gestures/fist.svg'
+import hudPinch from '../assets/hud/gesture-pinch.svg'
+import hudCut from '../assets/hud/gesture-cut.svg'
+import hudZoom from '../assets/hud/gesture-zoom.svg'
+import hudFist from '../assets/hud/gesture-fist.svg'
+import bg from '../assets/hud/controls-bg.svg'
+import frame from '../assets/hud/controls-frame.svg'
+import brackets from '../assets/hud/controls-brackets.svg'
+import rule from '../assets/hud/controls-rule.svg'
 
 const ROWS = {
   house: [
-    ['pinch', 'Pinch', 'select'],
-    ['drag', 'Drag', 'rotate'],
-    ['zoom', 'Scroll', 'zoom'], // no hand gesture for zoom yet
-    ['fist', 'Fist', 'drag'],
+    ['pinch', 'Pinch', 'choose'],
+    ['drag', 'Pinch + move', 'turn'],
+    ['zoom', 'Come closer', 'zoom'], // the hand nearer to the camera (hands/config.js HANDS.zoom)
+    ['fist', 'Fist + move', 'move'],
   ],
-  picker: [['pinch', 'Pinch', 'select']],
+  picker: [['pinch', 'Pinch', 'choose']],
 }
 
 // for: 'house' | 'picker'
 export function Controls({ for: screen }) {
-  const inline = screen === 'picker'
+  if (screen === 'house') return <HouseControls />
   return (
-    <dl className={inline ? 'controls controls--inline' : 'controls'} aria-label="How to move around">
-      {ROWS[screen].map(([icon, how, what]) => (
+    <dl className="controls controls--inline" aria-label="How to move around">
+      {ROWS.picker.map(([icon, how, what]) => (
         <div key={how} className="controls__row">
           <span className="controls__icon" aria-hidden="true">
             <GestureIcon name={icon} />
@@ -38,6 +52,49 @@ export function Controls({ for: screen }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+function HouseControls() {
+  const rows = ROWS.house
+  return (
+    <section className="hud-controls" aria-label="How to move around">
+      <img className="hud-controls__brackets" src={brackets} alt="" />
+      <img className="hud-controls__frame" src={frame} alt="" />
+      <span className="hud-controls__caption" aria-hidden="true">
+        Your hand
+      </span>
+      <span className="hud-controls__caption hud-controls__caption--count" aria-hidden="true">
+        {rows.length} gestures
+      </span>
+      <dl className="hud-controls__panel" style={{ backgroundImage: `url("${bg}")` }}>
+        {rows.map(([icon, how, what], i) => (
+          <div key={how} className="hud-controls__row">
+            {i > 0 && <img className="hud-controls__rule" src={rule} alt="" />}
+            <span className="hud-controls__number" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <HudIcon name={icon} />
+            <dt>{how}</dt>
+            <dd>{what}</dd>
+            <i className="hud-dashes" style={{ '--dashes': 10, '--step': '0.8125rem' }} aria-hidden="true" />
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+// The panel's icons: the designers' whole icons (cut box and glyph); the drag
+// one is the cut box with the hand and its four arrows in it.
+const HUD_ICONS = { pinch: hudPinch, zoom: hudZoom, fist: hudFist }
+function HudIcon({ name }) {
+  if (HUD_ICONS[name]) return <img className="hud-controls__icon" src={HUD_ICONS[name]} alt="" />
+  return (
+    <span className="hud-controls__icon hud-controls__icon--drag" aria-hidden="true">
+      <img src={hudCut} alt="" />
+      <DragIcon />
+    </span>
   )
 }
 

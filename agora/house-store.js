@@ -60,7 +60,7 @@ export function houseStore({ SUPABASE_URL: url, SUPABASE_SECRET_KEY: key }) {
   return { name: 'house-store', configureServer: attach, configurePreviewServer: attach }
 }
 
-function isThisMac(req) {
+export function isThisMac(req) {
   const address = req.socket.remoteAddress?.replace(/^::ffff:/, '')
   return address === '::1' || address?.startsWith('127.') || lanAddresses().includes(address)
 }
