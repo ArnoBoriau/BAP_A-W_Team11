@@ -1,0 +1,38 @@
+AGORA
+=====
+
+Starting Agora
+--------------
+1. Drag Agora.app to the Desktop (or to Applications).
+2. Double-click it. A page opens in Chrome and gets everything ready.
+   The first time this takes a few minutes and needs the internet.
+3. When the page says "Ready", choose Open Agora.
+
+The first time, your Mac may say Agora can't be checked
+-------------------------------------------------------
+That's because Agora wasn't downloaded from the App Store. It's safe to
+open. Do this once:
+
+  - Open System Settings > Privacy & Security.
+  - Scroll down to "Agora was blocked". Choose Open Anyway.
+  - Confirm with your password.
+
+If the Mac asks whether Agora (or "node") may accept incoming network
+connections, choose Allow. The second computer needs that to join.
+
+Two computers
+-------------
+Open Agora on one computer only. When it's ready, the page shows a link for
+the second computer. Open that link in Chrome on the second computer (same
+Wi-Fi). Chrome says the connection isn't private: choose Advanced, then
+Proceed. That's expected and only asked once.
+
+Every day after that
+--------------------
+Double-click Agora. It starts in a few seconds, also without internet.
+
+Something isn't right?
+----------------------
+- On the Agora page, choose Try again, or Repair.
+- Still stuck: choose "Show the log" and send us the file agora.log.
+- To stop Agora: "Stop Agora" at the bottom of the page.

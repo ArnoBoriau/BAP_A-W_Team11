@@ -13,9 +13,6 @@ import { GAME_CHANNEL, PLAYERS, newHouseId, newSeed } from '../state/game'
 import { createTransport } from '../net/transport'
 import { DbConsole } from './DbConsole'
 
-/* global __LAN_ADDRESSES__, __LAN_MODE__ */
-const LAN_ADDRESSES = __LAN_ADDRESSES__
-const LAN_MODE = __LAN_MODE__
 const STORAGE_KEY = 'poc2-room:net'
 
 function savedMode() {
@@ -245,8 +242,29 @@ function LocalSetup() {
   )
 }
 
+// Whether the server is open to the Wi-Fi, and where (relay.js, /api/lan).
+// null while asking.
+function useLan() {
+  const [lan, setLan] = useState(null)
+  useEffect(() => {
+    let live = true
+    fetch('/api/lan')
+      .then((res) => res.json())
+      .then(
+        (data) => live && setLan(data),
+        () => live && setLan({ lan: false, addresses: [], port: null }),
+      )
+    return () => {
+      live = false
+    }
+  }, [])
+  return lan
+}
+
 function NetworkSetup() {
-  if (!LAN_MODE) {
+  const lan = useLan()
+  if (!lan) return <p className="note">Looking for the network…</p>
+  if (!lan.lan) {
     return (
       <div className="steps">
         <p>The dev server only listens on this Mac right now. Stop it and start it for the network:</p>
@@ -256,9 +274,11 @@ function NetworkSetup() {
     )
   }
 
-  const port = location.port ? `:${location.port}` : ''
-  const urls = LAN_ADDRESSES.map((ip) => `https://${ip}${port}/?player=B`)
-  const particleUrls = LAN_ADDRESSES.flatMap((ip) =>
+  // The https port: on the Mac running it, this page may come through plain
+  // http on another one (scripts/serve.mjs).
+  const port = lan.port ? `:${lan.port}` : ''
+  const urls = lan.addresses.map((ip) => `https://${ip}${port}/?player=B`)
+  const particleUrls = lan.addresses.flatMap((ip) =>
     PLAYERS.map((p) => `https://${ip}${port}/?screen=particles&side=${p}`),
   )
 

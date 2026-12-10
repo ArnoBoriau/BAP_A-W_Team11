@@ -1,0 +1,283 @@
+<!doctype html>
+<!-- The Agora app's status page (starter.mjs serves it on localhost:4170):
+     each step as it happens, then the way in. Live through /events. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agora</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1111;
+        --panel: #151919;
+        --text: #edeae4;
+        --soft: #c9c6bf;
+        --muted: #8f8c86;
+        --line: rgba(237, 234, 228, 0.1);
+        --accent: #0072b6;
+        --accent-text: #9ec5ff;
+        --ok: #4fd18b;
+        --warn: #ffd27a;
+        --fail: #ff9a8a;
+        font: 15px/1.5 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      body {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 4rem 1.5rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: 2.25rem;
+        letter-spacing: -0.02em;
+      }
+      .lead {
+        margin: 0.25rem 0 2rem;
+        color: var(--soft);
+        font-size: 1.125rem;
+      }
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--line);
+      }
+      li {
+        display: grid;
+        grid-template-columns: 1.5rem 9rem 1fr;
+        gap: 0.75rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+      li b {
+        font-weight: 600;
+      }
+      li span {
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      li[data-state='waiting'] {
+        opacity: 0.4;
+      }
+      li[data-state='warn'] span {
+        color: var(--warn);
+      }
+      li[data-state='fail'] span {
+        color: var(--fail);
+      }
+      .icon {
+        display: grid;
+        place-items: center;
+        width: 1.25rem;
+        height: 1.5rem;
+        font-size: 0.9rem;
+      }
+      [data-state='ok'] .icon {
+        color: var(--ok);
+      }
+      [data-state='warn'] .icon {
+        color: var(--warn);
+      }
+      [data-state='fail'] .icon {
+        color: var(--fail);
+      }
+      [data-state='busy'] .icon::before {
+        content: '';
+        width: 0.8rem;
+        height: 0.8rem;
+        border: 2px solid var(--accent-text);
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      .card {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        border: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .card h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
+      }
+      .card p {
+        margin: 0.5rem 0 0;
+        color: var(--soft);
+      }
+      .link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+      }
+      code {
+        flex: 1;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--accent-text);
+        font: 1rem ui-monospace, monospace;
+        user-select: all;
+      }
+      button {
+        padding: 0.6rem 1.25rem;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--soft);
+      }
+      button.primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #fff;
+        font-size: 1.125rem;
+        font-weight: 600;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+      }
+      .quiet {
+        margin-top: 3rem;
+        display: flex;
+        gap: 1.5rem;
+      }
+      .quiet button {
+        padding: 0;
+        border: none;
+        color: var(--muted);
+        font-size: 0.875rem;
+        text-decoration: underline;
+      }
+      .quiet button:hover {
+        color: var(--text);
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Agora</h1>
+    <p class="lead" id="lead">Getting ready…</p>
+
+    <ol id="steps"></ol>
+
+    <section class="card" id="ready" hidden>
+      <h2>Agora is running</h2>
+      <div class="actions">
+        <button class="primary" data-action="open">Open Agora</button>
+      </div>
+      <p>Choose how the two players stand on the next page.</p>
+    </section>
+
+    <section class="card" id="second" hidden>
+      <h2>On the second computer</h2>
+      <p>Connect it to the same Wi-Fi, then open this link in Chrome:</p>
+      <div id="links"></div>
+      <p>
+        Chrome will say the connection isn’t private. That’s expected: choose <b>Advanced</b>, then <b>Proceed</b>. It only asks once.
+      </p>
+    </section>
+
+    <section class="card" id="failed" hidden>
+      <h2>Something needs attention</h2>
+      <p id="why"></p>
+      <div class="actions">
+        <button class="primary" data-action="again">Try again</button>
+        <button data-action="repair">Repair</button>
+      </div>
+      <p>Repair downloads the modules again and rebuilds. It takes a few minutes and needs internet.</p>
+    </section>
+
+    <section class="card" id="stopped" hidden>
+      <h2>Agora has stopped</h2>
+      <p>Open the Agora app again to start it.</p>
+    </section>
+
+    <div class="quiet" id="tools">
+      <button data-action="stop">Stop Agora</button>
+      <button data-action="repair">Repair</button>
+      <button data-action="log">Show the log</button>
+      <span id="version" style="margin-left: auto; color: var(--muted); font-size: 0.875rem"></span>
+    </div>
+
+    <script>
+      const ICONS = { ok: '✓', warn: '!', fail: '✕', waiting: '·', busy: '' }
+      const LEAD = {
+        working: 'Getting ready…',
+        ready: 'Ready.',
+        failed: 'Something needs attention.',
+        stopped: 'Stopped.',
+      }
+      const $ = (id) => document.getElementById(id)
+
+      document.addEventListener('click', (e) => {
+        const action = e.target.closest('[data-action]')?.dataset.action
+        if (!action) return
+        if (action === 'stop' && !confirm('Stop Agora? The screens stop working until you open the app again.')) return
+        fetch(`/${action}`, { method: 'POST', headers: { 'x-agora': '1' } })
+      })
+
+      function show(status) {
+        $('lead').textContent = LEAD[status.phase]
+        $('version').textContent = `Version ${status.version}`
+        $('steps').replaceChildren(
+          ...status.steps.map((s) => {
+            const li = document.createElement('li')
+            li.dataset.state = s.state
+            li.innerHTML = '<i class="icon"></i><b></b><span></span>'
+            li.querySelector('.icon').textContent = ICONS[s.state]
+            li.querySelector('b').textContent = s.title
+            li.querySelector('span').textContent = s.detail
+            return li
+          }),
+        )
+        const ready = status.phase === 'ready'
+        $('ready').hidden = !ready
+        $('second').hidden = !ready || !status.ready?.lan.length
+        $('links').replaceChildren(
+          ...(status.ready?.lan ?? []).map((base) => {
+            const url = `${base}/?player=B` // the second player; the launcher on this Mac opens player A
+            const row = document.createElement('div')
+            row.className = 'link'
+            row.innerHTML = '<code></code><button>Copy</button>'
+            row.querySelector('code').textContent = url
+            row.querySelector('button').onclick = (e) => {
+              navigator.clipboard.writeText(url)
+              e.target.textContent = 'Copied'
+              setTimeout(() => (e.target.textContent = 'Copy'), 1500)
+            }
+            return row
+          }),
+        )
+        $('failed').hidden = status.phase !== 'failed'
+        $('why').textContent = status.steps.find((s) => s.state === 'fail')?.detail ?? ''
+        $('stopped').hidden = status.phase !== 'stopped'
+        $('tools').hidden = status.phase === 'stopped'
+      }
+
+      // Live; if the app stops, the page says so.
+      const events = new EventSource('/events')
+      events.onmessage = (e) => show(JSON.parse(e.data))
+      events.onerror = () => {
+        events.close()
+        show({ phase: 'stopped', version: $('version').textContent.replace('Version ', ''), steps: [] })
+      }
+    </script>
+  </body>
+</html>

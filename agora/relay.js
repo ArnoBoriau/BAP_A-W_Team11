@@ -5,6 +5,10 @@
 //
 // Every message is forwarded to all *other* clients on the same channel.
 // The game state and the poses each use their own channel.
+//
+//   GET /api/lan   { lan, addresses, port }: is this server open to the Wi-Fi,
+//                  on which addresses and port. Asked when the launcher opens,
+//                  so a new Wi-Fi address never needs a new build.
 
 import { networkInterfaces } from 'node:os'
 import { WebSocketServer, WebSocket } from 'ws'
@@ -36,10 +40,23 @@ export function relay() {
     })
   }
 
+  // `npm run dev:lan` and `npm run serve` run in mode "lan": open to the Wi-Fi, over https.
+  const describe = (server) =>
+    server.middlewares.use('/api/lan', (req, res) => {
+      const body = { lan: server.config.mode === 'lan', addresses: lanAddresses(), port: server.httpServer?.address()?.port ?? null }
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(body))
+    })
+
   return {
     name: 'room-relay',
-    configureServer: (server) => attach(server.httpServer),
-    configurePreviewServer: (server) => attach(server.httpServer),
+    configureServer: (server) => {
+      attach(server.httpServer)
+      describe(server)
+    },
+    configurePreviewServer: (server) => {
+      attach(server.httpServer)
+      describe(server)
+    },
   }
 }
 
