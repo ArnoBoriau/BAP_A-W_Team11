@@ -4,7 +4,9 @@
 // house shares that. Nothing folds and nothing is picked.
 //   step   given: the house after that many moves, being built again (the tour
 //          on the street). Then one mesh per surface, shared by every house,
-//          so a move only swaps a material.
+//          so a move only swaps a material. And it moves: the bare house comes
+//          up out of the ground, every new material drops onto its part and
+//          bounces, the house dips as it lands, and hops when it's done.
 
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -25,6 +27,16 @@ const BURIED = -9 // metres: a new house starts below the ground
 const risen = new Set() // the numbers that did: only once, not every time you walk past
 const RISE = 1.1 // higher = it rises faster
 
+// Being built again (step given)
+const REPLAY_BURIED = -4 // metres: the bare house starts this far down
+const REPLAY_RISE = 3 // higher = it comes up faster
+const DROP_FROM = 3 // metres above its place, a new material starts falling
+const DROP_MS = 650 // the fall and the bounces
+const LANDS = 1 / 2.75 // of DROP_MS: when it first hits (bounceOut)
+const DIP = 1.1 // m/s down, every time a material lands
+const HOP = 3.2 // m/s up, when the house is finished
+const SPRING = { stiffness: 140, damping: 9 } // how the house bobs back
+
 export function StreetHouse({ house, rising, step, ...groupProps }) {
   const model = useHouseModel()
   const scenery = sceneryOf(model)
@@ -36,13 +48,43 @@ export function StreetHouse({ house, rising, step, ...groupProps }) {
   const ref = useRef()
   const settled = useRef(false)
   const y = useRef(rising && !risen.has(house.number) ? BURIED : 0)
+  const rise = useRef(RISE)
   useEffect(() => {
     risen.add(house.number)
   }, [house.number])
+
+  // Being built again: which part got a material when (for its fall), when the
+  // house feels it land, and how it bobs.
+  const drops = useRef(new Map())
+  const kicks = useRef([]) // [time, m/s]
+  const bob = useRef({ y: 0, v: 0 })
+  useEffect(() => {
+    if (step == null) return
+    const now = performance.now()
+    const total = house.moves.length
+    if (step === 0) {
+      drops.current.clear()
+      y.current = REPLAY_BURIED
+      rise.current = REPLAY_RISE
+      return
+    }
+    if (step > total) return
+    drops.current.set(house.moves[step - 1].surfaceId, now)
+    kicks.current.push([now + DROP_MS * LANDS, -DIP])
+    if (step === total) kicks.current.push([now + DROP_MS, HOP])
+  }, [step, house])
+
   useFrame((_, delta) => {
-    y.current = y.current > -0.01 ? 0 : THREE.MathUtils.damp(y.current, 0, RISE, Math.min(delta, 0.05))
-    ref.current.position.y = y.current
-    settled.current = y.current === 0
+    const dt = Math.min(delta, 0.05)
+    y.current = y.current > -0.01 ? 0 : THREE.MathUtils.damp(y.current, 0, rise.current, dt)
+    const now = performance.now()
+    const b = bob.current
+    kicks.current = kicks.current.filter(([at, v]) => (now >= at ? void (b.v += v) : true))
+    b.v += (-SPRING.stiffness * b.y - SPRING.damping * b.v) * dt
+    b.y += b.v * dt
+    if (Math.abs(b.y) < 1e-4 && Math.abs(b.v) < 1e-3) b.y = b.v = 0
+    ref.current.position.y = y.current + b.y
+    settled.current = y.current === 0 && b.y === 0
   })
 
   // dispose={null}: the materials and the scenery are shared with the other houses
@@ -52,6 +94,8 @@ export function StreetHouse({ house, rising, step, ...groupProps }) {
         {(replay ?? meshes).map(({ id, definition, geometry, mirror }) =>
           mirror ? (
             <Mirror key={`${id}-${definition.id}`} definition={definition} geometry={geometry} surface={mirror} settled={settled} />
+          ) : replay ? (
+            <Piece key={id} id={id} drops={drops} geometry={geometry} material={materialFor(definition)} castShadow={definition.castShadow !== false} />
           ) : (
             <mesh key={id} geometry={geometry} material={materialFor(definition)} castShadow={definition.castShadow !== false} receiveShadow />
           ),
@@ -60,6 +104,27 @@ export function StreetHouse({ house, rising, step, ...groupProps }) {
       </group>
     </group>
   )
+}
+
+// A part of a house being built again: falls onto its place when it gets a
+// material.
+function Piece({ id, drops, ...meshProps }) {
+  const ref = useRef()
+  useFrame(() => {
+    const start = drops.current.get(id)
+    const t = start === undefined ? 1 : Math.min(1, (performance.now() - start) / DROP_MS)
+    ref.current.position.y = DROP_FROM * (1 - bounceOut(t))
+  })
+  return <mesh ref={ref} receiveShadow {...meshProps} />
+}
+
+function bounceOut(t) {
+  const n = 7.5625
+  const d = 2.75
+  if (t < 1 / d) return n * t * t
+  if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75
+  if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375
+  return n * (t -= 2.625 / d) * t + 0.984375
 }
 
 const merge = (geometries) => mergeGeometries(geometries.map((g) => (g.index ? g.toNonIndexed() : g)))

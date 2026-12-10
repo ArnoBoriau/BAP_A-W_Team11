@@ -36,9 +36,9 @@ const IDLE_MS = 20000 // left alone this long, it starts
 // also where motion is reduced. For the big screen, and to try it out.
 const FORCED = new URLSearchParams(location.search).has('tour')
 const TOUR_GLIDE = 1.4 // slower than walking yourself
-const ARRIVE_MS = 1600 // the camera getting to the house, before it's built
-const BUILD_MS = 7000 // the whole house being built, about
-const MOVE_MS = [45, 220] // min, max per move
+const ARRIVE_MS = 2200 // the camera getting there and the bare house coming up
+const BUILD_MS = 12000 // the whole house being built, about
+const MOVE_MS = [90, 380] // min, max per move
 const HOLD_MS = 4000 // the finished house, before the next one
 const CUT_MS = 500 // the end of the street: fade out, back to the first house
 
