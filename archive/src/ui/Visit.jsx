@@ -75,20 +75,20 @@ export function Visit({ house, previous, next }) {
           ← The street
         </a>
         <div className="visit__title">
-          <h1>House {house.number}</h1>
+          <h1>House {house.shown}</h1>
           <p className="eyebrow">
             {dateOf(house.startedAt)}, {timeOf(house.startedAt)}
           </p>
         </div>
         <nav className="visit__others" aria-label="Other houses">
           {previous && (
-            <a className="chip" href={`#/${previous.number}`} aria-label={`House ${previous.number}`}>
-              ← {previous.number}
+            <a className="chip" href={`#/${previous.number}`} aria-label={`House ${previous.shown}`}>
+              ← {previous.shown}
             </a>
           )}
           {next && (
-            <a className="chip" href={`#/${next.number}`} aria-label={`House ${next.number}`}>
-              {next.number} →
+            <a className="chip" href={`#/${next.number}`} aria-label={`House ${next.shown}`}>
+              {next.shown} →
             </a>
           )}
         </nav>
