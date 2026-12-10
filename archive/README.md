@@ -46,9 +46,15 @@ Every house in a row, oldest first, with an empty plot at the end for the next o
 it looks for new houses every 15 seconds: a new one rises out of the ground, and one that's still
 being built changes along. Only the houses in sight are drawn, so it can get as long as it likes.
 
-Left alone for 20 seconds, the street shows itself: the camera walks from house to house, each one is
-built again move by move as it gets there, and after the last it fades back to the first. Any touch,
-scroll or key stops it (T doesn't, for the QR code). Timings are at the top of `src/street/Street.jsx`.
+Left alone for 20 seconds, the street shows itself, like a video of a house for sale: house after
+house, the camera comes up the path, walks in through the front door, through every room downstairs,
+up the stairs, through the bedrooms and back out, with the name of each room as it goes (about 90
+seconds a house). After the last house it fades back to the first. Any touch, scroll or key stops it
+(T doesn't, for the QR code). The route is in `src/street/walkthrough.js`, the timings at the top of
+`src/street/Street.jsx`.
+To start it right away (a big screen, or to try it out), add `?tour` to the address:
+`http://localhost:5173/?tour#/`. Then it begins after a second, and comes back a second after
+someone stops touching it.
 
 ## The QR code
 
