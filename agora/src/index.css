@@ -220,6 +220,37 @@ button.place__card {
   transform: translateX(-50%);
 }
 
+/* Waiting on the other side: the status bar moves to the middle of the
+   screen, bigger, so it's the first thing you see. */
+.place__action--waiting {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: top 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: notice-fade 0.4s ease-out;
+}
+
+/* During the reveal: lower, so the placement in the middle stays in view. */
+.place__action--waiting[data-reveal='true'] {
+  top: 78%;
+}
+
+.place__action--waiting .place__waiting {
+  gap: 1.25rem;
+  padding: 2.5rem 3.5rem;
+  font-size: 2.5rem;
+}
+
+.place__action--waiting .place__waiting .waiting__dots {
+  gap: 0.5rem;
+}
+
+.place__action--waiting .place__waiting .waiting__dots i {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
 /* While the material is on its way: the status bar (Figma 788:1242), cut
    corners and a light blue line (its picture, as a background), a ruler under it. */
 .place__waiting {

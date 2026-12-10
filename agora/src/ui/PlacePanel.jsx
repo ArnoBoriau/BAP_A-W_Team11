@@ -7,8 +7,9 @@
 //                      its way, "Take a look around the house"
 //   right, centred   → the material you got: its texture, name and a small line
 //                      (several: choose one)
-//   bottom, centred  → Confirm; while the material is on its way, the status
-//                      bar "Waiting for the other side to choose" instead
+//   bottom, centred  → Confirm (while the material is on its way: the status
+//                      bar, WaitingBar below, drawn by App.jsx so it's there
+//                      during the reveal already)
 //   bottom right     → how to move around (Controls.jsx)
 //   left, centred    → the floor buttons (FloorButtons.jsx, from App.jsx)
 //
@@ -38,7 +39,11 @@ export function PlacePanel({ selection }) {
     <>
       <Title text={placing ? 'Where will you\nplace it?' : 'Take a look\naround the house'} />
       {placing && <Materials selection={selection} />}
-      <div className="place__action">{placing ? <Confirm selection={selection} /> : <Waiting />}</div>
+      {placing && (
+        <div className="place__action">
+          <Confirm selection={selection} />
+        </div>
+      )}
       <Controls for="house" />
     </>
   )
@@ -118,7 +123,19 @@ function Title({ text }) {
   )
 }
 
-// The status bar: cut corners, a light blue line, a ruler under it.
+// Waiting on the other side to choose: the status bar (cut corners, a light
+// blue line, a ruler under it), big in the middle of the screen so nobody
+// misses it. It comes with the reveal of your last material (ui/Interlude.jsx),
+// lower then so the placement in the middle stays visible, and glides up to
+// the middle when the reveal ends.
+export function WaitingBar({ reveal }) {
+  return (
+    <div className="place__action place__action--waiting" data-reveal={reveal}>
+      <Waiting />
+    </div>
+  )
+}
+
 function Waiting() {
   return (
     <p className="place__waiting" role="status" style={{ backgroundImage: `url("${statusBg}")` }}>
