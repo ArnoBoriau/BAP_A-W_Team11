@@ -2659,15 +2659,6 @@ button[data-hand-press] {
   color: var(--db-soft);
 }
 
-.db input[type='checkbox'] {
-  flex: none;
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: #0072b6;
-  cursor: pointer;
-}
-
 .db__quiet {
   margin: 0;
   color: var(--db-quiet);
@@ -2901,16 +2892,18 @@ button[data-hand-press] {
   background: #0a84cc;
 }
 
-.db__all {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.db__count {
+  margin: 0;
   padding: 6px 16px;
   border-top: 1px solid var(--db-line);
   border-bottom: 1px solid var(--db-line);
   color: var(--db-quiet);
   font-size: 11px;
-  cursor: pointer;
+}
+
+.db__count b {
+  color: #9ec5ff;
+  font-weight: 400;
 }
 
 .db__list ul {
@@ -2923,9 +2916,6 @@ button[data-hand-press] {
 
 .db__list li:not(.db__quiet) {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-left: 16px;
   border-left: 2px solid transparent;
 }
 
@@ -2933,13 +2923,14 @@ button[data-hand-press] {
   background: rgba(158, 197, 255, 0.05);
 }
 
-.db__list li[data-checked='true'] {
-  background: rgba(158, 197, 255, 0.08);
+/* Selected: one or several, as in Finder. */
+.db__list li[data-picked='true'] {
+  border-left-color: #9ec5ff;
+  background: rgba(0, 114, 182, 0.26);
 }
 
-.db__list li[data-current='true'] {
-  border-left-color: #9ec5ff;
-  background: rgba(0, 114, 182, 0.22);
+.db__list li[data-picked='true'] + li[data-picked='true'] {
+  box-shadow: inset 0 1px 0 rgba(158, 197, 255, 0.12);
 }
 
 .db__list li button {
@@ -2948,7 +2939,8 @@ button[data-hand-press] {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 6px 16px 6px 8px;
+  padding: 6px 16px 6px 14px;
+  user-select: none;
   border: none;
   background: transparent;
   text-align: left;
@@ -3006,33 +2998,42 @@ button[data-hand-press] {
   margin-left: 12px;
 }
 
-/* While rows are ticked: what to do with all of them. */
-.db__bulk {
+/* Right, with several selected: who they are and what to do with them all. */
+.db__many {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 16px;
-  border-top: 1px solid #0072b6;
-  background: rgba(0, 114, 182, 0.16);
-  animation: notice-fade 0.15s ease-out;
+  flex-direction: column;
+  min-height: 100%;
 }
 
-.db__bulk div {
+.db__many h2 {
+  margin: 0 0 4px;
+  color: #ffffff;
+  font: 700 20px/1.2 var(--db-mono);
+}
+
+.db__picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  flex: 1;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.db__picked li {
   display: flex;
   align-items: center;
   gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--db-line);
+  background: #111515;
+  font-size: 12px;
 }
 
-.db__bulk b {
-  color: #ffffff;
-}
-
-.db__bulk--ask {
-  border-top-color: var(--db-red);
-  background: rgba(255, 154, 138, 0.08);
-  color: var(--db-red);
+.db__picked li[data-hidden='true'] {
+  color: var(--db-quiet);
 }
 
 /* Right: the row being edited. */
