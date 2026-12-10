@@ -8,6 +8,7 @@ import gsap from 'gsap'
 import { HANDS } from '../hands/config'
 import { handInput } from '../hands/handTracker'
 import { BONES, FINGERTIPS, handPoints } from './handPoses'
+import { PIXEL_RATIO } from '../pixelRatio'
 
 export const STEPS = [
   { id: 'live', title: 'Move your hand' },
@@ -95,8 +96,8 @@ export function handDrawer(getCanvas, pose) {
     const c = getCanvas()
     if (!c) return
     const dt = deltaMs / 1000
-    const w = c.clientWidth * devicePixelRatio
-    const h = c.clientHeight * devicePixelRatio
+    const w = Math.round(c.clientWidth * PIXEL_RATIO)
+    const h = Math.round(c.clientHeight * PIXEL_RATIO)
     if (c.width !== w || c.height !== h) Object.assign(c, { width: w, height: h })
 
     // Your own hand during the first step; else (and until it shows) the drawn one.
