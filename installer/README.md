@@ -1,7 +1,7 @@
 # The Agora app
 
-One app to send to the client. They double-click it; it checks everything, downloads what it
-needs, builds the game and starts it. No terminal, no `npm`.
+One zip to send to the client, for a Mac and for Windows. They double-click Agora; it checks
+everything, downloads what it needs, builds the game and starts it. No terminal, no `npm`.
 
 ## Making the zip
 
@@ -9,8 +9,17 @@ needs, builds the game and starts it. No terminal, no `npm`.
 installer/make-app.sh
 ```
 
-→ `installer/out/Agora.zip` (about 2 MB): a folder with `Agora.app` and `Read me first.txt`
-(the steps for the client, [client/Read me first.txt](client/Read%20me%20first.txt)). Send that.
+→ `installer/out/Agora.zip` (about 2 MB). Send that. It holds a folder `Agora` with:
+
+- `Agora.app`: the Mac app. Everything is in it: the game, the starter, and the Windows launcher.
+- `Agora (Windows).cmd`: Windows' way in. On Windows, `Agora.app` is just a folder, and this
+  starts what's inside it, so both systems share one copy of the game.
+- `Read me first.txt`: the steps for the client, Mac and Windows
+  ([client/Read me first.txt](client/Read%20me%20first.txt)).
+
+A double-click can't choose a system by itself, so each system has its own thing to open, and
+the other one's file is simply ignored: a Mac can't open the `.cmd`, and Windows shows the app as
+a folder.
 
 - Only what's **committed** in `agora/` goes in. The script warns when there's more.
 - `--uncommitted` packs `agora/` as it is now, to test before committing. Don't send that one.
@@ -22,16 +31,20 @@ installer/make-app.sh
 
 ## What the app does
 
-1. **`app/Agora`** (a shell script, the app's executable): if there's no Node.js 24 yet, it
-   downloads the official one from nodejs.org for that Mac (Apple silicon or Intel), checks it
-   against nodejs.org's checksum, and keeps it in `~/Library/Application Support/Agora/node`. No
-   admin password, nothing installed system-wide. Then it hands over to the starter.
+1. **The launcher** makes sure Node.js 24 is there: if not, it downloads the official one from
+   nodejs.org for that computer, checks it against nodejs.org's checksum and keeps it in Agora's
+   own folder. No admin password, nothing installed system-wide. Then it hands over to the
+   starter.
+   - Mac: **`app/Agora`**, a shell script (the app's executable). Apple silicon or Intel.
+   - Windows: **`windows/Agora (Windows).cmd`** runs **`windows/launch.ps1`** (PowerShell, in
+     every Windows 10 and 11). x64 or ARM. Keep `launch.ps1` plain ASCII: Windows PowerShell
+     reads it in the computer's code page. `make-app.sh` gives both Windows line endings.
 2. **`starter/starter.mjs`** opens **`starter/page.html`** in Chrome (`http://localhost:4170`) and
    goes through the steps, each one on the page:
 
    | Step | Checks / does |
    | --- | --- |
-   | This Mac | macOS version, chip, free disk space (warns under 3 GB) |
+   | This Mac / This PC | macOS or Windows version, chip, free disk space (warns under 3 GB) |
    | Google Chrome | installed (warns if not: the camera is tested in Chrome) |
    | Node.js | the version it runs on |
    | Internet | reachable (only required when something must be downloaded) |
@@ -48,7 +61,11 @@ installer/make-app.sh
 3. Opening the app while it runs just shows the page again. Every start after the first takes a
    few seconds and works offline.
 
-Everything lives in `~/Library/Application Support/Agora`: `node/`, `app/` (the game, its
+The starter is the same on both systems; where they differ (`WIN` in the code) it's the tools
+it asks: `lsof`/`ps` or `netstat`/PowerShell for the ports, Finder or Explorer for the log.
+
+Everything lives in one folder: `~/Library/Application Support/Agora` on a Mac,
+`%LOCALAPPDATA%\Agora` on Windows. In it: `node/`, `app/` (the game, its
 modules, its build), `houses/` (saved houses not sent yet: kept across updates), `logs/`
 (`agora.log` and `launcher.log`: ask the client for these when something's wrong),
 `state.json`. To start completely fresh: delete that folder.
@@ -61,13 +78,16 @@ the camera without https, so no warning. The second computer opens the https lin
 `serve.mjs` passes the localhost door through to the https server, sockets too, so both players
 meet in the same relay.
 
-If the Mac's firewall is on, macOS asks once whether `node` may accept incoming connections:
-**Allow**, or the second computer can't connect.
+The two can be any mix of Mac and Windows: the second one only opens a link in Chrome.
+
+The host's firewall asks once whether `node` may accept incoming connections: **Allow**, or the
+second computer can't connect. On Windows, tick **Private and Public** networks: a venue's Wi-Fi
+is often marked Public, and then only ticking Private blocks the second computer.
 
 ## Getting it to the client
 
-It's not an App Store app and needs no Apple developer account: send the zip however you like
-(WeTransfer, Drive, mail) or put it on a USB stick.
+It's not an App Store app and needs no developer account (Apple or Microsoft): send the zip however
+you like (WeTransfer, Drive, mail) or put it on a USB stick.
 
 - **Downloaded or sent** (browser, Mail, Messages, AirDrop): macOS marks the app as "from the
   internet" and blocks the very first open, once. System Settings → Privacy & Security →
@@ -77,6 +97,11 @@ It's not an App Store app and needs no Apple developer account: send the zip how
 
 It's signed ad hoc (`codesign -s -`, free, no account), which Apple silicon needs to run it at all.
 
+On Windows, a downloaded zip is marked as well. The client unzips it first (Extract All: opened
+from inside the zip, the `.cmd` can't find the rest, and says so). The first double-click may
+show **Windows protected your PC** (More info → Run anyway) or **Do you want to run this file?**
+(Run). Once.
+
 ## Tested
 
 On this Mac, with an empty home folder (no Node.js, no npm cache): first start, ready in about
@@ -85,3 +110,8 @@ unpacks, keeps the modules, rebuilds. Killed hard and started again: the leftove
 stopped. Repair: modules and build again. A player on `ws://localhost:4173` and one on
 `wss://<ip>:4174` exchange messages through the relay. Not tested: the Gatekeeper prompt on a
 Mac that downloaded the zip, and a second physical Mac.
+
+**Windows: not tested on a real PC yet.** Written to the same plan as the Mac launcher and
+checked on the Mac where possible (the starter still runs the Mac start and update, the
+`netstat` reading on English and Dutch output). Before sending it to a client who uses Windows,
+run it once on a Windows PC: first start, second start, Stop, and the second computer joining.

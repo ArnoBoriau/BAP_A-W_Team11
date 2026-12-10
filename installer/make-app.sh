@@ -6,10 +6,15 @@
 #   installer/make-app.sh --uncommitted   with agora/ as it is now, also what isn't
 #                                     committed (to test; send only committed ones)
 #
-# The zip holds a folder "Agora" with Agora.app and "Read me first.txt". In the
-# app: the game (agora/, from git: only what's committed), the starter and its
-# page, and the Supabase keys. No modules and no Node.js: the app downloads
-# those on its first start, for the Mac it runs on.
+# One zip for a Mac and for Windows. It holds a folder "Agora" with:
+#   Agora.app             the Mac app. In it: the game (agora/, from git: only
+#                         what's committed), the starter and its page, the
+#                         Supabase keys, and windows/launch.ps1
+#   Agora (Windows).cmd   Windows' way in: on Windows, Agora.app is just a
+#                         folder, and this starts what's inside it
+#   Read me first.txt
+# No modules and no Node.js: those are downloaded on the first start, for the
+# computer it runs on (Mac or Windows, Apple silicon, Intel or ARM).
 
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -26,6 +31,8 @@ for arg in "$@"; do
   esac
 done
 
+# A copy with Windows line endings.
+crlf() { perl -pe 's/\r?\n/\r\n/' "$@"; }
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
 warn() { printf '\033[33m! %s\033[0m\n' "$*"; }
 
@@ -51,6 +58,11 @@ sed "s/__VERSION__/$VERSION/g" app/Info.plist >"$APP/Contents/Info.plist"
 cp app/Agora "$APP/Contents/MacOS/Agora"
 chmod +x "$APP/Contents/MacOS/Agora"
 cp starter/starter.mjs starter/page.html "$APP/Contents/Resources/starter/"
+# Windows: its launcher inside, and the file to double-click next to the app.
+# Windows line endings, so cmd.exe reads them right.
+mkdir -p "$APP/Contents/Resources/windows"
+crlf windows/launch.ps1 >"$APP/Contents/Resources/windows/launch.ps1"
+crlf "windows/Agora (Windows).cmd" >"$STAGE/Agora/Agora (Windows).cmd"
 
 # The game, from the last commit.
 mkdir -p "$STAGE/game"
@@ -86,7 +98,7 @@ fi
 # an Apple silicon Mac refuses to run it at all.
 codesign --force --deep --sign - "$APP" >/dev/null
 
-cp "client/Read me first.txt" "$STAGE/Agora/"
+crlf "client/Read me first.txt" >"$STAGE/Agora/Read me first.txt" # Notepad on older Windows wants \r\n
 
 mkdir -p "$OUT"
 rm -f "$OUT/Agora.zip"

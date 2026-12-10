@@ -1,31 +1,51 @@
 AGORA
 =====
 
+This folder works on a Mac and on Windows. Keep everything in it together.
+
 Starting Agora
 --------------
-1. Drag Agora.app to the Desktop (or to Applications).
-2. Double-click it. A page opens in Chrome and gets everything ready.
-   The first time this takes a few minutes and needs the internet.
-3. When the page says "Ready", choose Open Agora.
+On a Mac
+  1. Drag Agora to the Desktop (or to Applications). The Mac only needs
+     Agora: the other files are for Windows.
+  2. Double-click Agora.
 
-The first time, your Mac may say Agora can't be checked
--------------------------------------------------------
-That's because Agora wasn't downloaded from the App Store. It's safe to
-open. Do this once:
+On Windows
+  1. Unzip first: right-click the zip, choose Extract All. Put the Agora
+     folder somewhere it can stay, like Documents.
+  2. Double-click "Agora (Windows)". (Ignore the folder Agora.app: that's
+     the Mac app, and the Windows version uses what's inside it.)
+     For a desktop shortcut: right-click it, Show more options, Send to,
+     Desktop (create shortcut).
 
+Then, on both: a page opens in Chrome and gets everything ready. The first
+time this takes a few minutes and needs the internet. When the page says
+"Ready", choose Open Agora.
+
+The first time, the computer may ask if Agora is safe
+-----------------------------------------------------
+It is: Agora just doesn't come from an app store. Once is enough.
+
+On a Mac, it says Agora can't be checked:
   - Open System Settings > Privacy & Security.
   - Scroll down to "Agora was blocked". Choose Open Anyway.
   - Confirm with your password.
 
-If the Mac asks whether Agora (or "node") may accept incoming network
-connections, choose Allow. The second computer needs that to join.
+On Windows, it says "Windows protected your PC":
+  - Choose More info, then Run anyway.
+  - If it asks "Do you want to run this file?", choose Run.
+
+Then, on both, it asks whether "node" may use the network. Choose Allow:
+the second computer needs that to join. On Windows, tick both Private and
+Public networks.
 
 Two computers
 -------------
 Open Agora on one computer only. When it's ready, the page shows a link for
 the second computer. Open that link in Chrome on the second computer (same
 Wi-Fi). Chrome says the connection isn't private: choose Advanced, then
-Proceed. That's expected and only asked once.
+Proceed. That's expected and only asked once. The two may be a Mac and a
+Windows PC.
 
 Every day after that
 --------------------

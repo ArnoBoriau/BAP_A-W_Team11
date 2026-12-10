@@ -62,11 +62,12 @@ export function relay() {
 
 const log = (msg) => console.log(`[relay] ${msg}`)
 
-// This Mac's addresses on the local network, so the launcher can show the
-// link to open on the other MacBook.
+// This computer's addresses on the local network, so the launcher can show the
+// link to open on the other one. Not 169.254.x.x: an address a computer gives
+// itself when there's no network (Windows has a few), which nobody can reach.
 export function lanAddresses() {
   return Object.values(networkInterfaces())
     .flat()
-    .filter((i) => i && i.family === 'IPv4' && !i.internal)
+    .filter((i) => i && i.family === 'IPv4' && !i.internal && !i.address.startsWith('169.254.'))
     .map((i) => i.address)
 }
