@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
 import { handInput } from '../hands/handTracker'
 import { loading } from '../state/loading'
+import { Logo } from './Logo'
 
 const HANDS_GRACE_MS = 4000 // hand tracking that never starts doesn't hold things up
 const DONE_HOLD_MS = 350 // the full bar stays a moment before fading
@@ -52,9 +53,7 @@ export function LoadingScreen() {
   if (state === 'gone') return null
   return (
     <div className="loading" data-leaving={state === 'leaving'} onTransitionEnd={() => state === 'leaving' && setState('gone')} role="status">
-      <p className="pick__logo" aria-hidden="true">
-        agora<span>.</span>
-      </p>
+      <Logo />
       <div className="loading__bar" ref={fill}>
         <span />
       </div>

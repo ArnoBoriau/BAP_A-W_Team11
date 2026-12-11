@@ -29,6 +29,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useGame } from '../state/store'
 import { COLORS } from '../state/game'
 import { Pulse } from './Pulse'
+import { Logo } from './Logo'
 
 export function WaitingScreen() {
   const { player, opponent, link, here, otherHere, computer, replaced, together, meter, meeting } = useGame(useShallow((s) => ({ player: s.player, opponent: s.opponent, link: s.link, here: s.here, otherHere: s.otherHere, computer: s.computer, replaced: s.replaced, together: s.together, meter: s.meter, meeting: s.meeting })))
@@ -96,9 +97,7 @@ export function WaitingScreen() {
       inert={!open}
       role="status"
     >
-      <p className="pick__logo" aria-hidden="true">
-        agora<span>.</span>
-      </p>
+      <Logo />
       {brief ? (
         <div className="meeting" key={meetings}>
           <h2 className="meeting__title">{title}</h2>

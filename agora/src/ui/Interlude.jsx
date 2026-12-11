@@ -24,6 +24,7 @@ import { PICKS } from '../state/game'
 import { swatchStyle } from './swatch'
 import { REVEAL_MS, SWITCH_MS } from './useInterlude'
 import { ParticleBackdrop } from './ParticleBackdrop'
+import { Logo } from './Logo'
 
 // For the middle of a sentence: "Polyethylene terephthalate glycol (PETG)" →
 // "polyethylene terephthalate glycol (PETG)", "North wall" → "north wall".
@@ -44,6 +45,7 @@ export function Interlude({ step }) {
     const part = lower(label)
     return (
       <div className="interlude interlude--reveal" role="status">
+        <Logo />
         <header className="interlude__top">
           <span className="interlude__swatch" style={swatchStyle(material)} />
           <h2 className="interlude__title">
@@ -58,9 +60,7 @@ export function Interlude({ step }) {
   return (
     <div className="interlude interlude--switch" role="status" style={{ '--brief': `${SWITCH_MS}ms` }}>
       <ParticleBackdrop move={game.lastMove} />
-      <p className="pick__logo" aria-hidden="true">
-        agora<span>.</span>
-      </p>
+      <Logo />
       <h2 className="interlude__title interlude__title--big">{next}</h2>
       <div className="meeting__start">
         <span className="meeting__bar" aria-hidden="true">

@@ -1,13 +1,15 @@
 // The placer's screen, laid over the room (Figma, BAP - Design, "Process"
 // 788:1160). The house fills the screen; around
-// it, a HUD with only what matters:
+// it, a HUD with only what matters, on a shade that darkens the screen's edges
+// (the house is light, the HUD is made for the design's dark scene):
 //
+//   top left         → the logo
 //   bottom left      → the title, big, a dashed rule over it and a ruler under it:
 //                      "Where will you place it?", or while the material is on
 //                      its way, "Take a look around the house"
-//   right, centred   → the material you got: its texture, name and a small line
-//                      (several: choose one)
-//   bottom, centred  → Confirm (while the material is on its way: the status
+//   right, centred   → the material you got: its texture, name and a small line,
+//                      on the HUD's dark cut-corner card (several: choose one)
+//   bottom, centred  → Place it here, the picker's Send button (while the material is on its way: the status
 //                      bar, WaitingBar below, drawn by App.jsx so it's there
 //                      during the reveal already)
 //   bottom right     → how to move around (Controls.jsx)
@@ -27,16 +29,34 @@ import { Controls } from './Controls'
 import titleRuler from '../assets/hud/title-ruler.svg'
 import statusBg from '../assets/hud/status-bg.svg'
 import statusRuler from '../assets/hud/status-ruler.svg'
+import applyCheck from '../assets/hud/apply-check.svg'
+import { Logo } from './Logo'
+
+// What every version of the screen has: the shade over the room's edges, the logo.
+function Frame() {
+  return (
+    <>
+      <div className="place__shade" aria-hidden="true" />
+      <Logo />
+    </>
+  )
+}
 
 export function PlacePanel({ selection }) {
   const game = useGame((s) => s.game)
   if (isFinished(game)) {
-    return <Title text={"Together you built this house.\nNext door awaits"} />
+    return (
+      <>
+        <Frame />
+        <Title text={"Together you built this house.\nNext door awaits"} />
+      </>
+    )
   }
 
   const placing = game.phase === 'place'
   return (
     <>
+      <Frame />
       <Title text={placing ? 'Where will you\nplace it?' : 'Take a look\naround the house'} />
       {placing && <Materials selection={selection} />}
       {placing && (
@@ -98,13 +118,9 @@ function Confirm({ selection }) {
   const material = selection.materialId ? MATERIALS_BY_ID[selection.materialId] : null
   const surface = selection.surfaceId ? SURFACES_BY_ID[selection.surfaceId] : null
   return (
-    <button
-      type="button"
-      className="primary primary--action"
-      disabled={!material || !surface}
-      onClick={() => placeMaterial(material.id, surface.id)}
-    >
-      Place it here
+    <button type="button" className="hud-button" disabled={!material || !surface} onClick={() => placeMaterial(material.id, surface.id)}>
+      <span className="hud-button__text">Place it here</span>
+      <img className="hud-button__icon" src={applyCheck} alt="" />
     </button>
   )
 }

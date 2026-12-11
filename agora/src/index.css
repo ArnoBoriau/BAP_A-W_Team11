@@ -111,6 +111,19 @@ button {
   background: linear-gradient(90deg, rgba(158, 197, 255, 0.85) 0.4375rem, transparent 0) 0 0 / var(--step) 100% repeat-x;
 }
 
+/* The house is light and the HUD is made for the design's dark scene: the
+   screen's edges darken, where the HUD sits, and the middle stays clear. */
+.place__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgba(14, 17, 17, 0.85), rgba(14, 17, 17, 0) 18rem),
+    linear-gradient(90deg, rgba(14, 17, 17, 0.8), rgba(14, 17, 17, 0) 24rem),
+    linear-gradient(270deg, rgba(14, 17, 17, 0.8), rgba(14, 17, 17, 0) 26rem),
+    linear-gradient(180deg, rgba(14, 17, 17, 0.7), rgba(14, 17, 17, 0) 10rem);
+}
+
 /* Bottom left: the title (Figma 788:1206), a dashed rule over it, a ruler
    and a code under it. */
 .place__head {
@@ -173,22 +186,44 @@ button {
   gap: 1rem;
 }
 
-/* A material that arrived (Figma 610:7850): a rounded card, the texture big,
-   its name and a small line under it. The one you place is outlined in
-   agora. blue. */
+/* A material that arrived (Figma 731:14828): the HUD's dark card with cut
+   corners, the texture big, its name and a small line under it. A thin light
+   edge (::before) round the dark (::after); the one you place gets the
+   agora. blue edge, like the picker's chosen card. */
 .place__card {
+  --cut: 1.5rem;
+  --edge: rgba(255, 255, 255, 0.16);
+  position: relative;
+  isolation: isolate;
   width: 14.125rem;
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
   padding: 1.25rem 1.1875rem; /* a 188 × 149 px texture in a 226 px card */
-  background: rgba(59, 59, 59, 0.4);
-  backdrop-filter: blur(0.75rem);
-  border: 2px solid transparent;
-  border-radius: 1.25rem;
+  border: none;
+  background: none;
   color: #ffffff;
   font-family: var(--font-text);
   text-align: left;
+}
+
+.place__card::before,
+.place__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+.place__card::before {
+  background: var(--edge);
+}
+
+.place__card::after {
+  --cut: 1.4375rem; /* the same cut, 1 px in */
+  inset: 1px;
+  background: rgba(7, 10, 12, 0.92);
 }
 
 button.place__card {
@@ -196,13 +231,16 @@ button.place__card {
 }
 
 .place__card[data-chosen='true'] {
-  border-color: var(--accent);
-  box-shadow: -0.25rem 0.25rem 1.25rem rgba(34, 148, 217, 0.2);
+  --edge: linear-gradient(rgba(158, 197, 255, 0.8), rgba(158, 197, 255, 0.8)), #0072b6;
+}
+
+.place__card[data-chosen='true']::after {
+  inset: 2px;
 }
 
 .place__swatch {
   height: 9.3125rem;
-  border-radius: 0.9375rem;
+  clip-path: polygon(0.75rem 0, 100% 0, 100% calc(100% - 0.75rem), calc(100% - 0.75rem) 100%, 0 100%, 0 0.75rem);
 }
 
 .place__text {
@@ -215,10 +253,11 @@ button.place__card {
   overflow-wrap: anywhere;
   font-size: 1.25rem;
   font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .place__note {
-  color: #d2d2d2;
+  color: #8798ad;
   font-size: 0.875rem;
 }
 
@@ -1570,7 +1609,8 @@ kbd {
   background: radial-gradient(60rem 33.75rem at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
 }
 
-.pick__logo {
+/* The logo (ui/Logo.jsx), top left on every player screen. */
+.logo {
   position: absolute;
   left: 3.3938rem;
   top: 2.1388rem;
@@ -1581,7 +1621,7 @@ kbd {
   line-height: normal;
 }
 
-.pick__logo span {
+.logo span {
   color: var(--accent);
 }
 
@@ -1888,34 +1928,32 @@ kbd {
   box-shadow: 0 0 0.1875rem rgba(26, 140, 255, 0.8);
 }
 
-/* Bottom middle: Send, the design's cut-corner button (Figma 813:1409) at
-   the width the action had before (20rem, as the placer's Confirm): drawn
-   here, not stretched from the design's picture, so the 14 px cuts stay
-   square. A light blue 2 px edge (::before) round the agora. blue (::after). */
-.pick__send {
+/* The one action on a player's screen, the design's cut-corner button (Figma
+   813:1409): the giver's Send, the placer's Place it here. Drawn here, not
+   stretched from the design's picture, so the 14 px cuts stay square. A light
+   blue 2 px edge (::before) round the agora. blue (::after). */
+.hud-button {
   --cut: 0.875rem;
-  position: absolute;
-  left: 50%;
-  top: 58.875rem;
-  transform: translateX(-50%);
+  position: relative;
   isolation: isolate;
-  width: 20rem;
+  min-width: 20rem;
   height: 5.1875rem;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1.25rem;
-  padding: 0;
+  padding: 0 2.5rem;
   border: none;
   background: none;
   color: #ffffff;
+  font-family: var(--font-text);
   transition:
     opacity 0.2s,
     filter 0.15s;
 }
 
-.pick__send::before,
-.pick__send::after {
+.hud-button::before,
+.hud-button::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1923,46 +1961,44 @@ kbd {
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
 
-.pick__send::before {
+.hud-button::before {
   background: linear-gradient(rgba(158, 197, 255, 0.8), rgba(158, 197, 255, 0.8)), #0072b6;
 }
 
-.pick__send::after {
+.hud-button::after {
   --cut: 0.8125rem; /* the same cut, 2 px in */
   inset: 0.125rem;
   background: #0072b6;
 }
 
-.pick__send-text {
-  width: 3.875rem;
+.hud-button__text {
   font-size: 1.5625rem;
   font-weight: 700;
-  text-align: center;
+  white-space: nowrap;
 }
 
-.pick__send-arrow {
+.hud-button__icon {
   width: 1.8581rem;
   height: 1.5149rem;
   margin: -0.1324rem -0.1394rem -0.1324rem -0.0938rem; /* the arrow's box is 26 × 20 */
 }
 
-.pick__send:not(:disabled):hover,
-.pick__send[data-hand-hover] {
+.hud-button:not(:disabled):hover,
+.hud-button[data-hand-hover] {
   filter: brightness(1.15);
 }
 
-.pick__send:disabled {
+.hud-button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-/* The one action on a player's screen (the giver's Send, the placer's
-   Confirm): the same size on both, big enough to find at a glance. */
-.primary--action {
-  min-width: 20rem;
-  min-height: 4rem;
-  padding: 1.25rem 3rem;
-  font-size: 1.125rem;
+/* Send: bottom middle of the picker. */
+.pick__send {
+  position: absolute;
+  left: 50%;
+  top: 58.875rem;
+  transform: translateX(-50%);
 }
 
 /* --- v3: particles screens -------------------------------------------------- */
@@ -2541,7 +2577,7 @@ kbd {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 2.125rem 19.75rem 2.125rem 2.125rem;
+  padding: 7.5rem 19.75rem 2.125rem 3.375rem; /* under the logo, lined up with it */
 }
 
 /* The material, next to the line that says where it went. */
@@ -2566,7 +2602,7 @@ kbd {
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 16rem;
+  height: 20rem;
   background: linear-gradient(rgba(14, 17, 17, 0.85), transparent);
   pointer-events: none;
 }
