@@ -1174,10 +1174,10 @@ kbd {
     visibility 0s linear 1.7s;
 }
 
-/* The drifting constellations behind the waiting scenes (ui/Constellation.jsx).
+/* The particles behind the waiting scenes (ui/ParticleBackdrop.jsx).
    Background only: around the text in the middle they all but fade away, and
    they come up to full strength towards the edges. */
-.constellation {
+.particle-backdrop {
   position: absolute;
   inset: 0;
   width: 100%;

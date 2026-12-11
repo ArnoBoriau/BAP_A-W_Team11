@@ -9,8 +9,8 @@
 //                 they design in
 //   the placer  → 'switch': "Now you choose for the other side", with the
 //                 dots while the screen changes (from the house to the picker),
-//                 over drifting constellations in the mood of the material
-//                 just placed (Constellation.jsx)
+//                 over the particles of the move just placed, the same pixels
+//                 as the particles screens (ParticleBackdrop.jsx)
 //
 // Only local timing (ui/useInterlude.js): the game itself has already moved
 // on, so if the other hall is quick, their materials are simply there when it ends.
@@ -22,7 +22,7 @@ import { useGame } from '../state/store'
 import { PICKS } from '../state/game'
 import { swatchStyle } from './swatch'
 import { REVEAL_MS } from './useInterlude'
-import { Constellation } from './Constellation'
+import { ParticleBackdrop } from './ParticleBackdrop'
 
 export function Interlude({ step }) {
   const { game, role, computer } = useGame(useShallow((s) => ({ game: s.game, role: s.role, computer: s.computer })))
@@ -51,7 +51,7 @@ export function Interlude({ step }) {
 
   return (
     <div className="interlude interlude--switch" role="status">
-      <Constellation materialId={game.lastMove?.materialId} />
+      <ParticleBackdrop move={game.lastMove} />
       <div className="waiting__card">
         <h2>{next}</h2>
         <span className="waiting__dots" aria-hidden="true">
