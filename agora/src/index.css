@@ -2624,7 +2624,13 @@ button[data-hand-press] {
   align-items: center;
   justify-content: center;
   gap: 2vh;
-  background: radial-gradient(ellipse 60% 55% at 50% 50%, #10222b 0%, var(--bg) 100%);
+  /* The picker's backdrop (assets/hud/picker): the blue glow, fine scanlines
+     and dots, on the page's near-black. */
+  background:
+    url('./assets/hud/picker/glow.svg') center / 134.4875rem 76.9413rem no-repeat,
+    url('./assets/hud/picker/fx-lines.svg') center / 120rem 67.5625rem no-repeat,
+    url('./assets/hud/picker/fx-dots.svg') center / 119.875rem 67.25rem no-repeat,
+    var(--bg);
 }
 
 /* The hand and its title, together in the middle of the screen. */
@@ -2637,19 +2643,42 @@ button[data-hand-press] {
    canvas keeps that room for the zoom step, when the hand grows). */
 .hand-intro__titles {
   display: grid;
-  margin-top: -9vh;
+  margin-top: -7vh;
 }
 
+/* As in the design: Michroma, big, not in capitals. */
 .hand-intro__title {
   grid-area: 1 / 1;
   margin: 0;
   justify-self: center;
-  font-size: 2.75rem;
-  font-weight: 700;
-  line-height: 1.15;
+  font-family: 'Michroma', var(--font-display);
+  font-size: 5rem;
+  font-weight: 400;
+  letter-spacing: -0.15rem;
+  line-height: 1.144;
   text-align: center;
-  text-transform: uppercase;
   opacity: 0;
+}
+
+/* Under the title: a dash per step, the one playing lit. */
+.hand-intro__dashes {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.hand-intro__dash {
+  width: 2.1875rem;
+  height: 0.25rem;
+  background: rgba(158, 196, 255, 0.3);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.hand-intro__dash[data-on='true'] {
+  background: #ffffff;
+  box-shadow: 0 0 0.625rem #9ec4ff;
 }
 
 /* Your own hand shows in the drawing: no cursor on top of it. */
