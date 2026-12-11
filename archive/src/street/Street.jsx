@@ -6,9 +6,9 @@
 // Left alone for a while, the street shows itself: house after house, the
 // camera walks in through the front door, through every room and back out, as
 // in a video of a house for sale (walkthrough.js). Only that house is there: no
-// street, no neighbours. From one house to the next it goes through the pixel
-// particles of the game's particles screens, the material laser bringing in the
-// next house's last material (Between.jsx). The street is for finding your
+// street, no neighbours. From one house to the next the pixels of the game's
+// particles screens take the house away and bring in the next one, with the
+// material laser (Between.jsx). The street is for finding your
 // way. Any touch, scroll or key and you're walking yourself again.
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
@@ -40,10 +40,9 @@ const IDLE_MS = 20000 // left alone this long, it starts
 // ?tour in the address (localhost:5173/?tour#/): it starts after a second, and
 // also where motion is reduced. For the big screen, and to try it out.
 const FORCED = new URLSearchParams(location.search).has('tour')
-const HOLD_MS = 800 // the walk over, before it fades to the next house
+const HOLD_MS = 400 // the walk over, before the pixels take the house
 const LENS = { street: 35, inside: 62 } // field of view, degrees: wider in the rooms
 const EASE_IN = 0.7 // higher = it goes from the walk back to the street view faster
-const BETWEEN_MS = 4400 // from one house to the next: the particles, the laser sweeping in, the particles settling (fades: index.css)
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const visit = (house) => (location.hash = `#/${house.number}`)
@@ -87,15 +86,16 @@ export function Street({ houses }) {
     place.number = houses[focus].number
   }, [houses, focus])
 
-  // The tour: fade out, and there's only the house you're at; in through its
-  // front door, through it and out, fade, the next house (after the last, the
-  // first). `inside`: the tour is in a house, the street is gone. `room`: the
-  // room the camera is in.
+  // The tour: the pixels take the street away, and there's only the house
+  // you're at; in through its front door, through it and out, pixels, the next
+  // house (after the last, the first). `inside`: the tour is in a house, the
+  // street is gone. `cut`: between two houses. `room`: the room the camera is in.
   const touring = useIdle(FORCED ? 1000 : IDLE_MS) && (FORCED || !still.matches)
   const [inside, setInside] = useState(false)
   const [room, setRoom] = useState(null)
   const [cut, setCut] = useState(false)
-  const [between, setBetween] = useState({}) // { from, to }: the houses either side of the transition
+  const [between, setBetween] = useState({ run: 0 }) // { run, from, to }: the transition, and the houses either side of it
+  const tour = useRef(null) // { show(index) }: the house behind the pixels
   const now = useRef(null) // the tour goes on when the street grows
   useEffect(() => {
     now.current = { focus, last, walkTo }
@@ -103,29 +103,31 @@ export function Street({ houses }) {
   useEffect(() => {
     if (!touring) return
     let timer
-    const later = (fn, ms) => (timer = setTimeout(fn, ms))
-    const show = (index) => {
-      walk.current.jumps = (walk.current.jumps ?? 0) + 1 // straight there, from the start of the walk
-      now.current.walkTo(houseX(index))
-      walk.current.inside = houseX(index)
-      setInside(true)
-      setCut(false)
-      later(() => {
-        const { focus, last } = now.current
-        fade(focus < last ? focus + 1 : 0, focus)
-      }, WALK_SECONDS * 1000 + HOLD_MS)
-    }
-    const fade = (index, from = null) => {
-      setBetween({ from, to: index })
+    const pass = (from, to) => {
+      setBetween((b) => ({ run: b.run + 1, from, to }))
       setCut(true)
-      later(() => show(index), BETWEEN_MS)
     }
-    later(() => fade(now.current.focus), 0)
+    // Behind the pixels: the next house, from the start of the walk.
+    tour.current = {
+      show: (index) => {
+        walk.current.jumps = (walk.current.jumps ?? 0) + 1 // straight there
+        now.current.walkTo(houseX(index))
+        walk.current.inside = houseX(index)
+        setInside(true)
+        timer = setTimeout(() => {
+          const { focus, last } = now.current
+          pass(focus, focus < last ? focus + 1 : 0)
+        }, WALK_SECONDS * 1000 + HOLD_MS)
+      },
+    }
+    timer = setTimeout(() => pass(null, now.current.focus), 0)
     return () => {
       clearTimeout(timer)
+      tour.current = null
       walk.current.inside = null
       setInside(false)
       setCut(false)
+      setBetween({ run: 0 })
     }
   }, [touring])
 
@@ -228,7 +230,15 @@ export function Street({ houses }) {
         </p>
       </header>
 
-      {touring && <Between shown={cut} from={houses[between.from]} to={houses[between.to]} />}
+      {touring && (
+        <Between
+          run={between.run}
+          from={houses[between.from]}
+          to={houses[between.to]}
+          onCovered={() => tour.current?.show(between.to)}
+          onDone={() => setCut(false)}
+        />
+      )}
 
       <p className="street__room" data-shown={inside && !!room} aria-hidden="true">
         {room}

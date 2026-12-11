@@ -50,10 +50,11 @@ Left alone for 20 seconds, the street shows itself, like a video of a house for 
 house, the camera comes up the path, walks in through the front door, through every room downstairs,
 up the stairs, through the bedrooms and back out, with the name of each room as it goes (about 90
 seconds a house). Only that house is there, no street and no neighbours (the street is for finding
-your way). From one house to the next (and after the last one back to the first) it goes as on the
-game's particles screens: the house fades into the pixel particles of its last move, the material laser
-sweeps in with the next house's last material, and the next house fades in
-(`src/street/Between.jsx`). The particles are a copy from agora too (`src/house/particles/`, see below). Any touch, scroll or key stops it
+your way). From one house to the next (and after the last one back to the first) the pixels of the
+game's particles screens do it, with the material laser: it runs back over the house, which turns
+into pixels behind it (its last material, then the particles of its last move); then it comes in with
+the next house's last material, and behind it the pixels drop away one by one to show the next
+house (`src/street/Between.jsx`). The particles are a copy from agora too (`src/house/particles/`, see below). Any touch, scroll or key stops it
 (T doesn't, for the QR code). The route is in `src/street/walkthrough.js`, the timings at the top of
 `src/street/Street.jsx`.
 To start it right away (a big screen, or to try it out), add `?tour` to the address:
