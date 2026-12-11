@@ -35,6 +35,7 @@ import { COLORS as PARTICLE_COLORS } from '../particles/render/canvas'
 import { KINDS, drawBox } from '../particles/render/tracker'
 import { drawGlitch, glitchPower, glitchShift } from './glitch'
 import { swatchStyle } from './swatch'
+import { PIXEL_RATIO } from '../pixelRatio'
 
 const CELLS = 31 // pixels along one side of the frame: 12 px each, as in the design
 const CLOUD = 0.2 // how far (of the whole sweep) the loose pixels run ahead of the front
@@ -367,8 +368,8 @@ const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
 // the material itself (white for a moment, as it lands). While it loads, the
 // particles' recognition boxes look at it (particles/render/tracker.js).
 function drawPixels(canvas, cells, { at, pixels }, shift, t, scanning) {
-  const w = Math.round(canvas.clientWidth * devicePixelRatio)
-  const h = Math.round(canvas.clientHeight * devicePixelRatio)
+  const w = Math.round(canvas.clientWidth * PIXEL_RATIO)
+  const h = Math.round(canvas.clientHeight * PIXEL_RATIO)
   if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
   const ctx = canvas.getContext('2d')
   ctx.clearRect(0, 0, w, h)

@@ -2,7 +2,7 @@
 
 The website for after ARCHITECT@WORK: a street of all the houses people built together. Walk past them
 (scroll, drag or ← →) and click one to visit it: turn it
-around, go through its floors, click a part to see who chose it, and watch it being built again.
+around, go through its floors, click a part to see who chose it, walk through it, or go down its history.
 
 ```
 agora (the game) ──► its dev server ──► Supabase ──► archive (this site)
@@ -46,9 +46,20 @@ Every house in a row, oldest first, with an empty plot at the end for the next o
 it looks for new houses every 15 seconds: a new one rises out of the ground, and one that's still
 being built changes along. Only the houses in sight are drawn, so it can get as long as it likes.
 
-Left alone for 20 seconds, the street shows itself: the camera walks from house to house, each one is
-built again move by move as it gets there, and after the last it fades back to the first. Any touch,
-scroll or key stops it (T doesn't, for the QR code). Timings are at the top of `src/street/Street.jsx`.
+Left alone for 20 seconds, the street shows itself, like a video of a house for sale: house after
+house, the camera comes up the path, walks in through the front door, through every room downstairs,
+up the stairs, through the bedrooms and back out, with the name of each room as it goes (about 90
+seconds a house). After the last house it fades back to the first. Any touch, scroll or key stops it
+(T doesn't, for the QR code). The route is in `src/street/walkthrough.js`, the timings at the top of
+`src/street/Street.jsx`.
+To start it right away (a big screen, or to try it out), add `?tour` to the address:
+`http://localhost:5173/?tour#/`. Then it begins after a second, and comes back a second after
+someone stops touching it.
+
+On a house's own page, **Walk through the house** takes that same walk through only that house. Its
+**History** lists every material placed, first to last: pick one and the camera goes and stands in
+front of that wall, floor or piece of furniture, with the house as it was right then (where to stand
+for each part is in `src/scene/spots.js`). Escape, the house button or **The whole house** go back.
 
 ## The QR code
 

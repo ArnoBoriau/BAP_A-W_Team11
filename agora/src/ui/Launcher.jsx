@@ -1,6 +1,7 @@
 // Start page. Pick how the two players are connected:
 //   One computer  → opens both windows here (split screen), BroadcastChannel
 //   Two computers → player A here, player B on the other computer, WebSocket relay
+//                   (choosing it opens the dev server to the Wi-Fi if it isn't yet: relay.js)
 // Either way, add particles screens: one more window each, for hall A or hall B,
 // showing what that player's choices do (as many as there are screens to fill).
 // Restarting the game happens here too, never on a player's screen, and so does
@@ -243,13 +244,16 @@ function LocalSetup() {
 }
 
 // Whether the server is open to the Wi-Fi, and where (relay.js, /api/lan).
+// Plain `npm run dev` only listens on this Mac: then it asks the server to
+// open to the Wi-Fi (POST), so "Two computers" works without a restart.
 // null while asking.
 function useLan() {
   const [lan, setLan] = useState(null)
   useEffect(() => {
     let live = true
-    fetch('/api/lan')
-      .then((res) => res.json())
+    const ask = (method) => fetch('/api/lan', { method }).then((res) => res.json())
+    ask('GET')
+      .then((data) => (!data.lan && data.canOpen ? ask('POST') : data))
       .then(
         (data) => live && setLan(data),
         () => live && setLan({ lan: false, addresses: [], port: null }),
@@ -263,11 +267,11 @@ function useLan() {
 
 function NetworkSetup() {
   const lan = useLan()
-  if (!lan) return <p className="note">Looking for the network…</p>
+  if (!lan) return <p className="note">Opening to the network…</p>
   if (!lan.lan) {
     return (
       <div className="steps">
-        <p>The dev server only listens on this computer right now. Stop it and start it for the network:</p>
+        <p>This server couldn't open to the network on its own. Stop it and start it for the network:</p>
         <pre>npm run dev:lan</pre>
         <p className="note">Then open the https link it prints and come back here.</p>
       </div>

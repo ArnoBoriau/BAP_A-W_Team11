@@ -2,9 +2,9 @@
 // (house/scene/Room.jsx), but there are many, so it's drawn in fewer pieces: one
 // mesh per material for the building. Furniture is most of the model, so every
 // house shares that. Nothing folds and nothing is picked.
-//   step   given: the house after that many moves, being built again (the tour
-//          on the street). Then one mesh per surface, shared by every house,
-//          so a move only swaps a material.
+//   open   the doors are left out: the camera walks through the house (the
+//          tour, street/walkthrough.js)
+//   step   the house after its first `step` moves (default: all of them)
 
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -19,18 +19,19 @@ import { getPatternTexture } from '../house/textures/patterns'
 
 // Doors, curtains, stairs, railings. (By name: the model has more in it than the house.)
 const SCENERY_NAMES = new Set([...SCENERY.map((s) => s.name), ...SURFACES.flatMap((s) => s.parts.flatMap((p) => p.attached))])
+// A door's leaf, handle and hinges, not its frame: open for the walkthrough.
+const DOOR = /^Door_(?!.*_Frame_)/
 const PLASTER = createPlasterMaterial()
 const MIRROR_WAIT = 30 // frames, for the house around it and the light to be there
 const BURIED = -9 // metres: a new house starts below the ground
 const risen = new Set() // the numbers that did: only once, not every time you walk past
 const RISE = 1.1 // higher = it rises faster
 
-export function StreetHouse({ house, rising, step, ...groupProps }) {
+export function StreetHouse({ house, rising, open = false, step = house.moves.length, ...groupProps }) {
   const model = useHouseModel()
-  const scenery = sceneryOf(model)
-  const meshes = useMemo(() => build(house, model), [house, model])
+  const scenery = sceneryOf(model, open)
+  const meshes = useMemo(() => build(house, model, step), [house, model, step])
   useEffect(() => () => meshes.forEach((m) => m.own && m.geometry.dispose()), [meshes])
-  const replay = useMemo(() => (step == null ? null : piecesAt(house, model, step)), [house, model, step])
 
   // A new house comes up out of the ground.
   const ref = useRef()
@@ -49,7 +50,7 @@ export function StreetHouse({ house, rising, step, ...groupProps }) {
   return (
     <group {...groupProps} dispose={null}>
       <group ref={ref}>
-        {(replay ?? meshes).map(({ id, definition, geometry, mirror }) =>
+        {meshes.map(({ id, definition, geometry, mirror }) =>
           mirror ? (
             <Mirror key={`${id}-${definition.id}`} definition={definition} geometry={geometry} surface={mirror} settled={settled} />
           ) : (
@@ -66,8 +67,8 @@ const merge = (geometries) => mergeGeometries(geometries.map((g) => (g.index ? g
 
 const isMirror = (definition) => !!definition.row?.params?.mirror
 
-function build(house, model) {
-  const { config, glazing } = houseAt(house, house.moves.length)
+function build(house, model, step) {
+  const { config, glazing } = houseAt(house, step)
   const meshes = []
   const byMaterial = new Map()
   for (const surface of SURFACES) {
@@ -83,17 +84,6 @@ function build(house, model) {
     if (geometries.length) meshes.push({ id: `all-${definition.id}`, definition, geometry: merge(geometries), own: true })
   }
   return meshes
-}
-
-// The house after `step` moves, a mesh per surface. A mirror is only shiny
-// here: it reflects once the house is finished again.
-function piecesAt(house, model, step) {
-  const { config, glazing } = houseAt(house, step)
-  return SURFACES.filter((surface) => geometriesOf(model, surface).length).map((surface) => ({
-    id: surface.id,
-    definition: materialOf(glazing[surface.id] ?? config[surface.id]),
-    geometry: geometryOf(model, surface),
-  }))
 }
 
 const geometriesOf = (model, surface) => surface.parts.filter((p) => model.has(p.mesh)).map((p) => model.get(p.mesh))
@@ -154,11 +144,11 @@ function inFrontOf(surface, geometry) {
 
 // The same in every house.
 const sceneries = new WeakMap()
-function sceneryOf(model) {
-  if (!sceneries.has(model)) {
-    sceneries.set(model, merge([...SCENERY_NAMES].filter((name) => model.has(name)).map((name) => model.get(name))))
-  }
-  return sceneries.get(model)
+function sceneryOf(model, open) {
+  if (!sceneries.has(model)) sceneries.set(model, {})
+  const cache = sceneries.get(model)
+  cache[open] ??= merge([...SCENERY_NAMES].filter((name) => model.has(name) && !(open && DOOR.test(name))).map((name) => model.get(name)))
+  return cache[open]
 }
 
 const materials = new Map()

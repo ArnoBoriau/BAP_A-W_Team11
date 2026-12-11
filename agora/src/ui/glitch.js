@@ -2,6 +2,8 @@
 // and red that jump, split and drop out, in short bursts. Between bursts only the
 // two streaks of the design are left (Figma 733:18128, 733:18129), twitching.
 
+import { PIXEL_RATIO } from '../pixelRatio'
+
 const CYAN = 'rgba(0, 229, 255, '
 const RED = 'rgba(255, 26, 51, '
 // [x, y] in the design (1920 × 1080), where its streaks are
@@ -26,8 +28,8 @@ export function glitchPower(bursts, t) {
 }
 
 export function drawGlitch(canvas, t, power) {
-  const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2))
-  const h = Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 2))
+  const w = Math.round(canvas.clientWidth * PIXEL_RATIO)
+  const h = Math.round(canvas.clientHeight * PIXEL_RATIO)
   if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
   const ctx = canvas.getContext('2d')
   ctx.clearRect(0, 0, w, h)
