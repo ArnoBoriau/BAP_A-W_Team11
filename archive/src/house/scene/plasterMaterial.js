@@ -7,7 +7,7 @@
 
 import * as THREE from 'three'
 
-export const PLASTER_COLOR = '#e4e0d8'
+export const PLASTER_COLOR = '#d5d2cc' // off-white, a little grey
 const GRAIN_METRES = 0.5 // one repeat of the grain (the model's UVs are in metres)
 const GRAIN_BUMP = 0.6
 

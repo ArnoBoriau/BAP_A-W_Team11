@@ -4,10 +4,12 @@
 // scenery. Suspends while the model loads.
 // Stateless on purpose, so several houses can later be rendered side by side.
 
+import { useEffect } from 'react'
 import { materialOf } from '../config/materials'
 import { Surface } from './Surface'
 import { Scenery } from './Scenery'
 import { useHouseModel } from './useHouseModel'
+import { markShadows } from './shadows'
 
 const NO_GLAZING = {}
 
@@ -23,6 +25,9 @@ export function Room({
   ...groupProps
 }) {
   const model = useHouseModel()
+  // The model arrived, a material went on, another storey is in focus: new
+  // shadows (scene/shadows.js). Folding walls mark their own.
+  useEffect(() => markShadows(), [model, config, glazing, focusRoomId])
   return (
     <group {...groupProps}>
       {surfaces.map((surface) => (

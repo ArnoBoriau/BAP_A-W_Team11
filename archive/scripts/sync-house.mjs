@@ -21,11 +21,17 @@ const SOURCES = [
   'config',
   'data',
   'textures',
+  'pixelRatio.js',
   'ui/FloorButtons.jsx',
   'ui/swatch.js',
+  // the floor buttons' drawings
+  ...['floor-button.svg', 'floor-button-current.svg', 'floor-hatch.svg', 'floor-frame.svg', 'level-rail.svg'].map((f) => `assets/hud/${f}`),
   // the pixel particles and their material laser, as on the particles screens (the tour's transitions)
   'particles',
-  ...['MirrorProbe.jsx', 'Room.jsx', 'Scenery.jsx', 'Surface.jsx', 'plasterMaterial.js', 'pointer.js', 'useHouseModel.js', 'useSurfaceMaterial.js'].map((f) => `scene/${f}`),
+  // shadows.js: only what the house marks as changed (the mirrors use it). Its
+  // <ShadowsOnDemand /> stays out of the archive's canvases: their lights move
+  // with the camera, so their shadows change every frame.
+  ...['MirrorProbe.jsx', 'shadows.js', 'Room.jsx', 'Scenery.jsx', 'Surface.jsx', 'plasterMaterial.js', 'pointer.js', 'useHouseModel.js', 'useSurfaceMaterial.js'].map((f) => `scene/${f}`),
 ]
 
 function copy(from, to) {
