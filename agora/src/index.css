@@ -1670,6 +1670,10 @@ kbd {
   position: absolute;
 }
 
+.pick__slab-fill {
+  clip-path: var(--slab-clip); /* the slab's corners, as they move (GiveScreen.jsx) */
+}
+
 .pick__slab > svg,
 .pick__slab-fill {
   position: absolute;
@@ -1772,18 +1776,24 @@ kbd {
   box-shadow: 0 0 0.1875rem rgba(26, 140, 255, 0.8);
 }
 
-/* Bottom middle: Send, the design's cut-corner button. */
+/* Bottom middle: Send, the design's cut-corner button (Figma 813:1409) at
+   the width the action had before (20rem, as the placer's Confirm): drawn
+   here, not stretched from the design's picture, so the 14 px cuts stay
+   square. A light blue 2 px edge (::before) round the agora. blue (::after). */
 .pick__send {
+  --cut: 0.875rem;
   position: absolute;
   left: 50%;
   top: 58.875rem;
   transform: translateX(-50%);
-  width: 10.5rem;
+  isolation: isolate;
+  width: 20rem;
   height: 5.1875rem;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 1.25rem;
-  padding: 0 1.875rem;
+  padding: 0;
   border: none;
   background: none;
   color: #ffffff;
@@ -1792,16 +1802,23 @@ kbd {
     filter 0.15s;
 }
 
-.pick__send > * {
-  position: relative;
+.pick__send::before,
+.pick__send::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
 
-.pick__send > .pick__send-bg {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 10.5rem;
-  height: 5.1875rem;
+.pick__send::before {
+  background: linear-gradient(rgba(158, 197, 255, 0.8), rgba(158, 197, 255, 0.8)), #0072b6;
+}
+
+.pick__send::after {
+  --cut: 0.8125rem; /* the same cut, 2 px in */
+  inset: 0.125rem;
+  background: #0072b6;
 }
 
 .pick__send-text {

@@ -21,7 +21,8 @@
 // The middle and the right answer the choice: until you pick, the shape is
 // empty and the panels have nothing in them (see visuals-answer-choices).
 
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import gsap from 'gsap'
 import { MATERIALS_BY_ID } from '../config/materials'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { useShallow } from 'zustand/react/shallow'
@@ -39,8 +40,6 @@ import usageBg from '../assets/hud/picker/usage-bg.svg'
 import cardBg from '../assets/hud/picker/card-bg.svg'
 import cardBgChosen from '../assets/hud/picker/card-bg-chosen.svg'
 import cardBrackets from '../assets/hud/picker/card-brackets.svg'
-import sendBg from '../assets/hud/picker/send-bg.svg'
-import sendEdge from '../assets/hud/picker/send-edge.svg'
 import sendArrow from '../assets/hud/picker/send-arrow.svg'
 
 // A place on the design's 1920 × 1080 frame, in px, as rem.
@@ -139,9 +138,7 @@ function Picker() {
       </div>
 
       <button type="button" className="pick__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
-        <img className="pick__send-bg" src={sendBg} alt="" />
         <span className="pick__send-text">Send</span>
-        <img className="pick__send-bg" src={sendEdge} alt="" />
         <img className="pick__send-arrow" src={sendArrow} alt="" />
       </button>
 
@@ -201,26 +198,72 @@ function Backdrop() {
 // Middle: the material you picked, big, as the design's seven-sided slab
 // (Figma 813:1333): a blue and a white edge behind it, its texture with a
 // sheen, fine horizontal lines and a few white diagonals over it.
+//
+// It breathes: each corner drifts slowly to a new spot close by (GSAP, at
+// most WOBBLE px), and every layer is redrawn from those corners on GSAP's
+// ticker, so the edges, the texture and the lines move together like joints.
+// Not with reduced motion.
 const SLAB = [
   [11.5627, 134.683], [110.953, 13.687], [296.768, 0.723067], [435.05, 164.932],
   [409.122, 337.784], [240.591, 432.853], [63.4183, 359.391],
 ]
 const SLAB_W = 446.592
 const SLAB_H = 437.951
-const points = (dx = 0, dy = 0) => SLAB.map(([x, y]) => `${x + dx},${y + dy}`).join(' ')
+const BLUE_EDGE = [-10.8032, 0] // the design's offsets of the two edges behind
+const WHITE_EDGE = [10.8033, 4.3219]
+const WOBBLE = 7 // px on the design's frame, each way
+const toPoints = (pts, [dx, dy] = [0, 0]) => pts.map(([x, y]) => `${x + dx},${y + dy}`).join(' ')
+const toClip = (pts) => `polygon(${pts.map(([x, y]) => `${(x / SLAB_W) * 100}% ${(y / SLAB_H) * 100}%`).join(', ')})`
+// The white diagonals, corner to corner: 3 → 0 → 4 → 1 → 5, and 2 → 6.
+const toDiagonals = (p) => `M${p[3]}L${p[0]}L${p[4]}L${p[1]}L${p[5]}M${p[2]}L${p[6]}`
 
 function Preview({ material }) {
   const id = useId().replace(/:/g, '')
-  const shape = `polygon(${SLAB.map(([x, y]) => `${(x / SLAB_W) * 100}% ${(y / SLAB_H) * 100}%`).join(', ')})`
+  const slab = useRef(null)
+
+  useEffect(() => {
+    const el = slab.current
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const corners = SLAB.map(() => ({ x: 0, y: 0 }))
+    const ctx = gsap.context(() => {
+      for (const corner of corners) {
+        gsap.to(corner, {
+          x: () => gsap.utils.random(-WOBBLE, WOBBLE),
+          y: () => gsap.utils.random(-WOBBLE, WOBBLE),
+          duration: () => gsap.utils.random(2.4, 4.2),
+          delay: gsap.utils.random(0, 1.5),
+          ease: 'sine.inOut',
+          repeat: -1,
+          repeatRefresh: true, // a new spot every time
+        })
+      }
+    })
+    const draw = () => {
+      const pts = SLAB.map(([x, y], i) => [x + corners[i].x, y + corners[i].y])
+      const own = toPoints(pts)
+      for (const polygon of el.querySelectorAll('polygon[data-edge]')) {
+        const edge = polygon.dataset.edge
+        polygon.setAttribute('points', edge === 'blue' ? toPoints(pts, BLUE_EDGE) : edge === 'white' ? toPoints(pts, WHITE_EDGE) : own)
+      }
+      el.querySelector('path[data-diagonals]')?.setAttribute('d', toDiagonals(pts))
+      el.style.setProperty('--slab-clip', toClip(pts))
+    }
+    gsap.ticker.add(draw)
+    return () => {
+      gsap.ticker.remove(draw)
+      ctx.revert()
+    }
+  }, [])
+
   return (
     <div className="pick__preview" aria-hidden="true">
-      <div className="pick__slab" style={at(715.89, 379.51, SLAB_W, SLAB_H)}>
+      <div ref={slab} className="pick__slab" style={{ ...at(715.89, 379.51, SLAB_W, SLAB_H), '--slab-clip': toClip(SLAB) }}>
         <svg viewBox={`0 0 ${SLAB_W} ${SLAB_H}`} fill="none">
-          <polygon points={points(-10.8032, 0)} opacity="0.9" fill="#1A8CFF" fillOpacity="0.5" stroke="#1A8CFF" strokeWidth="1.4" />
-          <polygon points={points(10.8033, 4.3219)} opacity="0.7" fill="white" fillOpacity="0.25" stroke="white" strokeWidth="1.4" />
-          <polygon points={points()} fill="#02070D" fillOpacity="0.85" />
+          <polygon data-edge="blue" points={toPoints(SLAB, BLUE_EDGE)} opacity="0.9" fill="#1A8CFF" fillOpacity="0.5" stroke="#1A8CFF" strokeWidth="1.4" />
+          <polygon data-edge="white" points={toPoints(SLAB, WHITE_EDGE)} opacity="0.7" fill="white" fillOpacity="0.25" stroke="white" strokeWidth="1.4" />
+          <polygon data-edge="own" points={toPoints(SLAB)} fill="#02070D" fillOpacity="0.85" />
         </svg>
-        {material && <span key={material.id} className="pick__slab-fill" style={{ ...swatchStyle(material), clipPath: shape }} />}
+        {material && <span key={material.id} className="pick__slab-fill" style={swatchStyle(material)} />}
         <svg viewBox={`0 0 ${SLAB_W} ${SLAB_H}`} fill="none">
           <defs>
             <linearGradient id={`${id}sheen`} x1="11.5627" y1="0.723067" x2="317.065" y2="300.115" gradientUnits="userSpaceOnUse">
@@ -231,16 +274,10 @@ function Preview({ material }) {
               <path d={`M0 0H${SLAB_W}`} stroke="black" strokeOpacity="0.2" strokeWidth="1.4" />
             </pattern>
           </defs>
-          {material && <polygon points={points()} fill={`url(#${id}sheen)`} />}
-          <polygon points={points()} fill={`url(#${id}lines)`} />
-          <polygon points={points()} stroke="black" />
-          {material && (
-            <path
-              d="M435.05 164.705L17.6455 134.89L409.494 335.074L115.608 15.6316L243.385 428.777M298.754 2.85393L68.7562 356.37"
-              stroke="white"
-              strokeOpacity="0.45"
-            />
-          )}
+          {material && <polygon data-edge="own" points={toPoints(SLAB)} fill={`url(#${id}sheen)`} />}
+          <polygon data-edge="own" points={toPoints(SLAB)} fill={`url(#${id}lines)`} />
+          <polygon data-edge="own" points={toPoints(SLAB)} stroke="black" />
+          {material && <path data-diagonals="" d={toDiagonals(SLAB)} stroke="white" strokeOpacity="0.45" />}
         </svg>
       </div>
       <img className="pick__fx" src={previewFrame} alt="" style={at(655.29, 304.77, 587.358, 587.358)} />
