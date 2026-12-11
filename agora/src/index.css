@@ -15,7 +15,8 @@ html {
   --edge-y: 3rem;
   /* A@W's black box with our concept's palette (same tokens as BAP11_blog):
      near-black, off-white text, thin rules, and one blue for what needs attention.
-     Square shapes, uppercase Poppins for titles and labels, Manrope for text. */
+     The type is the designers' (Figma, BAP - Design): Michroma for titles, in
+     normal case; JetBrains Mono for everything else. */
   color-scheme: dark;
 
   --bg: #0e1111;
@@ -33,8 +34,8 @@ html {
   --ink: #0e1111;
   --radius: 0;
 
-  --font-display: 'Poppins', system-ui, sans-serif;
-  --font-text: 'Manrope', system-ui, sans-serif;
+  --font-display: 'Michroma', system-ui, sans-serif;
+  --font-text: 'JetBrains Mono', ui-monospace, monospace;
 
   color: var(--text);
   background: var(--bg);
@@ -47,7 +48,7 @@ body {
   font: 0.875rem/1.5 var(--font-text);
 }
 
-/* Titles and labels: uppercase Poppins, as on the A@W pages. */
+/* Titles: Michroma. */
 h1,
 h2 {
   font-family: var(--font-display);
@@ -76,6 +77,15 @@ button {
   font-family: var(--font-display);
 }
 
+/* The setup screens (the launcher, the particles screens' caption) aren't
+   seen by visitors: they keep the A@W page look. */
+.launcher,
+.particles {
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-text: 'Manrope', system-ui, sans-serif;
+  font-family: var(--font-text);
+}
+
 .app {
   position: relative;
   height: 100%;
@@ -101,6 +111,19 @@ button {
   background: linear-gradient(90deg, rgba(158, 197, 255, 0.85) 0.4375rem, transparent 0) 0 0 / var(--step) 100% repeat-x;
 }
 
+/* The house is light and the HUD is made for the design's dark scene: the
+   screen's edges darken, where the HUD sits, and the middle stays clear. */
+.place__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgba(14, 17, 17, 0.85), rgba(14, 17, 17, 0) 18rem),
+    linear-gradient(90deg, rgba(14, 17, 17, 0.8), rgba(14, 17, 17, 0) 24rem),
+    linear-gradient(270deg, rgba(14, 17, 17, 0.8), rgba(14, 17, 17, 0) 26rem),
+    linear-gradient(180deg, rgba(14, 17, 17, 0.7), rgba(14, 17, 17, 0) 10rem);
+}
+
 /* Bottom left: the title (Figma 788:1206), a dashed rule over it, a ruler
    and a code under it. */
 .place__head {
@@ -121,7 +144,7 @@ button {
   max-width: 52rem;
   white-space: pre-line; /* "Where will you / place it?": the break is in the text, as in the design */
   margin: 0;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 3.75rem;
   font-weight: 400;
   letter-spacing: -0.05em;
@@ -134,7 +157,7 @@ button {
   gap: 1.5625rem;
   margin-top: 0.6875rem;
   color: #8798ad;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 0.5rem;
   letter-spacing: 0.12em;
 }
@@ -163,22 +186,44 @@ button {
   gap: 1rem;
 }
 
-/* A material that arrived (Figma 610:7850): a rounded card, the texture big,
-   its name and a small line under it. The one you place is outlined in
-   agora. blue. */
+/* A material that arrived (Figma 731:14828): the HUD's dark card with cut
+   corners, the texture big, its name and a small line under it. A thin light
+   edge (::before) round the dark (::after); the one you place gets the
+   agora. blue edge, like the picker's chosen card. */
 .place__card {
+  --cut: 1.5rem;
+  --edge: rgba(255, 255, 255, 0.16);
+  position: relative;
+  isolation: isolate;
   width: 14.125rem;
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
   padding: 1.25rem 1.1875rem; /* a 188 × 149 px texture in a 226 px card */
-  background: rgba(59, 59, 59, 0.4);
-  backdrop-filter: blur(0.75rem);
-  border: 2px solid transparent;
-  border-radius: 1.25rem;
+  border: none;
+  background: none;
   color: #ffffff;
   font-family: var(--font-text);
   text-align: left;
+}
+
+.place__card::before,
+.place__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+.place__card::before {
+  background: var(--edge);
+}
+
+.place__card::after {
+  --cut: 1.4375rem; /* the same cut, 1 px in */
+  inset: 1px;
+  background: rgba(7, 10, 12, 0.92);
 }
 
 button.place__card {
@@ -186,13 +231,16 @@ button.place__card {
 }
 
 .place__card[data-chosen='true'] {
-  border-color: var(--accent);
-  box-shadow: -0.25rem 0.25rem 1.25rem rgba(34, 148, 217, 0.2);
+  --edge: linear-gradient(rgba(158, 197, 255, 0.8), rgba(158, 197, 255, 0.8)), #0072b6;
+}
+
+.place__card[data-chosen='true']::after {
+  inset: 2px;
 }
 
 .place__swatch {
   height: 9.3125rem;
-  border-radius: 0.9375rem;
+  clip-path: polygon(0.75rem 0, 100% 0, 100% calc(100% - 0.75rem), calc(100% - 0.75rem) 100%, 0 100%, 0 0.75rem);
 }
 
 .place__text {
@@ -205,10 +253,11 @@ button.place__card {
   overflow-wrap: anywhere;
   font-size: 1.25rem;
   font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .place__note {
-  color: #d2d2d2;
+  color: #8798ad;
   font-size: 0.875rem;
 }
 
@@ -261,7 +310,7 @@ button.place__card {
   gap: 0.75rem;
   padding: 1.5625rem 1.875rem;
   background: center / 100% 100% no-repeat;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 1.5625rem;
   font-weight: 700;
   letter-spacing: -0.05em;
@@ -400,7 +449,7 @@ button.place__card {
   top: -2.05rem;
   left: -0.875rem;
   color: #8798ad;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 0.5rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -495,7 +544,7 @@ button.place__card {
     0 0.0625rem 0 var(--edge),
     0 -0.0625rem 0 var(--edge),
     0 0.0625rem 0.375rem rgba(14, 17, 17, 0.5);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 1.40625rem;
   line-height: normal;
   white-space: nowrap;
@@ -527,7 +576,7 @@ button.place__card {
   bottom: 2.5938rem;
   width: 21.1875rem;
   color: #ffffff;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -810,7 +859,7 @@ a:focus-visible {
   border-radius: 0.5rem;
   background: rgba(0, 0, 0, 0.5);
   color: #ffffff;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 1rem;
   font-weight: 500;
   white-space: nowrap;
@@ -901,7 +950,7 @@ a:focus-visible {
   bottom: calc(100% + 0.5rem);
   left: 0.75rem;
   color: #8798ad;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 0.5rem;
   letter-spacing: 0.12em;
   line-height: 1;
@@ -1174,10 +1223,10 @@ kbd {
     visibility 0s linear 1.7s;
 }
 
-/* The drifting constellations behind the waiting scenes (ui/Constellation.jsx).
+/* The particles behind the waiting scenes (ui/ParticleBackdrop.jsx).
    Background only: around the text in the middle they all but fade away, and
    they come up to full strength towards the edges. */
-.constellation {
+.particle-backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1324,7 +1373,7 @@ kbd {
 
 .waiting .waiting__title {
   margin: 0;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 5rem;
   font-weight: 400;
   letter-spacing: -0.15rem;
@@ -1335,7 +1384,7 @@ kbd {
 .waiting__line {
   margin: 0;
   color: #c0d9ff;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 1.5625rem;
   font-weight: 500;
   letter-spacing: -0.078rem;
@@ -1376,7 +1425,7 @@ kbd {
   margin: 0;
   transform: translateX(-50%);
   color: #ffffff;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 5rem;
   font-weight: 400;
   line-height: 1.144;
@@ -1424,7 +1473,7 @@ kbd {
 .meeting__start p {
   margin: 0;
   color: #d8e8ff;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 1.25rem;
   font-weight: 500;
   letter-spacing: -0.0625rem;
@@ -1537,7 +1586,7 @@ kbd {
   inset: 0;
   overflow: hidden;
   color: #ffffff;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
 }
 
 .pick__backdrop,
@@ -1560,18 +1609,19 @@ kbd {
   background: radial-gradient(60rem 33.75rem at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
 }
 
-.pick__logo {
+/* The logo (ui/Logo.jsx), top left on every player screen. */
+.logo {
   position: absolute;
   left: 3.3938rem;
   top: 2.1388rem;
   margin: 0;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 2.5rem;
   letter-spacing: -0.125rem;
   line-height: normal;
 }
 
-.pick__logo span {
+.logo span {
   color: var(--accent);
 }
 
@@ -1584,7 +1634,7 @@ kbd {
 
 .pick__title {
   margin: 0;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 3.75rem;
   font-weight: 400;
   letter-spacing: -0.375rem;
@@ -1878,34 +1928,32 @@ kbd {
   box-shadow: 0 0 0.1875rem rgba(26, 140, 255, 0.8);
 }
 
-/* Bottom middle: Send, the design's cut-corner button (Figma 813:1409) at
-   the width the action had before (20rem, as the placer's Confirm): drawn
-   here, not stretched from the design's picture, so the 14 px cuts stay
-   square. A light blue 2 px edge (::before) round the agora. blue (::after). */
-.pick__send {
+/* The one action on a player's screen, the design's cut-corner button (Figma
+   813:1409): the giver's Send, the placer's Place it here. Drawn here, not
+   stretched from the design's picture, so the 14 px cuts stay square. A light
+   blue 2 px edge (::before) round the agora. blue (::after). */
+.hud-button {
   --cut: 0.875rem;
-  position: absolute;
-  left: 50%;
-  top: 58.875rem;
-  transform: translateX(-50%);
+  position: relative;
   isolation: isolate;
-  width: 20rem;
+  min-width: 20rem;
   height: 5.1875rem;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1.25rem;
-  padding: 0;
+  padding: 0 2.5rem;
   border: none;
   background: none;
   color: #ffffff;
+  font-family: var(--font-text);
   transition:
     opacity 0.2s,
     filter 0.15s;
 }
 
-.pick__send::before,
-.pick__send::after {
+.hud-button::before,
+.hud-button::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1913,46 +1961,44 @@ kbd {
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
 
-.pick__send::before {
+.hud-button::before {
   background: linear-gradient(rgba(158, 197, 255, 0.8), rgba(158, 197, 255, 0.8)), #0072b6;
 }
 
-.pick__send::after {
+.hud-button::after {
   --cut: 0.8125rem; /* the same cut, 2 px in */
   inset: 0.125rem;
   background: #0072b6;
 }
 
-.pick__send-text {
-  width: 3.875rem;
+.hud-button__text {
   font-size: 1.5625rem;
   font-weight: 700;
-  text-align: center;
+  white-space: nowrap;
 }
 
-.pick__send-arrow {
+.hud-button__icon {
   width: 1.8581rem;
   height: 1.5149rem;
   margin: -0.1324rem -0.1394rem -0.1324rem -0.0938rem; /* the arrow's box is 26 × 20 */
 }
 
-.pick__send:not(:disabled):hover,
-.pick__send[data-hand-hover] {
+.hud-button:not(:disabled):hover,
+.hud-button[data-hand-hover] {
   filter: brightness(1.15);
 }
 
-.pick__send:disabled {
+.hud-button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-/* The one action on a player's screen (the giver's Send, the placer's
-   Confirm): the same size on both, big enough to find at a glance. */
-.primary--action {
-  min-width: 20rem;
-  min-height: 4rem;
-  padding: 1.25rem 3rem;
-  font-size: 1.125rem;
+/* Send: bottom middle of the picker. */
+.pick__send {
+  position: absolute;
+  left: 50%;
+  top: 58.875rem;
+  transform: translateX(-50%);
 }
 
 /* --- v3: particles screens -------------------------------------------------- */
@@ -2123,10 +2169,9 @@ kbd {
 .notice strong {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: -0.03em;
 }
 
 /* A material comes in or goes out (ui/MaterialLaser.jsx; Figma 813:2,
@@ -2134,7 +2179,6 @@ kbd {
    material in pixels in the middle. Positions are the design's (1920 × 1080,
    1rem = 16 px); the centre piece is placed from the middle of the screen. */
 .laser {
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
   --hud-blue: #9ec5ff;
   position: absolute;
   inset: 0;
@@ -2144,7 +2188,7 @@ kbd {
     repeating-linear-gradient(180deg, rgba(158, 197, 255, 0.07) 0 0.075rem, transparent 0.075rem 0.25rem),
     rgba(14, 17, 17, 0.93);
   color: #ffffff;
-  font-family: var(--mono);
+  font-family: var(--font-text);
   pointer-events: none;
 }
 
@@ -2209,7 +2253,7 @@ kbd {
 }
 
 .laser__title {
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 0.8125rem;
   font-weight: 400;
   letter-spacing: 0.25em;
@@ -2246,7 +2290,7 @@ kbd {
 .laser__name {
   min-height: 2.6875rem;
   margin: 0 0 0.75rem;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 1.875rem;
   line-height: normal;
   text-transform: none;
@@ -2292,7 +2336,7 @@ kbd {
 .laser__round {
   flex: 1;
   color: rgba(255, 255, 255, 0.18);
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 4rem;
   line-height: normal;
 }
@@ -2462,7 +2506,7 @@ kbd {
   padding: 0.125rem 0.5rem 0.1875rem 0.25rem;
   background: #0e1111;
   color: rgba(225, 238, 255, 0.9);
-  font-family: var(--mono);
+  font-family: var(--font-text);
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1;
@@ -2503,7 +2547,7 @@ kbd {
 
 .laser__percent {
   min-width: 7.125rem;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 1.875rem;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -2533,7 +2577,7 @@ kbd {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 2.125rem 19.75rem 2.125rem 2.125rem;
+  padding: 7.5rem 19.75rem 2.125rem 3.375rem; /* under the logo, lined up with it */
 }
 
 /* The material, next to the line that says where it went. */
@@ -2544,13 +2588,13 @@ kbd {
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-.interlude__top h2 {
+.interlude__title {
   margin: 0;
-  max-width: 28ch;
-  font-size: 2.75rem;
-  font-weight: 700;
-  line-height: 1.1;
-  text-transform: uppercase;
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.144;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 /* The caption sits on the room: a soft shade behind it keeps it readable. */
@@ -2558,13 +2602,15 @@ kbd {
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 16rem;
+  height: 20rem;
   background: linear-gradient(rgba(14, 17, 17, 0.85), transparent);
   pointer-events: none;
 }
 
 .interlude__top {
   position: relative;
+  /* clear of the camera tiles, top right */
+  max-width: 72rem;
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -2593,26 +2639,26 @@ kbd {
   }
 }
 
-/* The roles swap: a short card over everything, like the waiting screen. */
+/* The roles swap (Figma 746:20235): the title big in the middle, as on the
+   waiting screen, and the meeting's bar under it running out. */
 .interlude--switch {
   display: grid;
   place-items: center;
-  padding: 1rem;
+  padding: 1rem var(--edge-x);
   background: var(--bg);
   animation: notice-fade 0.4s ease-out;
 }
 
-.interlude--switch .waiting__card {
-  max-width: 40rem;
-  gap: 0.625rem;
+.interlude__title--big {
+  position: relative;
+  max-width: 94.7rem;
+  font-size: 5rem;
+  letter-spacing: -0.15rem;
+  text-align: center;
 }
 
-.interlude--switch h2 {
-  margin: 0;
-  font-size: 3rem;
-  font-weight: 700;
-  line-height: 1.05;
-  text-transform: uppercase;
+.interlude--switch .meeting__start {
+  animation-delay: 0.2s;
 }
 
 @keyframes notice-fade {
@@ -2742,7 +2788,7 @@ button[data-hand-press] {
   grid-area: 1 / 1;
   margin: 0;
   justify-self: center;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 5rem;
   font-weight: 400;
   letter-spacing: -0.15rem;
@@ -2800,9 +2846,9 @@ button[data-hand-press] {
 .hand-reminder__eyebrow {
   align-self: flex-start;
   color: var(--accent-text);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -2821,16 +2867,16 @@ button[data-hand-press] {
   margin: 0;
   justify-self: center;
   font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.15;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
   text-align: center;
-  text-transform: uppercase;
   opacity: 0;
 }
 
 /* --- loading: while the camera, the trackers and the house load ------------
-   (ui/LoadingScreen.jsx; the progress bar of Figma 660:4802: 476 × 6 px,
-   white track, light blue fill, "Loading" in #ccc under it). */
+   (ui/LoadingScreen.jsx): the logo, and the same bar and caption as the
+   meeting's "You start together in a moment" (Figma 731:16253). */
 .loading {
   position: fixed;
   inset: 0;
@@ -2839,7 +2885,7 @@ button[data-hand-press] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.875rem;
   background: var(--bg);
   transition: opacity 0.6s ease;
 }
@@ -2851,11 +2897,11 @@ button[data-hand-press] {
 
 .loading__bar {
   position: relative;
-  width: 29.776rem;
-  height: 0.3688rem;
+  width: 42.2843rem;
+  height: 0.235rem;
   overflow: hidden;
   border-radius: 100rem;
-  background: #ffffff;
+  background: #d0e3ff;
 }
 
 .loading__bar span {
@@ -2871,10 +2917,11 @@ button[data-hand-press] {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: #cccccc;
+  color: #d8e8ff;
   font-family: var(--font-text);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 500;
+  letter-spacing: -0.0625rem;
 }
 
 .loading__dots {
