@@ -147,7 +147,7 @@ export function PresenceTile() {
   // In the meeting the computer gets the dot too: it has joined.
   const live = (otherHere && !computer) || (meeting && computer)
   return (
-    <section className="tile" data-meeting={meeting} aria-label="The other side, abstracted">
+    <section className="tile" data-meeting={meeting} aria-label="The other hall, abstracted">
       <div className="tile__viewfinder" aria-hidden="true">
         <span className="tile__caption">CAM 01 · You</span>
         <span className="tile__caption tile__caption--remote">CAM 02 · {them}</span>
@@ -157,7 +157,7 @@ export function PresenceTile() {
         ))}
       </div>
       <figure className="tile__cam tile__cam--self">
-        <canvas ref={selfCanvas} title="What the other side sees of you" />
+        <canvas ref={selfCanvas} title="What the other hall sees of you" />
         <Cuts />
         <figcaption className="tile__label">You</figcaption>
       </figure>
@@ -166,7 +166,7 @@ export function PresenceTile() {
         <Cuts />
         <figcaption className="tile__label">
           {live && <span className="tile__live" aria-label="Live" />}
-          {computer ? 'Computer' : 'The other side'}
+          {computer ? 'Computer' : 'Other hall'}
         </figcaption>
       </figure>
     </section>
