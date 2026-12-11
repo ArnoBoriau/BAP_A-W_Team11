@@ -2133,10 +2133,9 @@ kbd {
 .notice strong {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: -0.03em;
 }
 
 /* A material comes in or goes out (ui/MaterialLaser.jsx; Figma 813:2,
@@ -2553,13 +2552,13 @@ kbd {
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-.interlude__top h2 {
+.interlude__title {
   margin: 0;
-  max-width: 28ch;
-  font-size: 2.75rem;
-  font-weight: 700;
-  line-height: 1.1;
-  text-transform: uppercase;
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.144;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 /* The caption sits on the room: a soft shade behind it keeps it readable. */
@@ -2574,6 +2573,8 @@ kbd {
 
 .interlude__top {
   position: relative;
+  /* clear of the camera tiles, top right */
+  max-width: 72rem;
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -2602,26 +2603,26 @@ kbd {
   }
 }
 
-/* The roles swap: a short card over everything, like the waiting screen. */
+/* The roles swap (Figma 746:20235): the title big in the middle, as on the
+   waiting screen, and the meeting's bar under it running out. */
 .interlude--switch {
   display: grid;
   place-items: center;
-  padding: 1rem;
+  padding: 1rem var(--edge-x);
   background: var(--bg);
   animation: notice-fade 0.4s ease-out;
 }
 
-.interlude--switch .waiting__card {
-  max-width: 40rem;
-  gap: 0.625rem;
+.interlude__title--big {
+  position: relative;
+  max-width: 94.7rem;
+  font-size: 5rem;
+  letter-spacing: -0.15rem;
+  text-align: center;
 }
 
-.interlude--switch h2 {
-  margin: 0;
-  font-size: 3rem;
-  font-weight: 700;
-  line-height: 1.05;
-  text-transform: uppercase;
+.interlude--switch .meeting__start {
+  animation-delay: 0.2s;
 }
 
 @keyframes notice-fade {
@@ -2809,9 +2810,9 @@ button[data-hand-press] {
 .hand-reminder__eyebrow {
   align-self: flex-start;
   color: var(--accent-text);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -2830,16 +2831,16 @@ button[data-hand-press] {
   margin: 0;
   justify-self: center;
   font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.15;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
   text-align: center;
-  text-transform: uppercase;
   opacity: 0;
 }
 
 /* --- loading: while the camera, the trackers and the house load ------------
-   (ui/LoadingScreen.jsx; the progress bar of Figma 660:4802: 476 × 6 px,
-   white track, light blue fill, "Loading" in #ccc under it). */
+   (ui/LoadingScreen.jsx): the logo, and the same bar and caption as the
+   meeting's "You start together in a moment" (Figma 731:16253). */
 .loading {
   position: fixed;
   inset: 0;
@@ -2848,7 +2849,7 @@ button[data-hand-press] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.875rem;
   background: var(--bg);
   transition: opacity 0.6s ease;
 }
@@ -2860,11 +2861,11 @@ button[data-hand-press] {
 
 .loading__bar {
   position: relative;
-  width: 29.776rem;
-  height: 0.3688rem;
+  width: 42.2843rem;
+  height: 0.235rem;
   overflow: hidden;
   border-radius: 100rem;
-  background: #ffffff;
+  background: #d0e3ff;
 }
 
 .loading__bar span {
@@ -2880,10 +2881,11 @@ button[data-hand-press] {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: #cccccc;
+  color: #d8e8ff;
   font-family: var(--font-text);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 500;
+  letter-spacing: -0.0625rem;
 }
 
 .loading__dots {
