@@ -19,19 +19,20 @@
 import { useEffect, useState } from 'react'
 import { MATERIALS_BY_ID } from '../config/materials'
 import { CATEGORIES_BY_ID } from '../config/categories'
-import { useGame } from '../state/GameState'
+import { useShallow } from 'zustand/react/shallow'
+import { useGame } from '../state/store'
 import { dealOffer, materialsWord, picksFor } from '../state/game'
 import { swatchStyle } from './swatch'
 import { Controls } from './Controls'
 
 export function GiveScreen() {
-  const { game } = useGame()
+  const game = useGame((s) => s.game)
   const picking = game.phase === 'material'
   return <div className={picking ? 'give' : 'give give--sent'}>{picking ? <Picker /> : <Sent />}</div>
 }
 
 function Picker() {
-  const { game, sendMaterials, preview } = useGame()
+  const { game, sendMaterials, preview } = useGame(useShallow((s) => ({ game: s.game, sendMaterials: s.sendMaterials, preview: s.preview })))
   const needed = picksFor(game)
   // Local until they're sent: the other hall only sees the final choice.
   // Tied to the round, so a new turn starts without a choice.
@@ -113,7 +114,7 @@ function Picker() {
 }
 
 function Sent() {
-  const { game } = useGame()
+  const game = useGame((s) => s.game)
   const one = game.materialIds.length === 1
   return (
     <>
