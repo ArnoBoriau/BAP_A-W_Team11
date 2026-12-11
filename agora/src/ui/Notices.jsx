@@ -10,11 +10,12 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { LASER, laserStart } from '../config/laser'
-import { useGame } from '../state/GameState'
+import { useShallow } from 'zustand/react/shallow'
+import { useGame } from '../state/store'
 import { MaterialLaser } from './MaterialLaser'
 
 export function Notices({ placing }) {
-  const { game, notice, role } = useGame()
+  const { game, notice, role } = useGame(useShallow((s) => ({ game: s.game, notice: s.notice, role: s.role })))
   const sent = role === 'giver' && game.phase === 'place'
   const arriving = useMoment(placing, game.sentAt, LASER.in.total)
   const leaving = useMoment(sent, game.sentAt, LASER.out.total)

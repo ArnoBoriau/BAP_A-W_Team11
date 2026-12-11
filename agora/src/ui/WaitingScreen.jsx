@@ -23,15 +23,17 @@
 // last (Constellation.jsx).
 
 import { useEffect, useRef, useState } from 'react'
-import { BRIEF_MS, useGame } from '../state/GameState'
+import { BRIEF_MS } from '../state/GameState'
+import { useShallow } from 'zustand/react/shallow'
+import { useGame } from '../state/store'
 import { COLORS } from '../state/game'
 import { Constellation } from './Constellation'
 
 export function WaitingScreen() {
-  const { game, player, opponent, link, here, otherHere, computer, replaced, together, meter, meeting } = useGame()
+  const { game, player, opponent, link, here, otherHere, computer, replaced, together, meter, meeting } = useGame(useShallow((s) => ({ game: s.game, player: s.player, opponent: s.opponent, link: s.link, here: s.here, otherHere: s.otherHere, computer: s.computer, replaced: s.replaced, together: s.together, meter: s.meter, meeting: s.meeting })))
   // The brief that was on last: it stays while the screen fades out, so the
   // text doesn't jump to "Waiting…" on the way out.
-  const live = useGame().brief
+  const live = useGame((s) => s.brief)
   const [last, setLast] = useState(live)
   if (live && live !== last) setLast(live)
   const brief = live ?? (together ? last : null)

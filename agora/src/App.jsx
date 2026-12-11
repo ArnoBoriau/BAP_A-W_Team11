@@ -20,7 +20,9 @@ import { useEffect, useState } from 'react'
 import { PLAYERS, applyPlacement, fits, hallName, isFinished } from './state/game'
 import { MATERIALS_BY_ID } from './config/materials'
 import { SURFACES_BY_ID, viewOf } from './config/room'
-import { GameProvider } from './state/GameState'
+import { GameSync } from './state/GameState'
+import { setPlayer, useGame } from './state/store'
+import { useShallow } from 'zustand/react/shallow'
 import { RoomScene } from './scene/RoomScene'
 import { GiveScreen } from './ui/GiveScreen'
 import { PlacePanel, WaitingBar } from './ui/PlacePanel'
@@ -28,7 +30,6 @@ import { FloorButtons } from './ui/FloorButtons'
 import { PresenceTile } from './ui/PresenceTile'
 import { Launcher } from './ui/Launcher'
 import { WaitingScreen } from './ui/WaitingScreen'
-import { useGame } from './state/GameState'
 import { ParticlesScreen } from './ui/ParticlesScreen'
 import { DevScreen } from './ui/DevScreen'
 import { Interlude } from './ui/Interlude'
@@ -48,20 +49,24 @@ const screen = params.get('screen')
 const side = params.get('side')?.toUpperCase() === 'B' ? 'B' : 'A'
 const PERF = params.has('perf') // the readout of ui/PerfMeter.jsx
 
+// The store knows which player this window is before anything renders.
+if (PLAYERS.includes(player)) setPlayer(player)
+
 export default function App() {
   if (screen === 'particles') return <ParticlesScreen side={side} />
   if (screen === 'dev') return <DevScreen />
   if (!PLAYERS.includes(player)) return <Launcher />
 
   return (
-    <GameProvider player={player}>
+    <>
+      <GameSync />
       <PlayerScreen player={player} />
-    </GameProvider>
+    </>
   )
 }
 
 function PlayerScreen({ player }) {
-  const { game, role, playing, toggleFake, preview } = useGame()
+  const { game, role, playing, toggleFake, preview } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, toggleFake: s.toggleFake, preview: s.preview })))
   const finished = isFinished(game)
   const step = useInterlude(game, player) // 'reveal' | 'switch' | null, after each placement
   const placing = !finished && role === 'placer' && game.phase === 'place'

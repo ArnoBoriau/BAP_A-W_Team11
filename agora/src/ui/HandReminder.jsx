@@ -16,7 +16,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { useGame } from '../state/GameState'
+import { useGame } from '../state/store'
 import { handInput, onHandEvent } from '../hands/handTracker'
 import { STEPS, addSteps, handDrawer, restPose } from './handMotion'
 
@@ -24,7 +24,7 @@ const IDLE_TEST = Number(new URLSearchParams(location.search).get('idle'))
 const IDLE_MS = IDLE_TEST > 0 ? IDLE_TEST * 1000 : 90_000 // no gesture this long: the reminder
 
 export function HandReminder({ active }) {
-  const { game } = useGame()
+  const game = useGame((s) => s.game)
   const [showing, setShowing] = useState(false)
   // Bumped by every interaction, to restart the wait.
   const [activity, setActivity] = useState(0)
