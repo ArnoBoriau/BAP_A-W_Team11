@@ -53,6 +53,7 @@ a folder.
    | Modules | `npm ci` when they're missing or `package-lock.json` changed |
    | Build | `npm run build` when the game changed |
    | Ports | 4173 and 4174 free; an Agora still running after a crash is stopped |
+   | Firewall | Windows only: Agora's own firewall rule for the second computer (see below) |
    | Start | `scripts/serve.mjs` (agora): `http://localhost:4173` and `https://<ip>:4174` |
    | Second computer | the link for player B |
 
@@ -80,9 +81,17 @@ meet in the same relay.
 
 The two can be any mix of Mac and Windows: the second one only opens a link in Chrome.
 
-The host's firewall asks once whether `node` may accept incoming connections: **Allow**, or the
-second computer can't connect. On Windows, tick **Private and Public** networks: a venue's Wi-Fi
-is often marked Public, and then only ticking Private blocks the second computer.
+On a Mac, the firewall asks once whether `node` may accept incoming connections: **Allow**, or
+the second computer can't connect.
+
+On Windows, the app sets the firewall up itself, because Windows' own prompt goes wrong too easily:
+it opens behind Chrome, ticks only Private networks (a venue's Wi-Fi is often Public), and
+cancelling it adds a rule that *blocks* `node.exe`. So on the first start the **Firewall** step asks
+for one admin prompt (UAC, "Windows PowerShell": **Yes**) and then removes the block rules for
+Agora's own `node.exe` and adds an allow rule `Agora-node` for it on TCP 4174, on every network.
+With that rule there, Windows' prompt doesn't come back, and later starts only check that the rule
+exists (no admin needed). Choosing No leaves a warning on the page; **Try again** asks again. To
+remove it: `Remove-NetFirewallRule -Name Agora-node` in an admin PowerShell.
 
 Guest and event Wi-Fi often blocks devices from reaching each other (client isolation): both
 computers are online, but the link doesn't load on the second one. Then use your own router, or

@@ -35,9 +35,11 @@ On Windows, it says "Windows protected your PC":
   - Choose More info, then Run anyway.
   - If it asks "Do you want to run this file?", choose Run.
 
-Then, on both, it asks whether "node" may use the network. Choose Allow:
-the second computer needs that to join. On Windows, tick both Private and
-Public networks.
+Then, on a Mac, it asks whether "node" may accept incoming connections.
+Choose Allow: the second computer needs that to join.
+On Windows, it asks whether Windows PowerShell may make changes to this
+device. Choose Yes: that lets the second computer in through the firewall.
+Only asked the first time.
 
 Two computers
 -------------

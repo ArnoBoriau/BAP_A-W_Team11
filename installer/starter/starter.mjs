@@ -15,6 +15,7 @@
 //   7  modules         npm ci, when they're missing or the app changed them
 //   8  build           npm run build, when the game changed
 //   9  ports           4173 and 4174 free (an old Agora still running is stopped)
+//      firewall        Windows only: lets the second computer in (once, one admin prompt)
 //  10  start           scripts/serve.mjs: http://localhost:4173, https on the Wi-Fi
 //  11  network         the link for the second computer
 //
@@ -27,7 +28,7 @@ import net from 'node:net'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { spawn, execFileSync } from 'node:child_process'
+import { spawn, execFile, execFileSync } from 'node:child_process'
 
 const WIN = process.platform === 'win32'
 const [RES, SUPPORT] = process.argv.slice(2)
@@ -81,6 +82,7 @@ const STEPS = [
   ['modules', 'Modules'],
   ['build', 'Build'],
   ['ports', 'Ports'],
+  ...(WIN ? [['firewall', 'Firewall']] : []),
   ['start', 'Start'],
   ['network', 'Second computer'],
 ]
@@ -283,6 +285,50 @@ async function freePorts() {
   step('ports', 'ok', `${LOCAL_PORT} and ${LAN_PORT} free`)
 }
 
+// Windows only: lets the second computer in. Windows Firewall keeps node.exe
+// off the Wi-Fi until someone allows it, and its own prompt goes wrong too
+// easily: it opens behind Chrome, only ticks Private networks (a venue's Wi-Fi
+// is often Public), and cancelling it adds a rule that blocks node.exe. So
+// Agora adds its own rule, once, with one Windows admin prompt: it removes the
+// block rules for its node.exe and lets it in on the https port, on every
+// network. With that rule there, Windows' own prompt doesn't come back.
+const FIREWALL_RULE = 'Agora-node'
+async function openFirewall() {
+  if (!WIN) return
+  step('firewall', 'busy')
+  const program = process.execPath
+  const ours = await powershell(
+    `$r = Get-NetFirewallRule -Name '${FIREWALL_RULE}' -ErrorAction SilentlyContinue; ` +
+      `if ($r -and $r.Enabled -eq 'True' -and $r.Action -eq 'Allow') { ($r | Get-NetFirewallApplicationFilter).Program }`,
+  ).catch(() => '')
+  if (ours.toLowerCase() === program.toLowerCase()) return step('firewall', 'ok', 'The second computer may connect')
+
+  step('firewall', 'busy', 'Windows asks whether Windows PowerShell may make changes: choose Yes.')
+  const admin = [
+    "$ErrorActionPreference = 'Stop'",
+    `$p = '${program.replaceAll("'", "''")}'`,
+    // Rules Windows made for this node.exe when its prompt was cancelled: a block wins over any allow.
+    'Get-NetFirewallApplicationFilter | Where-Object { [Environment]::ExpandEnvironmentVariables($_.Program) -ieq $p } |' +
+      " Get-NetFirewallRule | Where-Object { $_.Direction -eq 'Inbound' -and $_.Action -eq 'Block' } | Remove-NetFirewallRule",
+    `Remove-NetFirewallRule -Name '${FIREWALL_RULE}' -ErrorAction SilentlyContinue`,
+    `New-NetFirewallRule -Name '${FIREWALL_RULE}' -DisplayName 'Agora' -Description 'Lets the second computer open Agora' ` +
+      `-Direction Inbound -Action Allow -Program $p -Protocol TCP -LocalPort ${LAN_PORT} -Profile Any | Out-Null`,
+  ].join('\n')
+  const result = await powershell(
+    `try { (Start-Process powershell.exe -Verb RunAs -Wait -PassThru -WindowStyle Hidden ` +
+      `-ArgumentList '-NoProfile','-EncodedCommand','${encodePowershell(admin)}').ExitCode } catch { 'cancelled' }`,
+  ).catch((error) => error.message)
+  if (result === '0') return step('firewall', 'ok', 'The second computer may connect')
+  log(`[firewall] ${result}`)
+  step(
+    'firewall',
+    'warn',
+    result === 'cancelled'
+      ? "Not allowed: the second computer can't connect. Choose Try again, then Yes."
+      : "Couldn't change the firewall: the second computer may not connect. The log has the details.",
+  )
+}
+
 let server = null
 async function start() {
   step('start', 'busy', 'Starting…')
@@ -335,7 +381,7 @@ async function getReady() {
   for (const s of status.steps) Object.assign(s, { state: 'waiting', detail: '' })
   publish()
   try {
-    for (const fn of [checkSystem, checkChrome, checkNode, checkInternet, unpack, checkKeys, installModules, build, freePorts, start]) await fn()
+    for (const fn of [checkSystem, checkChrome, checkNode, checkInternet, unpack, checkKeys, installModules, build, freePorts, openFirewall, start]) await fn()
     status.phase = 'ready'
     publish()
     if (!opened) {
@@ -508,6 +554,16 @@ function alive(pid) {
   } catch {
     return false
   }
+}
+
+// A PowerShell script, encoded so nothing in it needs quoting. Its output, trimmed.
+const encodePowershell = (script) => Buffer.from(script, 'utf16le').toString('base64')
+function powershell(script) {
+  return new Promise((resolve, reject) =>
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encodePowershell(script)], { windowsHide: true }, (error, stdout, stderr) =>
+      error ? reject(new Error(String(stderr).trim() || error.message)) : resolve(String(stdout).trim()),
+    ),
+  )
 }
 
 function portFree(port) {
