@@ -9,6 +9,7 @@
 //                    in the middle, what it is on the right, Send below
 //   place phase    → the laser takes it away (MaterialLaser.jsx), then
 //                    "Your material is on its way", while they place it
+//                    (Sent, below, in the picker's look)
 //
 // The picker is the design's 1920 × 1080 frame, drawn in rem (1rem = 16px at
 // 1080p, 32px on a 4K TV: see index.css), so it matches the design on both.
@@ -28,6 +29,7 @@ import { CATEGORIES_BY_ID } from '../config/categories'
 import { useShallow } from 'zustand/react/shallow'
 import { useGame } from '../state/store'
 import { dealOffer, materialsWord, picksFor } from '../state/game'
+import { LASER, laserStart } from '../config/laser'
 import { swatchStyle } from './swatch'
 import fxLines from '../assets/hud/picker/fx-lines.svg'
 import fxDots from '../assets/hud/picker/fx-dots.svg'
@@ -324,23 +326,32 @@ function Meter({ label, lit, style }) {
   )
 }
 
+// Sent: while the other hall places it. Nothing shows until "Material sent"
+// (MaterialLaser.jsx, over the whole screen) has played, so its text doesn't
+// show through; then the line fades in, in the picker's look. Opened later
+// (a reload): straight away.
 function Sent() {
   const game = useGame((s) => s.game)
   const one = game.materialIds.length === 1
+  const [wait] = useState(() => Math.max(0, laserStart(game.sentAt) + LASER.out.total * 1000 - performance.now()))
   return (
-    <>
-      <div className="give__body">
-        <div className="sent" role="status">
-          <span className="give__eyebrow">Sent</span>
-          <h2 className="give__title">{one ? 'Your material is on its way' : 'Your materials are on their way'}</h2>
-          <p className="give__lead">Where will they place it?</p>
+    <div className="pick">
+      <Backdrop />
+      <div className="pick__sent" role="status" style={{ animationDelay: `${wait}ms` }}>
+        <p className="pick__logo" aria-hidden="true">
+          agora<span>.</span>
+        </p>
+        <span className="pick__sent-eyebrow">Material sent</span>
+        <h2 className="pick__title">{one ? 'Your material is on its way' : 'Your materials are on their way'}</h2>
+        <p className="pick__lead">
+          Where will they place it?
           <span className="waiting__dots" aria-hidden="true">
             <i />
             <i />
             <i />
           </span>
-        </div>
+        </p>
       </div>
-    </>
+    </div>
   )
 }

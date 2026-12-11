@@ -1437,31 +1437,6 @@ kbd {
   background: var(--bg);
 }
 
-.give__eyebrow {
-  color: var(--accent-text);
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.give__title {
-  margin: 0;
-  font-size: 3.25rem;
-  font-weight: 700;
-  line-height: 1.02;
-  text-transform: uppercase;
-}
-
-.give__lead {
-  margin: 0.25rem 0 0;
-  max-width: 60ch;
-  color: var(--text-soft);
-  font-size: 1.0625rem;
-  line-height: 1.5;
-}
-
 /* The picker (ui/GiveScreen.jsx; Figma, BAP - Design, 813:1262): the
    design's 1920 × 1080 frame, everything placed in rem (px / 16) from its top
    left, so it matches the design at 1080p and doubles on a 4K TV. The places
@@ -1683,6 +1658,38 @@ kbd {
   overflow: visible;
 }
 
+/* Sent: in the middle, after "Material sent" has played (its delay is
+   inline, GiveScreen.jsx): hidden until then, then a soft fade. */
+.pick__sent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+  animation: pick-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pick__sent-eyebrow {
+  color: #9ec5ff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.pick__sent .pick__lead {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pick__sent .waiting__dots {
+  --me: #9ec5ff;
+}
+
 /* A new choice fades in: calm, not a flash. The text also rises a little;
    the material stays put inside its outline. */
 .pick__slab-fill {
@@ -1710,6 +1717,10 @@ kbd {
   .pick__slab-fill,
   .pick__about {
     animation: none;
+  }
+
+  .pick__sent {
+    animation-name: pick-fade;
   }
 }
 
@@ -1851,32 +1862,6 @@ kbd {
   min-height: 4rem;
   padding: 1.25rem 3rem;
   font-size: 1.125rem;
-}
-
-/* Sent: the material, big, in the middle, while the other hall designs. */
-.give__body {
-  display: grid;
-  place-items: center;
-  padding: 2rem 3rem 6rem;
-}
-
-.sent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  text-align: center;
-}
-
-.sent .waiting__dots {
-  --me: var(--muted);
-}
-
-/* A small window (two side by side on a laptop): a smaller title. */
-@media (max-width: 900px) {
-  .give__title {
-    font-size: 1.75rem;
-  }
 }
 
 /* --- v3: particles screens -------------------------------------------------- */
