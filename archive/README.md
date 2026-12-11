@@ -48,8 +48,8 @@ being built changes along. Only the houses in sight are drawn, so it can get as 
 
 Left alone for 20 seconds, the street shows itself, like a video of a house for sale: house after
 house, the camera comes up the path, walks in through the front door, through every room downstairs,
-up the stairs, through the bedrooms and back out, with the name of each room as it goes (about 90
-seconds a house). Only that house is there, no street and no neighbours (the street is for finding
+up the stairs, through every room upstairs and out through the storage room onto the balcony, with
+the name of each room as it goes (about 70 seconds a house). Only that house is there, no street and no neighbours (the street is for finding
 your way). From one house to the next (and after the last one back to the first) the pixels of the
 game's particles screens do it, with the material laser: it runs back over the house, which turns
 into pixels behind it (its last material, then the particles of its last move); then it comes in with
