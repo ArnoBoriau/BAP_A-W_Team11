@@ -22,14 +22,15 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { useGame } from '../state/GameState'
+import { useGame } from '../state/store'
 import { handInput, onHandEvent } from '../hands/handTracker'
 import { STEPS, addSteps, handDrawer, restPose } from './handMotion'
 
 const HAND_MS = 500 // a hand must be in view this long to start (not an arm swinging by)
 
 export function HandIntro() {
-  const { here, setIntro } = useGame()
+  const here = useGame((s) => s.here)
+  const setIntro = useGame((s) => s.setIntro)
   // Arrivals so far, and the last one whose intro has run its course.
   const [arrivals, setArrivals] = useState(0)
   const [done, setDone] = useState(0)

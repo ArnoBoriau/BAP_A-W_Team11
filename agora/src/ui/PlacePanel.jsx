@@ -19,7 +19,7 @@
 
 import { MATERIALS_BY_ID } from '../config/materials'
 import { SURFACES_BY_ID } from '../config/room'
-import { useGame } from '../state/GameState'
+import { useGame } from '../state/store'
 import { isFinished } from '../state/game'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { swatchStyle } from './swatch'
@@ -29,7 +29,7 @@ import statusBg from '../assets/hud/status-bg.svg'
 import statusRuler from '../assets/hud/status-ruler.svg'
 
 export function PlacePanel({ selection }) {
-  const { game } = useGame()
+  const game = useGame((s) => s.game)
   if (isFinished(game)) {
     return <Title text={"Together you built this house.\nNext door awaits"} />
   }
@@ -51,7 +51,7 @@ export function PlacePanel({ selection }) {
 
 // On the right: the material(s) that arrived. One: just shown. Several: tap one.
 function Materials({ selection }) {
-  const { game } = useGame()
+  const game = useGame((s) => s.game)
   const several = game.materialIds.length > 1 // one: nothing to choose, App.jsx picks it
   return (
     <div className="place__materials">
@@ -94,7 +94,7 @@ function materialNote(material) {
 }
 
 function Confirm({ selection }) {
-  const { placeMaterial } = useGame()
+  const placeMaterial = useGame((s) => s.placeMaterial)
   const material = selection.materialId ? MATERIALS_BY_ID[selection.materialId] : null
   const surface = selection.surfaceId ? SURFACES_BY_ID[selection.surfaceId] : null
   return (
