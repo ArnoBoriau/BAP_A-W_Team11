@@ -1152,7 +1152,13 @@ kbd {
   place-items: center;
   padding: 1rem;
   overflow: hidden;
-  background: var(--bg); /* the plain black of the app: nothing of it shows through */
+  /* The design's backdrop (Figma 731:16125): a soft blue glow in the
+     middle, fine scanlines and dots, on the app's own black (nothing of the
+     room shows through). */
+  background:
+    url('./assets/hud/waiting/glow.svg') center / 116.515rem 75.268rem no-repeat,
+    url('./assets/hud/waiting/effects.svg') -0.672rem 0 / 120.6675rem 67.5625rem no-repeat,
+    var(--bg);
   transition:
     opacity 0.8s ease,
     visibility 0s linear 0s;
@@ -1168,8 +1174,6 @@ kbd {
     visibility 0s linear 1.7s;
 }
 
-/* The pulse, as in tests/pulse-presence: the outer layer fades in and out,
-   the inner one breathes, so it never snaps on mid-breath. */
 /* The drifting constellations behind the waiting scenes (ui/Constellation.jsx).
    Background only: around the text in the middle they all but fade away, and
    they come up to full strength towards the edges. */
@@ -1190,37 +1194,151 @@ kbd {
   mask-image: var(--calm);
 }
 
-.waiting__pulse {
+/* The pulse (ui/Pulse.jsx): the design's target, 64 px above the middle.
+   Its layers sit on its centre (placed inline); the lit one breathes in over
+   the calm one, the tick rings turn slowly. Faster when someone on the other
+   side is waiting (data-pulsing). */
+.pulse {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 7.24rem); /* the design's 424 px of 1080 */
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  --beat: 3.6s;
+}
+
+.waiting[data-pulsing='true'] .pulse {
+  --beat: 1.8s;
+}
+
+.pulse img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.pulse__calm,
+.pulse__lit {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 1.2s ease;
-  pointer-events: none;
 }
 
-.waiting__pulse::before {
-  content: '';
-  position: absolute;
-  inset: -25%;
-  background: radial-gradient(circle at 50% 50%, var(--glow) 0%, transparent 62%);
-  animation: breathe 2.4s ease-in-out infinite;
-  will-change: transform, opacity;
+.pulse__calm {
+  animation: pulse-calm var(--beat) ease-in-out infinite;
 }
 
-.waiting[data-pulsing='true'] .waiting__pulse {
-  opacity: 1;
+.pulse__lit {
+  animation: pulse-lit var(--beat) ease-in-out infinite;
 }
 
-@keyframes breathe {
+@keyframes pulse-calm {
   0%,
   100% {
-    transform: scale(0.7);
-    opacity: 0.25;
+    opacity: 1;
+    scale: 1;
   }
   50% {
-    transform: scale(1.05);
-    opacity: 1;
+    opacity: 0.35;
+    scale: 1.04;
   }
+}
+
+@keyframes pulse-lit {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.9;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.pulse__turn {
+  animation: pulse-turn 48s linear infinite;
+}
+
+.pulse__turn--back {
+  animation-direction: reverse;
+}
+
+@keyframes pulse-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* "We see you, hold still": a ring round the target fills while the
+   presence timer runs. */
+.pulse__progress {
+  position: absolute;
+  left: -12.5rem;
+  top: -12.5rem;
+  width: 25rem;
+  height: 25rem;
+  overflow: visible;
+  rotate: -90deg;
+}
+
+.pulse__progress circle {
+  fill: none;
+  stroke-width: 0.6;
+}
+
+.pulse__progress circle:first-child {
+  stroke: rgba(158, 197, 255, 0.18);
+}
+
+.pulse__progress circle:last-child {
+  stroke: var(--me);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--progress, 0));
+  filter: drop-shadow(0 0 0.375rem var(--me));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse__calm,
+  .pulse__lit,
+  .pulse__turn {
+    animation-duration: 8s;
+  }
+}
+
+/* Under the pulse: the title in Michroma and one small line (the design's
+   710 px of 1080, centred). */
+.waiting__text {
+  position: absolute;
+  top: calc(50% + 10.65rem);
+  left: 50%;
+  width: 94.7rem;
+  max-width: calc(100% - 2 * var(--edge-x));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.8125rem;
+  text-align: center;
+}
+
+.waiting .waiting__title {
+  margin: 0;
+  font-family: 'Michroma', var(--font-display);
+  font-size: 5rem;
+  font-weight: 400;
+  letter-spacing: -0.15rem;
+  line-height: 1.144;
+  text-transform: none;
+}
+
+.waiting__line {
+  margin: 0;
+  color: #c0d9ff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.5625rem;
+  font-weight: 500;
+  letter-spacing: -0.078rem;
 }
 
 .waiting__card {
@@ -1326,29 +1444,6 @@ kbd {
   }
 }
 
-/* "We see you, hold still": fills while the presence timer runs. */
-.waiting__ring {
-  width: 3rem;
-  height: 3rem;
-  transform: rotate(-90deg);
-}
-
-.waiting__ring circle {
-  fill: none;
-  stroke-width: 3;
-}
-
-.waiting__ring circle:first-child {
-  stroke: var(--line-strong);
-}
-
-.waiting__ring circle:last-child {
-  stroke: var(--me);
-  stroke-linecap: butt;
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--progress, 0));
-}
-
 /* Waiting on the other side: three soft dots. */
 .waiting__dots {
   height: 3rem;
@@ -1386,10 +1481,6 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .waiting__pulse::before {
-    animation-duration: 4.8s;
-  }
-
   .waiting__dots i {
     animation: none;
     opacity: 0.6;
