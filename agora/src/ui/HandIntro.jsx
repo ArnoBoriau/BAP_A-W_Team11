@@ -26,6 +26,7 @@ import gsap from 'gsap'
 import { useGame } from '../state/store'
 import { handInput, onHandEvent } from '../hands/handTracker'
 import { STEPS, addSteps, handDrawer, restPose } from './handMotion'
+import { Logo } from './Logo'
 
 const HAND_MS = 500 // a hand must be in view this long to start (not an arm swinging by)
 
@@ -120,9 +121,7 @@ function Sequence({ onDone }) {
 
   return (
     <div ref={root} className="hand-intro" role="status">
-      <p className="pick__logo" aria-hidden="true">
-        agora<span>.</span>
-      </p>
+      <Logo />
       <canvas ref={canvas} className="hand-intro__hand" aria-hidden="true" />
       <div className="hand-intro__titles">
         <h2 className="hand-intro__title">Raise a hand to step in</h2>
