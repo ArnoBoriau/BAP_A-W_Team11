@@ -2,15 +2,15 @@
 // them walks away (the game pauses, nothing is lost). One title, nothing else,
 // with the ring or the dots when it waits on something:
 //
-//   the other hall plays with the computer → "Someone on the other side builds alone. Step in?" (pulse + ring)
-//   nobody here, the other hall is         → "Someone on the other side is waiting. Step in?" (pulse + ring)
+//   the other hall plays with the computer → "Someone in the other hall builds alone. Step in?" (pulse + ring)
+//   nobody here, the other hall is         → "Someone in the other hall is waiting. Step in?" (pulse + ring)
 //   nobody here                            → "Step in, there’s a house to build" (ring)
 //   you're here, the other hall is empty   → "Waiting for the other hall" + "Another player
 //                                            is needed at the other end of the hall."
 //                                            (the computer joins after a while)
 //   both here (or the computer joined)     → the meeting (Figma 731:16253, 731:16281):
 //                                            both cameras big in the middle (PresenceTile),
-//                                            "The other side joined you" / "The computer
+//                                            "The other hall joined you" / "The computer
 //                                            steps in with you" under them, and a bar filling
 //                                            up: "You start together in a moment". Then it
 //                                            fades out and the cameras go back to the corner.
@@ -18,7 +18,7 @@
 //
 // The look (Figma, BAP - Design, 731:16125): the agora logo, a scanner target
 // in the middle that breathes (Pulse.jsx), the title big under it in Michroma,
-// one small line. It pulses faster when someone on the other side is waiting
+// one small line. It pulses faster when someone in the other hall is waiting
 // (an invitation to step in); a ring round it fills while the camera makes
 // sure you're really there. (P still pretends someone is here, for testing:
 // see App.jsx.)
@@ -67,15 +67,15 @@ export function WaitingScreen() {
   let pulsing = false
 
   if (brief === 'computer') title = 'The computer steps in with you'
-  else if (brief === 'arrived') title = 'You joined the other side'
-  else if (brief) title = 'The other side joined you'
+  else if (brief === 'arrived') title = 'You joined the other hall'
+  else if (brief) title = 'The other hall joined you'
   else if (replaced) {
-    title = 'Someone on the other side builds alone. Step in?'
+    title = 'Someone in the other hall builds alone. Step in?'
     showRing = !here
     pulsing = !here
-  } else if (!computer && link !== 'open' && here) title = 'The other side is out of reach for now'
+  } else if (!computer && link !== 'open' && here) title = 'The other hall is out of reach for now'
   else if (!here && otherHere && !computer) {
-    title = 'Someone on the other side is waiting. Step in?'
+    title = 'Someone in the other hall is waiting. Step in?'
     showRing = true
     pulsing = true
   } else if (!here) {

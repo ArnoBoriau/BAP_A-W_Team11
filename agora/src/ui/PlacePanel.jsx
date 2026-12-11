@@ -139,7 +139,7 @@ function Title({ text }) {
   )
 }
 
-// Waiting on the other side to choose: the status bar (cut corners, a light
+// Waiting for the other hall to choose: the status bar (cut corners, a light
 // blue line, a ruler under it), big in the middle of the screen so nobody
 // misses it. It comes with the reveal of your last material (ui/Interlude.jsx),
 // lower then so the placement in the middle stays visible, and glides up to
@@ -155,7 +155,7 @@ export function WaitingBar({ reveal }) {
 function Waiting() {
   return (
     <p className="place__waiting" role="status" style={{ backgroundImage: `url("${statusBg}")` }}>
-      Waiting for the other side to choose
+      Waiting for the other hall to choose
       <span className="waiting__dots" aria-hidden="true">
         <i />
         <i />

@@ -1,13 +1,13 @@
 // Between two turns, on each screen, before the roles swap. One title each:
 //
 //   the giver   → 'reveal': the room, where the other hall put your material:
-//                 who and where, short ("The other side placed your oak on the
+//                 who and where, short ("The other hall placed your oak on the
 //                 floor"), next
 //                 to the material's swatch; the part is
 //                 outlined in the house (App.jsx) and the camera turns to it.
 //                 A bar runs out; then straight on: they already see the house
 //                 they design in
-//   the placer  → 'switch': "Now you choose for the other side", big, with
+//   the placer  → 'switch': "Now you choose for the other hall", big, with
 //                 the meeting's bar under it running out while the screen
 //                 changes (from the house to the picker), over the particles
 //                 of the move just placed, the same pixels as the particles
@@ -34,12 +34,12 @@ const lower = (label) => (/^[A-Z]{2}/.test(label) ? label : label[0].toLowerCase
 export function Interlude({ step }) {
   const { game, role, computer } = useGame(useShallow((s) => ({ game: s.game, role: s.role, computer: s.computer })))
   if (!step) return null
-  const next = role === 'placer' ? 'Now you place what they send' : `Now you choose ${PICKS === 1 ? '' : 'materials '}for the other side`
+  const next = role === 'placer' ? 'Now you place what they send' : `Now you choose ${PICKS === 1 ? '' : 'materials '}for the other hall`
 
   if (step === 'reveal') {
     const move = game.lastMove
     const material = MATERIALS_BY_ID[move.materialId]
-    const who = computer ? 'The computer' : 'The other side'
+    const who = computer ? 'The computer' : 'The other hall'
     // "north wall", "floor", "north façade" (without the rooms behind it: the outline shows which), "dining chairs", "TV"
     const label = SURFACES_BY_ID[move.surfaceId].label.replace(/ \(.*\)$/, '')
     const part = lower(label)
