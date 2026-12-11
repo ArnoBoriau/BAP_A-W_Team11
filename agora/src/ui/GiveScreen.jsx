@@ -43,6 +43,7 @@ import cardBg from '../assets/hud/picker/card-bg.svg'
 import cardBgChosen from '../assets/hud/picker/card-bg-chosen.svg'
 import cardBrackets from '../assets/hud/picker/card-brackets.svg'
 import sendArrow from '../assets/hud/picker/send-arrow.svg'
+import { Logo } from './Logo'
 
 // A place on the design's 1920 × 1080 frame, in px, as rem.
 const rem = (px) => `${px / 16}rem`
@@ -89,9 +90,7 @@ function Picker() {
     <div className="pick">
       <Backdrop />
 
-      <p className="pick__logo" aria-hidden="true">
-        agora<span>.</span>
-      </p>
+      <Logo />
       <header className="pick__head" style={at(54, 123.4, 1172)}>
         <h2 className="pick__title">It’s your turn to choose materials</h2>
         <p className="pick__lead">
@@ -139,9 +138,9 @@ function Picker() {
         })}
       </div>
 
-      <button type="button" className="pick__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
-        <span className="pick__send-text">Send</span>
-        <img className="pick__send-arrow" src={sendArrow} alt="" />
+      <button type="button" className="hud-button pick__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
+        <span className="hud-button__text">Send</span>
+        <img className="hud-button__icon" src={sendArrow} alt="" />
       </button>
 
     </div>
@@ -338,9 +337,7 @@ function Sent() {
     <div className="pick">
       <Backdrop />
       <div className="pick__sent" role="status" style={{ animationDelay: `${wait}ms` }}>
-        <p className="pick__logo" aria-hidden="true">
-          agora<span>.</span>
-        </p>
+        <Logo />
         <span className="pick__sent-eyebrow">Material sent</span>
         <h2 className="pick__title">{one ? 'Your material is on its way' : 'Your materials are on their way'}</h2>
         <p className="pick__lead">
