@@ -3,32 +3,54 @@
 // you choose PICKS of them FOR the other hall, and they put it anywhere in
 // the house. You never see the house while
 // you choose; after they've placed it, you see what they did (ui/Interlude.jsx).
-// Little text: one small line, one title, the cards.
 //
-//   material phase → choose PICKS, then "Send to the other side"
+//   material phase → the picker (Figma, BAP - Design, 813:1262): the four
+//                    materials as a list on the left, the one you picked big
+//                    in the middle, what it is on the right, Send below
 //   place phase    → the laser takes it away (MaterialLaser.jsx), then
 //                    "Your material is on its way", while they place it
 //
-// Built for the full screen (1920 × 1080, or a 4K TV: the sizes are in rem and
-// the root size follows the screen, see index.css). Three rows: a header as
-// tall as the presence tile (top right), the offer as
-// four large cards over the full width, and under them the send button in the
-// middle (as in the design), and on the right how the hand works (and, picking
-// several, how many you have). What you picked shows on its card only.
+// The picker is the design's 1920 × 1080 frame, drawn in rem (1rem = 16px at
+// 1080p, 32px on a 4K TV: see index.css), so it matches the design on both.
+// Kept calm on purpose: the design's rulers, dial, number columns and small
+// HUD labels are left out; what's left is what helps you choose. The frames
+// are the design's own pictures (assets/hud/picker); what shows a material
+// (its swatch, the big shape in the middle) is drawn here, in the material's
+// own texture. The camera tiles top right are PresenceTile.jsx.
+//
+// The middle and the right answer the choice: until you pick, the shape is
+// empty and the panels have nothing in them (see visuals-answer-choices).
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { MATERIALS_BY_ID } from '../config/materials'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { useShallow } from 'zustand/react/shallow'
 import { useGame } from '../state/store'
 import { dealOffer, materialsWord, picksFor } from '../state/game'
 import { swatchStyle } from './swatch'
-import { Controls } from './Controls'
+import fxLines from '../assets/hud/picker/fx-lines.svg'
+import fxDots from '../assets/hud/picker/fx-dots.svg'
+import glow from '../assets/hud/picker/glow.svg'
+import previewFrame from '../assets/hud/picker/preview-frame.svg'
+import connector from '../assets/hud/picker/connector.svg'
+import detailBg from '../assets/hud/picker/detail-bg.svg'
+import detailAccent from '../assets/hud/picker/detail-accent.svg'
+import usageBg from '../assets/hud/picker/usage-bg.svg'
+import cardBg from '../assets/hud/picker/card-bg.svg'
+import cardBgChosen from '../assets/hud/picker/card-bg-chosen.svg'
+import cardBrackets from '../assets/hud/picker/card-brackets.svg'
+import sendBg from '../assets/hud/picker/send-bg.svg'
+import sendEdge from '../assets/hud/picker/send-edge.svg'
+import sendArrow from '../assets/hud/picker/send-arrow.svg'
+
+// A place on the design's 1920 × 1080 frame, in px, as rem.
+const rem = (px) => `${px / 16}rem`
+const at = (x, y, w, h) => ({ left: rem(x), top: rem(y), ...(w != null && { width: rem(w) }), ...(h != null && { height: rem(h) }) })
 
 export function GiveScreen() {
   const game = useGame((s) => s.game)
   const picking = game.phase === 'material'
-  return <div className={picking ? 'give' : 'give give--sent'}>{picking ? <Picker /> : <Sent />}</div>
+  return <div className="give">{picking ? <Picker /> : <Sent />}</div>
 }
 
 function Picker() {
@@ -59,57 +81,209 @@ function Picker() {
     preview({ round: game.round, materialId: shownId })
   }, [preview, game.round, shownId])
 
+  const shown = shownId ? MATERIALS_BY_ID[shownId] : null
+  const count = `${needed} material${needed === 1 ? '' : 's'}`
 
   return (
-    <>
-      <header className="give__head">
-        <span className="give__eyebrow">Your turn</span>
-        <h2 className="give__title">Which material will you send to the other side?</h2>
+    <div className="pick">
+      <Backdrop />
+
+      <p className="pick__logo" aria-hidden="true">
+        agora<span>.</span>
+      </p>
+      <header className="pick__head" style={at(54, 123.4, 1172)}>
+        <h2 className="pick__title">It’s your turn to choose materials</h2>
+        <p className="pick__lead">
+          The other hall is designing the house. Pick <strong>{count}</strong> for them.
+        </p>
       </header>
 
-      <div className="give__grid give__grid--offer">
-        <div className="gifts gifts--offer" role={single ? 'radiogroup' : 'group'} aria-label={`Materials, choose ${materialsWord(needed)}`}>
-          {offer.map(({ materialId, category }) => {
-            const material = MATERIALS_BY_ID[materialId]
-            const order = chosen.indexOf(material.id) + 1
-            return (
-              <button
-                key={material.id}
-                type="button"
-                className="gift"
-                role={single ? 'radio' : undefined}
-                aria-checked={single ? order > 0 : undefined}
-                aria-pressed={single ? undefined : order > 0}
-                data-full={!single && full && !order}
-                onClick={() => toggle(material.id)}
-              >
-                <span className="gift__swatch" style={swatchStyle(material)}>
-                  {!single && order > 0 && <span className="gift__order">{order}</span>}
-                </span>
-                <span className="gift__label">{material.label}</span>
-                <span className="gift__note">
-                  {CATEGORIES_BY_ID[category].label}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+      <Preview material={shown} />
+      <Detail material={shown} />
+
+      <div
+        className="pick__list"
+        style={at(223.8, 318.01)}
+        role={single ? 'radiogroup' : 'group'}
+        aria-label={`Materials, choose ${materialsWord(needed)}`}
+      >
+        {offer.map(({ materialId }) => {
+          const material = MATERIALS_BY_ID[materialId]
+          const order = chosen.indexOf(material.id) + 1
+          return (
+            <button
+              key={material.id}
+              type="button"
+              className="pick__card"
+              role={single ? 'radio' : undefined}
+              aria-checked={single ? order > 0 : undefined}
+              aria-pressed={single ? undefined : order > 0}
+              data-chosen={order > 0}
+              data-full={!single && full && !order}
+              onClick={() => toggle(material.id)}
+            >
+              <img className="pick__card-bg" src={cardBg} alt="" />
+              <img className="pick__card-bg pick__card-bg--chosen" src={cardBgChosen} alt="" />
+              <i className="pick__card-top" />
+              <i className="pick__card-side" />
+              <span className="pick__swatch" style={cutSwatch(material)}>
+                {!single && order > 0 && <span className="pick__order">{order}</span>}
+              </span>
+              <span className="pick__name" style={nameSize(shortName(material))}>
+                {shortName(material)}
+              </span>
+              <img className="pick__brackets" src={cardBrackets} alt="" />
+            </button>
+          )
+        })}
       </div>
 
-      <footer className="give__bar">
-        <button type="button" className="primary primary--action give__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
-          {full ? 'Send to the other side' : `Choose ${materialsWord(needed)}`}
-        </button>
-        <div className="give__picked" aria-live="polite">
-          {!single && (
-            <span className="give__count">
-              {chosen.length} of {needed} chosen
-            </span>
+      <button type="button" className="pick__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
+        <img className="pick__send-bg" src={sendBg} alt="" />
+        <span className="pick__send-text">Send</span>
+        <img className="pick__send-bg" src={sendEdge} alt="" />
+        <img className="pick__send-arrow" src={sendArrow} alt="" />
+      </button>
+
+    </div>
+  )
+}
+
+// A material's swatch in the list: its texture, cut at two corners, with the
+// design's light-to-dark sheen over it.
+function cutSwatch(material) {
+  const { background } = swatchStyle(material)
+  return { background: `linear-gradient(135deg, rgba(255,255,255,0.16), rgba(0,0,0,0.14)), ${background}` }
+}
+
+// On the card, the name without the explanation in brackets: "PHA", not
+// "PHA (polyhydroxyalkanoates)". The detail panel has the whole name.
+const shortName = (material) => material.label.replace(/\s*\(.*\)\s*$/, '') || material.label
+
+// The name as big as the design's (28.6 px) while its longest word fits the
+// card in one line; longer names wrap between words. JetBrains Mono's letters
+// are all 0.6 em wide, so the size follows from the letter count.
+const NAME_WIDTH = 150 // px: from the swatch to the card's right edge
+function nameSize(label) {
+  const longest = Math.max(...label.split(/[\s-]+/).map((w) => w.length + 1)) - 1 // a hyphen stays on its line
+  const px = Math.max(13, Math.min(28.6, NAME_WIDTH / (0.6 * longest)))
+  return { fontSize: rem(px) }
+}
+
+// "Matte, deep relief": what the material's settings say about it, for the
+// detail panel (the catalogue has no maker or description: data/README.md).
+function describe(material) {
+  const { roughness = 0.6, metalness = 0 } = material.row
+  const finish = material.row.params?.mirror ? 'a mirror' : roughness < 0.2 ? 'glossy' : roughness < 0.45 ? 'satin' : 'matte'
+  const bump = material.bump
+  const relief = bump <= 0.05 ? 'smooth' : bump < 0.8 ? 'a light relief' : bump < 1.6 ? 'a relief' : 'a deep relief'
+  const kind = material.through ? 'See-through glass' : metalness >= 0.5 ? 'Metal' : CATEGORIES_BY_ID[material.category].label
+  return `${kind}: ${finish}, ${relief}. The pattern repeats every ${material.tileSize} m.`
+}
+
+// 0…10 lit bars.
+const bars = (value) => Math.round(Math.min(1, Math.max(0, value)) * 10)
+
+// Behind everything, kept quiet: the vignette, a soft band of light, fine
+// scanlines and dots, and the blue glow in the middle.
+function Backdrop() {
+  return (
+    <div className="pick__backdrop" aria-hidden="true">
+      <i className="pick__fx pick__vignette" />
+      <i className="pick__fx" style={{ ...at(0, 300, 1920, 170), background: 'linear-gradient(rgba(158,197,255,0), rgba(158,197,255,0.1), rgba(158,197,255,0))' }} />
+      <img className="pick__fx" src={fxLines} alt="" style={at(0, 0, 1920, 1081)} />
+      <img className="pick__fx" src={fxDots} alt="" style={at(0, 0, 1918, 1076)} />
+      <img className="pick__fx" src={glow} alt="" style={at(-115.9, -75.53, 2151.8, 1231.06)} />
+    </div>
+  )
+}
+
+// Middle: the material you picked, big, as the design's seven-sided slab
+// (Figma 813:1333): a blue and a white edge behind it, its texture with a
+// sheen, fine horizontal lines and a few white diagonals over it.
+const SLAB = [
+  [11.5627, 134.683], [110.953, 13.687], [296.768, 0.723067], [435.05, 164.932],
+  [409.122, 337.784], [240.591, 432.853], [63.4183, 359.391],
+]
+const SLAB_W = 446.592
+const SLAB_H = 437.951
+const points = (dx = 0, dy = 0) => SLAB.map(([x, y]) => `${x + dx},${y + dy}`).join(' ')
+
+function Preview({ material }) {
+  const id = useId().replace(/:/g, '')
+  const shape = `polygon(${SLAB.map(([x, y]) => `${(x / SLAB_W) * 100}% ${(y / SLAB_H) * 100}%`).join(', ')})`
+  return (
+    <div className="pick__preview" aria-hidden="true">
+      <div className="pick__slab" style={at(715.89, 379.51, SLAB_W, SLAB_H)}>
+        <svg viewBox={`0 0 ${SLAB_W} ${SLAB_H}`} fill="none">
+          <polygon points={points(-10.8032, 0)} opacity="0.9" fill="#1A8CFF" fillOpacity="0.5" stroke="#1A8CFF" strokeWidth="1.4" />
+          <polygon points={points(10.8033, 4.3219)} opacity="0.7" fill="white" fillOpacity="0.25" stroke="white" strokeWidth="1.4" />
+          <polygon points={points()} fill="#02070D" fillOpacity="0.85" />
+        </svg>
+        {material && <span key={material.id} className="pick__slab-fill" style={{ ...swatchStyle(material), clipPath: shape }} />}
+        <svg viewBox={`0 0 ${SLAB_W} ${SLAB_H}`} fill="none">
+          <defs>
+            <linearGradient id={`${id}sheen`} x1="11.5627" y1="0.723067" x2="317.065" y2="300.115" gradientUnits="userSpaceOnUse">
+              <stop stopColor="white" stopOpacity="0.32" />
+              <stop offset="1" stopOpacity="0.25" />
+            </linearGradient>
+            <pattern id={`${id}lines`} width={SLAB_W} height="5.61767" patternUnits="userSpaceOnUse" y="0.723067">
+              <path d={`M0 0H${SLAB_W}`} stroke="black" strokeOpacity="0.2" strokeWidth="1.4" />
+            </pattern>
+          </defs>
+          {material && <polygon points={points()} fill={`url(#${id}sheen)`} />}
+          <polygon points={points()} fill={`url(#${id}lines)`} />
+          <polygon points={points()} stroke="black" />
+          {material && (
+            <path
+              d="M435.05 164.705L17.6455 134.89L409.494 335.074L115.608 15.6316L243.385 428.777M298.754 2.85393L68.7562 356.37"
+              stroke="white"
+              strokeOpacity="0.45"
+            />
           )}
-          <Controls for="picker" />
+        </svg>
+      </div>
+      <img className="pick__fx" src={previewFrame} alt="" style={at(655.29, 304.77, 587.358, 587.358)} />
+    </div>
+  )
+}
+
+// Right: what the material is (Figma 813:1344…1378). The catalogue has a
+// name, categories and the settings it's drawn with; the bars show how
+// matte it is and how deep its relief.
+function Detail({ material }) {
+  const categories = material?.categories.map((c) => CATEGORIES_BY_ID[c].label).join(' • ')
+  const matte = material ? bars(material.row.params?.mirror ? 0 : material.row.roughness) : 0
+  const relief = material ? bars(material.bump / 2) : 0
+  return (
+    <section className="pick__detail" aria-live="polite" aria-label="The material you picked">
+      <img className="pick__fx" src={connector} alt="" style={at(1157.74, 533.28, 153.399, 44.1128)} />
+      <img className="pick__fx" src={detailBg} alt="" style={at(1309.09, 438.07, 492.01, 166.509)} />
+      <img className="pick__fx" src={detailAccent} alt="" style={at(1310.46, 446.07, 7.02973, 157.243)} />
+      {material && (
+        <div key={material.id} className="pick__about" style={at(1339.8, 456.27, 443.436)}>
+          <h3 className="pick__about-name">{material.label}</h3>
+          <p className="pick__about-meta">{categories}</p>
+          <p className="pick__about-text">{describe(material)}</p>
         </div>
-      </footer>
-    </>
+      )}
+      <img className="pick__fx" src={usageBg} alt="" style={at(1309.09, 626.76, 492.01, 119.335)} />
+      <Meter label="Matte" lit={matte} style={at(1339.8, 654.78, 388, 28)} />
+      <Meter label="Relief" lit={relief} style={at(1339.8, 692.78, 388, 32)} />
+    </section>
+  )
+}
+
+function Meter({ label, lit, style }) {
+  return (
+    <div className="pick__meter" style={style}>
+      <span className="pick__meter-label">{label}</span>
+      <span className="pick__meter-bars" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={10} aria-valuenow={lit}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <i key={i} data-lit={i < lit} />
+        ))}
+      </span>
+    </div>
   )
 }
 
