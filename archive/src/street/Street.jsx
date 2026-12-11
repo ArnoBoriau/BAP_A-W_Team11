@@ -6,8 +6,10 @@
 // Left alone for a while, the street shows itself: house after house, the
 // camera walks in through the front door, through every room and back out, as
 // in a video of a house for sale (walkthrough.js). Only that house is there: no
-// street, no neighbours; from one house to the next it fades. The street is for
-// finding your way. Any touch, scroll or key and you're walking yourself again.
+// street, no neighbours. From one house to the next it goes through the pixel
+// particles of the game's particles screens, the material laser bringing in the
+// next house's last material (Between.jsx). The street is for finding your
+// way. Any touch, scroll or key and you're walking yourself again.
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
@@ -20,6 +22,7 @@ import { FOOTPRINT } from '../house/config/room'
 import { Reflections } from '../scene/HouseScene'
 import { Opened } from '../scene/Opened'
 import { FAR_PAVEMENT_Z, IN_SIGHT, LOT, PAVEMENT, PLOT, ROAD, houseX, place, viewFrom } from './layout'
+import { Between } from './Between'
 import { StreetHouse } from './StreetHouse'
 import { WALK_SECONDS, walkAt } from './walkthrough'
 
@@ -40,7 +43,7 @@ const FORCED = new URLSearchParams(location.search).has('tour')
 const HOLD_MS = 800 // the walk over, before it fades to the next house
 const LENS = { street: 35, inside: 62 } // field of view, degrees: wider in the rooms
 const EASE_IN = 0.7 // higher = it goes from the walk back to the street view faster
-const CUT_MS = 500 // fade out, or in (as .street__stage in index.css)
+const BETWEEN_MS = 4400 // from one house to the next: the particles, the laser sweeping in, the particles settling (fades: index.css)
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const visit = (house) => (location.hash = `#/${house.number}`)
@@ -92,6 +95,7 @@ export function Street({ houses }) {
   const [inside, setInside] = useState(false)
   const [room, setRoom] = useState(null)
   const [cut, setCut] = useState(false)
+  const [between, setBetween] = useState({}) // { from, to }: the houses either side of the transition
   const now = useRef(null) // the tour goes on when the street grows
   useEffect(() => {
     now.current = { focus, last, walkTo }
@@ -106,20 +110,17 @@ export function Street({ houses }) {
       walk.current.inside = houseX(index)
       setInside(true)
       setCut(false)
-      later(
-        () =>
-          fade(() => {
-            const { focus, last } = now.current
-            show(focus < last ? focus + 1 : 0)
-          }),
-        WALK_SECONDS * 1000 + HOLD_MS,
-      )
+      later(() => {
+        const { focus, last } = now.current
+        fade(focus < last ? focus + 1 : 0, focus)
+      }, WALK_SECONDS * 1000 + HOLD_MS)
     }
-    const fade = (then) => {
+    const fade = (index, from = null) => {
+      setBetween({ from, to: index })
       setCut(true)
-      later(then, CUT_MS)
+      later(() => show(index), BETWEEN_MS)
     }
-    later(() => fade(() => show(now.current.focus)), 0)
+    later(() => fade(now.current.focus), 0)
     return () => {
       clearTimeout(timer)
       walk.current.inside = null
@@ -226,6 +227,8 @@ export function Street({ houses }) {
           Touch, scroll or press a key to walk the street yourself
         </p>
       </header>
+
+      {touring && <Between shown={cut} from={houses[between.from]} to={houses[between.to]} />}
 
       <p className="street__room" data-shown={inside && !!room} aria-hidden="true">
         {room}
