@@ -1,5 +1,6 @@
 // npm run sync: copies the house from the game (../agora): the model, its
-// surfaces, the materials and how they're drawn. Run it when those change
+// surfaces, the materials and how they're drawn, and the game's pixel
+// particles (for the tour's transitions). Run it when those change
 // there. The copies are in git, so the archive builds and deploys on its own,
 // and stays as it was at the event once agora moves on.
 // The model is made smaller on the way (Draco, about a tenth: phones download it
@@ -22,6 +23,8 @@ const SOURCES = [
   'textures',
   'ui/FloorButtons.jsx',
   'ui/swatch.js',
+  // the pixel particles and their material laser, as on the particles screens (the tour's transitions)
+  'particles',
   ...['MirrorProbe.jsx', 'Room.jsx', 'Scenery.jsx', 'Surface.jsx', 'plasterMaterial.js', 'pointer.js', 'useHouseModel.js', 'useSurfaceMaterial.js'].map((f) => `scene/${f}`),
 ]
 
@@ -32,6 +35,8 @@ function copy(from, to) {
 }
 
 for (const source of SOURCES) copy(path(`../../agora/src/${source}`), path(`../src/house/${source}`))
+// what a hall's screen shows as the turn goes: the game's, not the archive's
+rmSync(path('../src/house/particles/sides.js'))
 
 const io = new NodeIO()
   .registerExtensions([KHRDracoMeshCompression])
