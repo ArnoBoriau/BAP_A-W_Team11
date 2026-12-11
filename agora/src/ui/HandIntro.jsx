@@ -18,7 +18,8 @@
 // game) except the camera tiles, and takes no input meanwhile. The person
 // leaving stops it; the next one gets it from the start.
 //
-// The hand and its movements: handMotion.js.
+// The hand and its movements: handMotion.js. The look: Figma 815:2147 (the
+// design's backdrop and logo, the title in Michroma, a dash per step under it).
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
@@ -77,7 +78,7 @@ function Sequence({ onDone }) {
         tl.play()
       }
       tl.to(waitTitle, { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' })
-      addSteps(tl, titles, pose)
+      addSteps(tl, titles, pose, self.selector('.hand-intro__dash'))
       tl.to(root.current, { opacity: 0, duration: 0.5, ease: 'power1.in' }, '-=0.1')
     }, root)
     gsap.ticker.add(draw)
@@ -119,6 +120,9 @@ function Sequence({ onDone }) {
 
   return (
     <div ref={root} className="hand-intro" role="status">
+      <p className="pick__logo" aria-hidden="true">
+        agora<span>.</span>
+      </p>
       <canvas ref={canvas} className="hand-intro__hand" aria-hidden="true" />
       <div className="hand-intro__titles">
         <h2 className="hand-intro__title">Raise a hand to step in</h2>
@@ -126,6 +130,11 @@ function Sequence({ onDone }) {
           <h2 key={step.id} className="hand-intro__title">
             {step.title}
           </h2>
+        ))}
+      </div>
+      <div className="hand-intro__dashes" aria-hidden="true">
+        {STEPS.map((step) => (
+          <i key={step.id} className="hand-intro__dash" />
         ))}
       </div>
     </div>

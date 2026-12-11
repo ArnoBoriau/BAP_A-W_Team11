@@ -5,7 +5,8 @@
 //   the other hall plays with the computer → "Someone on the other side builds alone. Step in?" (pulse + ring)
 //   nobody here, the other hall is         → "Someone on the other side is waiting. Step in?" (pulse + ring)
 //   nobody here                            → "Step in, there’s a house to build" (ring)
-//   you're here, the other hall is empty   → "Waiting for someone on the other side" (dots)
+//   you're here, the other hall is empty   → "Waiting for the other hall" + "Another player
+//                                            is needed at the other end of the hall."
 //                                            (the computer joins after a while)
 //   both here (or the computer joined)     → the meeting (Figma 731:16253, 731:16281):
 //                                            both cameras big in the middle (PresenceTile),
@@ -15,22 +16,22 @@
 //                                            fades out and the cameras go back to the corner.
 //                                            (After the gesture intro, if that's playing.)
 //
-// The pulse (from tests/pulse-presence) breathes in the other hall's colour:
-// an invitation to come closer, because someone is waiting on the other side.
-// The ring fills while the camera makes sure you're really there.
-// (P still pretends someone is here, for testing: see App.jsx.)
-// Behind it all, drifting constellations in the mood of the material placed
-// last (Constellation.jsx).
+// The look (Figma, BAP - Design, 731:16125): the agora logo, a scanner target
+// in the middle that breathes (Pulse.jsx), the title big under it in Michroma,
+// one small line. It pulses faster when someone on the other side is waiting
+// (an invitation to step in); a ring round it fills while the camera makes
+// sure you're really there. (P still pretends someone is here, for testing:
+// see App.jsx.)
 
 import { useEffect, useRef, useState } from 'react'
 import { BRIEF_MS } from '../state/GameState'
 import { useShallow } from 'zustand/react/shallow'
 import { useGame } from '../state/store'
 import { COLORS } from '../state/game'
-import { Constellation } from './Constellation'
+import { Pulse } from './Pulse'
 
 export function WaitingScreen() {
-  const { game, player, opponent, link, here, otherHere, computer, replaced, together, meter, meeting } = useGame(useShallow((s) => ({ game: s.game, player: s.player, opponent: s.opponent, link: s.link, here: s.here, otherHere: s.otherHere, computer: s.computer, replaced: s.replaced, together: s.together, meter: s.meter, meeting: s.meeting })))
+  const { player, opponent, link, here, otherHere, computer, replaced, together, meter, meeting } = useGame(useShallow((s) => ({ player: s.player, opponent: s.opponent, link: s.link, here: s.here, otherHere: s.otherHere, computer: s.computer, replaced: s.replaced, together: s.together, meter: s.meter, meeting: s.meeting })))
   // The brief that was on last: it stays while the screen fades out, so the
   // text doesn't jump to "Waiting…" on the way out.
   const live = useGame((s) => s.brief)
@@ -60,6 +61,7 @@ export function WaitingScreen() {
 
   const open = !together || !!live
   let title
+  let line = null
   let showRing = false
   let pulsing = false
 
@@ -78,7 +80,10 @@ export function WaitingScreen() {
   } else if (!here) {
     title = 'Step in, there’s a house to build'
     showRing = true
-  } else title = 'Waiting for someone on the other side'
+  } else {
+    title = 'Waiting for the other hall'
+    line = 'Another player is needed at the other end of the hall.'
+  }
 
   return (
     <div
@@ -91,8 +96,9 @@ export function WaitingScreen() {
       inert={!open}
       role="status"
     >
-      <Constellation active={open} materialId={game.lastMove?.materialId} />
-      <div className="waiting__pulse" />
+      <p className="pick__logo" aria-hidden="true">
+        agora<span>.</span>
+      </p>
       {brief ? (
         <div className="meeting" key={meetings}>
           <h2 className="meeting__title">{title}</h2>
@@ -104,21 +110,13 @@ export function WaitingScreen() {
           </div>
         </div>
       ) : (
-        <div className="waiting__card">
-          {showRing ? (
-            <svg ref={ring} className="waiting__ring" viewBox="0 0 48 48" aria-hidden="true">
-              <circle cx="24" cy="24" r="20" pathLength="1" />
-              <circle cx="24" cy="24" r="20" pathLength="1" />
-            </svg>
-          ) : (
-            <span className="waiting__dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-          )}
-          <h2>{title}</h2>
-        </div>
+        <>
+          <Pulse ref={ring} progress={showRing} />
+          <div className="waiting__text">
+            <h2 className="waiting__title">{title}</h2>
+            {line && <p className="waiting__line">{line}</p>}
+          </div>
+        </>
       )}
     </div>
   )
