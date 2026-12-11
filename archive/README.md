@@ -49,7 +49,8 @@ being built changes along. Only the houses in sight are drawn, so it can get as 
 Left alone for 20 seconds, the street shows itself, like a video of a house for sale: house after
 house, the camera comes up the path, walks in through the front door, through every room downstairs,
 up the stairs, through the bedrooms and back out, with the name of each room as it goes (about 90
-seconds a house). After the last house it fades back to the first. Any touch, scroll or key stops it
+seconds a house). Only that house is there, no street and no neighbours (the street is for finding
+your way); it fades from one house to the next, and after the last one back to the first. Any touch, scroll or key stops it
 (T doesn't, for the QR code). The route is in `src/street/walkthrough.js`, the timings at the top of
 `src/street/Street.jsx`.
 To start it right away (a big screen, or to try it out), add `?tour` to the address:
