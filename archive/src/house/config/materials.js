@@ -30,7 +30,7 @@ import { CATEGORIES } from './categories'
 import { ROWS } from '../data/catalogue'
 import { familySwatch, hasPattern } from '../textures/patterns'
 
-function fromRow(row) {
+export function fromRow(row) {
   const params = row.params ?? {}
   const transmission = params.transmission ?? 0
   // The house stands in a dark room: a near-mirror metal reflects that
@@ -96,7 +96,7 @@ export const BLANK = {
   label: 'Not filled in',
   blank: true,
   pattern: null,
-  swatch: '#e4e0d8', // the plaster (PLASTER_COLOR)
+  swatch: '#d5d2cc', // the plaster (PLASTER_COLOR)
 }
 
 // A surface's material by id; no id (not filled in yet) is BLANK.
