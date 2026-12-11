@@ -211,6 +211,19 @@ https is needed because browsers only allow the camera on https or `localhost`.
 The left panel shows "Over the network" at the bottom, and "Can't reach the server, retrying…" if
 the connection drops. It reconnects on its own.
 
+### The built version (as at the event)
+
+```bash
+npm run build
+npm run serve
+```
+
+`scripts/serve.mjs` serves the build with everything the dev server has (relay, houses,
+materials, database console), on two doors: `http://localhost:4173` for this Mac (no certificate
+warning: `localhost` may use the camera without https) and `https://<ip>:4174` for the other
+computer. Both end up in the same relay. The client never types this: the Agora app does it
+(see [installer/README.md](../installer/README.md)).
+
 ## Waiting for each other (the pulse)
 
 The game plays while **someone stands at each screen** (or the computer fills in, below). Until

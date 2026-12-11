@@ -33,7 +33,8 @@
 // game until both players are.
 
 import { useEffect, useRef } from 'react'
-import { useGame } from '../state/GameState'
+import { useShallow } from 'zustand/react/shallow'
+import { useGame } from '../state/store'
 import { COLORS, hallName, other } from '../state/game'
 import { startTracking } from '../presence/tracking'
 import { createPoseLink } from '../presence/poseLink'
@@ -52,7 +53,7 @@ const myHand = () => (handInput.present && handInput.hand ? handInput.hand.flatM
 const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
-  const { player, computer, otherHere, setSeen, meter, meeting } = useGame()
+  const { player, computer, otherHere, setSeen, meter, meeting } = useGame(useShallow((s) => ({ player: s.player, computer: s.computer, otherHere: s.otherHere, setSeen: s.setSeen, meter: s.meter, meeting: s.meeting })))
   const them = computer ? 'Computer' : hallName(other(player))
   const remoteCanvas = useRef(null)
   const selfCanvas = useRef(null)
@@ -83,7 +84,7 @@ export function PresenceTile() {
         link.send(points, aspect, false, myHand())
         presence.update(points)
         meter.progress = presence.progress()
-        setSeen(presence.state.present) // React skips it when nothing changed
+        setSeen(presence.state.present) // the store skips it when nothing changed
       },
       onImage: (image, aspect) => {
         mine.image = image

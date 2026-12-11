@@ -14,6 +14,7 @@
 
 import { KEYPOINTS } from './tracking'
 import { addGrain } from './grain'
+import { PIXEL_RATIO } from '../pixelRatio'
 
 const MIN_CONF = 0.3
 const FOLLOW = 12 // how fast the drawn figure catches up with the tracked one (1/s)
@@ -267,10 +268,10 @@ function limb(g, a, b, width) {
   g.stroke()
 }
 
-// Keep the canvas sharp on retina screens; returns its 2D context.
+// Size the canvas to its box (at PIXEL_RATIO); returns its 2D context.
 // (Also used by computerFace.js.)
 export function fit(canvas) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const dpr = PIXEL_RATIO
   const w = Math.round(canvas.clientWidth * dpr)
   const h = Math.round(canvas.clientHeight * dpr)
   if (canvas.width !== w || canvas.height !== h) {

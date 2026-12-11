@@ -1,19 +1,19 @@
 // Start page. Pick how the two players are connected:
-//   This Mac      → opens both windows here (split screen), BroadcastChannel
-//   Two MacBooks  → player A here, player B on the other MacBook, WebSocket relay
+//   One computer  → opens both windows here (split screen), BroadcastChannel
+//   Two computers → player A here, player B on the other computer, WebSocket relay
+//                   (choosing it opens the dev server to the Wi-Fi if it isn't yet: relay.js)
 // Either way, add particles screens: one more window each, for hall A or hall B,
 // showing what that player's choices do (as many as there are screens to fill).
 // Restarting the game happens here too, never on a player's screen, and so does
 // deleting every saved house. Below it,
 // dev mode: the house on its own, to test the surfaces (ui/DevScreen.jsx).
+// Typing "dev" here (and only here) opens the database console (ui/DbConsole.jsx).
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { GAME_CHANNEL, PLAYERS, newHouseId, newSeed } from '../state/game'
 import { createTransport } from '../net/transport'
+import { DbConsole } from './DbConsole'
 
-/* global __LAN_ADDRESSES__, __LAN_MODE__ */
-const LAN_ADDRESSES = __LAN_ADDRESSES__
-const LAN_MODE = __LAN_MODE__
 const STORAGE_KEY = 'poc2-room:net'
 
 function savedMode() {
@@ -26,6 +26,8 @@ function savedMode() {
 
 export function Launcher() {
   const [mode, setMode] = useState(savedMode)
+  const [db, setDb] = useState(false)
+  useTyped('dev', () => setDb(true))
 
   const choose = (m) => {
     setMode(m)
@@ -47,10 +49,10 @@ export function Launcher() {
 
       <div className="segmented" role="radiogroup" aria-label="Where are the players?">
         <button type="button" role="radio" aria-checked={mode === 'local'} onClick={() => choose('local')}>
-          This Mac
+          One computer
         </button>
         <button type="button" role="radio" aria-checked={mode === 'network'} onClick={() => choose('network')}>
-          Two MacBooks
+          Two computers
         </button>
       </div>
 
@@ -59,8 +61,26 @@ export function Launcher() {
       <RestartGame mode={mode} />
       <ClearHouses mode={mode} />
       <DevMode />
+      {db && <DbConsole onClose={() => setDb(false)} />}
     </main>
   )
+}
+
+// Calls `then` when `word` is typed, outside a text field.
+function useTyped(word, then) {
+  useEffect(() => {
+    let typed = ''
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.target.closest?.('input, textarea, select')) return
+      typed = (typed + e.key.toLowerCase()).slice(-word.length)
+      if (typed === word) {
+        typed = ''
+        then()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [word, then])
 }
 
 // Restart the game in the player windows: a `reset` on the game channel, with
@@ -102,7 +122,7 @@ function RestartGame({ mode }) {
 // is empty. It can't be undone, so it asks twice; the second time the buttons
 // have swapped places, so clicking on in the same spot cancels.
 const CLEAR_ERRORS = {
-  403: 'Only the Mac that runs the game can do this.',
+  403: 'Only the computer that runs the game can do this.',
   503: 'There are no Supabase keys in agora/.env.local.',
 }
 
@@ -223,20 +243,46 @@ function LocalSetup() {
   )
 }
 
+// Whether the server is open to the Wi-Fi, and where (relay.js, /api/lan).
+// Plain `npm run dev` only listens on this Mac: then it asks the server to
+// open to the Wi-Fi (POST), so "Two computers" works without a restart.
+// null while asking.
+function useLan() {
+  const [lan, setLan] = useState(null)
+  useEffect(() => {
+    let live = true
+    const ask = (method) => fetch('/api/lan', { method }).then((res) => res.json())
+    ask('GET')
+      .then((data) => (!data.lan && data.canOpen ? ask('POST') : data))
+      .then(
+        (data) => live && setLan(data),
+        () => live && setLan({ lan: false, addresses: [], port: null }),
+      )
+    return () => {
+      live = false
+    }
+  }, [])
+  return lan
+}
+
 function NetworkSetup() {
-  if (!LAN_MODE) {
+  const lan = useLan()
+  if (!lan) return <p className="note">Opening to the network…</p>
+  if (!lan.lan) {
     return (
       <div className="steps">
-        <p>The dev server only listens on this Mac right now. Stop it and start it for the network:</p>
+        <p>This server couldn't open to the network on its own. Stop it and start it for the network:</p>
         <pre>npm run dev:lan</pre>
         <p className="note">Then open the https link it prints and come back here.</p>
       </div>
     )
   }
 
-  const port = location.port ? `:${location.port}` : ''
-  const urls = LAN_ADDRESSES.map((ip) => `https://${ip}${port}/?player=B`)
-  const particleUrls = LAN_ADDRESSES.flatMap((ip) =>
+  // The https port: on the computer running it, this page may come through plain
+  // http on another one (scripts/serve.mjs).
+  const port = lan.port ? `:${lan.port}` : ''
+  const urls = lan.addresses.map((ip) => `https://${ip}${port}/?player=B`)
+  const particleUrls = lan.addresses.flatMap((ip) =>
     PLAYERS.map((p) => `https://${ip}${port}/?screen=particles&side=${p}`),
   )
 
@@ -244,24 +290,24 @@ function NetworkSetup() {
     <div className="steps">
       <ol>
         <li>
-          <span>Both MacBooks on the same Wi-Fi.</span>
+          <span>Both computers on the same Wi-Fi.</span>
         </li>
         <li>
-          <span>On this MacBook:</span>
+          <span>On this computer:</span>
           <a className="primary" href="?player=A&net=network">
             Open player A
           </a>
         </li>
         <li>
-          <span>On the other MacBook, open:</span>
+          <span>On the other computer, open:</span>
           {urls.length ? (
             urls.map((url) => <CopyLink key={url} url={url} />)
           ) : (
-            <span className="note">No network found. Is this Mac on Wi-Fi?</span>
+            <span className="note">No network found. Is this computer on Wi-Fi?</span>
           )}
         </li>
         <li>
-          <span>Particles screens, as many as you like: on this MacBook,</span>
+          <span>Particles screens, as many as you like: on this computer,</span>
           <ParticleButtons net="network" />
           {particleUrls.length > 0 && <span className="note">or on any other computer, open:</span>}
           {particleUrls.map((url) => (

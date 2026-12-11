@@ -17,14 +17,15 @@
 
 import { MATERIALS_BY_ID } from '../config/materials'
 import { SURFACES_BY_ID } from '../config/room'
-import { useGame } from '../state/GameState'
+import { useShallow } from 'zustand/react/shallow'
+import { useGame } from '../state/store'
 import { PICKS } from '../state/game'
 import { swatchStyle } from './swatch'
 import { REVEAL_MS } from './useInterlude'
 import { Constellation } from './Constellation'
 
 export function Interlude({ step }) {
-  const { game, role, computer } = useGame()
+  const { game, role, computer } = useGame(useShallow((s) => ({ game: s.game, role: s.role, computer: s.computer })))
   if (!step) return null
   const next = role === 'placer' ? 'Now you place what they send' : `Now you choose ${PICKS === 1 ? '' : 'materials '}for the other side`
 

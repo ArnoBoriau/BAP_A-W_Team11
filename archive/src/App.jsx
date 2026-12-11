@@ -56,9 +56,10 @@ export default function App() {
     if (number) place.number = number
   }, [number])
 
+  const shown = houses?.find((h) => h.number === number)?.shown
   useEffect(() => {
-    document.title = number ? `House ${number}, agora.` : 'agora. The archive'
-  }, [number])
+    document.title = shown ? `House ${shown}, agora.` : 'agora. The archive'
+  }, [shown])
 
   if (failed) return <Message title="The houses can't be reached right now." retry />
   if (!houses) return null // the loading screen is still there

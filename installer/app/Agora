@@ -1,0 +1,66 @@
+#!/bin/bash
+# What runs when the Agora app is opened (Agora.app/Contents/MacOS/Agora).
+# Only the part that can't be done in Node.js: making sure Node.js is there.
+# The rest (checking, installing, building, starting) is starter/starter.mjs,
+# with a page in the browser that shows every step.
+#
+# Node.js comes from nodejs.org, the latest of version NODE_MAJOR, checked
+# against its published checksum, into ~/Library/Application Support/Agora/node.
+# No admin password, nothing installed system-wide.
+
+set -u
+NODE_MAJOR=24
+STATUS_URL="http://localhost:4170"
+
+CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"
+RES="$CONTENTS/Resources"
+SUPPORT="$HOME/Library/Application Support/Agora"
+mkdir -p "$SUPPORT/logs"
+exec >>"$SUPPORT/logs/launcher.log" 2>&1
+echo "=== $(date '+%Y-%m-%d %H:%M:%S') opened from $CONTENTS"
+
+note() { osascript -e "display notification \"$1\" with title \"Agora\"" >/dev/null 2>&1; }
+fail() {
+  echo "failed: $1"
+  osascript -e "display alert \"Agora can’t start\" message \"$1\" as critical" >/dev/null 2>&1
+  exit 1
+}
+
+# Already running: just show it.
+if curl -fs --max-time 1 "$STATUS_URL/status" >/dev/null; then
+  open "$STATUS_URL"
+  exit 0
+fi
+
+# Node.js new enough for Vite: 20.19+ or 22.12+.
+node_ok() {
+  [ -x "$1" ] && "$1" -e '
+    const [a, b] = process.versions.node.split(".").map(Number)
+    process.exit(a >= 23 || (a === 22 && b >= 12) || (a === 20 && b >= 19) ? 0 : 1)' 2>/dev/null
+}
+
+NODE="$SUPPORT/node/bin/node"
+if ! node_ok "$NODE"; then
+  if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ]; then arch=arm64; else arch=x64; fi
+  note "First start: downloading Node.js (about 50 MB). A page opens when it’s done."
+  base="https://nodejs.org/dist/latest-v$NODE_MAJOR.x"
+  sums="$(curl -fsSL --max-time 30 "$base/SHASUMS256.txt")" ||
+    fail "Agora needs the internet the first time it starts, to download what it runs on. Connect to the internet and open Agora again."
+  file="$(printf '%s\n' "$sums" | awk '{print $2}' | grep -E "^node-v[0-9.]+-darwin-$arch\.tar\.gz$" | head -n 1)"
+  sum="$(printf '%s\n' "$sums" | awk -v f="$file" '$2 == f {print $1}')"
+  [ -n "$file" ] && [ -n "$sum" ] || fail "Couldn’t find Node.js for this Mac ($arch) on nodejs.org. Try again later."
+  tmp="$(mktemp -d)"
+  echo "downloading $file"
+  curl -fsSL --retry 3 "$base/$file" -o "$tmp/node.tar.gz" ||
+    fail "Downloading Node.js stopped halfway. Check the internet connection and open Agora again."
+  echo "$sum  $tmp/node.tar.gz" | shasum -a 256 -c - >/dev/null ||
+    fail "The Node.js download was damaged. Open Agora again to download it once more."
+  tar -xzf "$tmp/node.tar.gz" -C "$tmp" || fail "Couldn’t unpack Node.js. Is the disk full?"
+  rm -rf "$SUPPORT/node"
+  mv "$tmp/${file%.tar.gz}" "$SUPPORT/node"
+  rm -rf "$tmp"
+  node_ok "$NODE" || fail "Node.js was downloaded but doesn’t run on this Mac."
+fi
+
+echo "node $("$NODE" -v), handing over to the starter"
+exec "$NODE" "$RES/starter/starter.mjs" "$RES" "$SUPPORT"

@@ -9,6 +9,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "serve": "node scripts/serve.mjs",
     "house": "node scripts/house-manifest.mjs",
     "materials:push": "node --env-file=.env.local scripts/materials.mjs push",
     "materials:pull": "node --env-file=.env.local scripts/materials.mjs pull",
@@ -29,7 +30,8 @@
     "ml5": "^1.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

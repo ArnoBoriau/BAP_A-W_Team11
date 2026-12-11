@@ -1,0 +1,10 @@
+<!-- The Agora app's icon (make-app.sh turns it into AppIcon.icns): the black
+     box with the house from the floor buttons (agora/src/ui/FloorButtons.jsx). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#0e1111"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="none" stroke="#0072b6" stroke-width="10"/>
+  <g transform="translate(240 230) scale(22.6)" fill="none" stroke="#9ec5ff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 11.5 12 3l10 8.5M4.5 9.5V21h5.5v-6.5h4V21h5.5V9.5M16.5 5.5V3h2.5v4.6"/>
+  </g>
+  <rect x="100" y="760" width="824" height="6" fill="#0072b6" opacity="0.6"/>
+</svg>

@@ -2,6 +2,9 @@
 // (house/scene/Room.jsx), but there are many, so it's drawn in fewer pieces: one
 // mesh per material for the building. Furniture is most of the model, so every
 // house shares that. Nothing folds and nothing is picked.
+//   open   the doors are left out: the camera walks through the house (the
+//          tour, street/walkthrough.js)
+//   step   the house after its first `step` moves (default: all of them)
 
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -16,16 +19,18 @@ import { getPatternTexture } from '../house/textures/patterns'
 
 // Doors, curtains, stairs, railings. (By name: the model has more in it than the house.)
 const SCENERY_NAMES = new Set([...SCENERY.map((s) => s.name), ...SURFACES.flatMap((s) => s.parts.flatMap((p) => p.attached))])
+// A door's leaf, handle and hinges, not its frame: open for the walkthrough.
+const DOOR = /^Door_(?!.*_Frame_)/
 const PLASTER = createPlasterMaterial()
 const MIRROR_WAIT = 30 // frames, for the house around it and the light to be there
 const BURIED = -9 // metres: a new house starts below the ground
 const risen = new Set() // the numbers that did: only once, not every time you walk past
 const RISE = 1.1 // higher = it rises faster
 
-export function StreetHouse({ house, rising, ...groupProps }) {
+export function StreetHouse({ house, rising, open = false, step = house.moves.length, ...groupProps }) {
   const model = useHouseModel()
-  const scenery = sceneryOf(model)
-  const meshes = useMemo(() => build(house, model), [house, model])
+  const scenery = sceneryOf(model, open)
+  const meshes = useMemo(() => build(house, model, step), [house, model, step])
   useEffect(() => () => meshes.forEach((m) => m.own && m.geometry.dispose()), [meshes])
 
   // A new house comes up out of the ground.
@@ -62,8 +67,8 @@ const merge = (geometries) => mergeGeometries(geometries.map((g) => (g.index ? g
 
 const isMirror = (definition) => !!definition.row?.params?.mirror
 
-function build(house, model) {
-  const { config, glazing } = houseAt(house, house.moves.length)
+function build(house, model, step) {
+  const { config, glazing } = houseAt(house, step)
   const meshes = []
   const byMaterial = new Map()
   for (const surface of SURFACES) {
@@ -139,11 +144,11 @@ function inFrontOf(surface, geometry) {
 
 // The same in every house.
 const sceneries = new WeakMap()
-function sceneryOf(model) {
-  if (!sceneries.has(model)) {
-    sceneries.set(model, merge([...SCENERY_NAMES].filter((name) => model.has(name)).map((name) => model.get(name))))
-  }
-  return sceneries.get(model)
+function sceneryOf(model, open) {
+  if (!sceneries.has(model)) sceneries.set(model, {})
+  const cache = sceneries.get(model)
+  cache[open] ??= merge([...SCENERY_NAMES].filter((name) => model.has(name) && !(open && DOOR.test(name))).map((name) => model.get(name)))
+  return cache[open]
 }
 
 const materials = new Map()
