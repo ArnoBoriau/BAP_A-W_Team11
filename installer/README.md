@@ -76,7 +76,8 @@ One computer runs the app. Its own player opens on `http://localhost:4173`: `loc
 the camera without https, so no warning. The second computer opens the https link from the page
 (`/?player=B`); Chrome warns once about the self-signed certificate (Advanced → Proceed).
 `serve.mjs` passes the localhost door through to the https server, sockets too, so both players
-meet in the same relay.
+meet in the same relay. A wrong port typed on the second computer (`<ip>:4173`, or `<ip>:5173` from
+`npm run dev`) lands on the right link too, instead of "refused to connect".
 
 The two can be any mix of Mac and Windows: the second one only opens a link in Chrome.
 
