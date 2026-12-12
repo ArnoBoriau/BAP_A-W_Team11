@@ -244,8 +244,8 @@ function LocalSetup() {
 }
 
 // Whether the server is open to the Wi-Fi, and where (relay.js, /api/lan).
-// Plain `npm run dev` only listens on this Mac: then it asks the server to
-// open to the Wi-Fi (POST), so "Two computers" works without a restart.
+// Plain `npm run dev` opens to the Wi-Fi when it starts; if that failed, this
+// asks it to try again (POST), so "Two computers" works without a restart.
 // null while asking.
 function useLan() {
   const [lan, setLan] = useState(null)
