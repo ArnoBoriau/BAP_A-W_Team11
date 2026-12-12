@@ -1225,18 +1225,20 @@ kbd {
 
 /* The particles behind the waiting scenes (ui/ParticleBackdrop.jsx).
    Background only: around the text in the middle they all but fade away, and
-   they come up to full strength towards the edges. */
+   they come up towards the edges, but never past a soft glow: they set the
+   mood and must not pull the eye from the scene in front of them. */
 .particle-backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+  opacity: 0.35;
   --calm: radial-gradient(
     ellipse 46% 40% at 50% 50%,
-    rgba(0, 0, 0, 0.12) 0%,
-    rgba(0, 0, 0, 0.12) 45%,
-    rgba(0, 0, 0, 0.6) 75%,
+    rgba(0, 0, 0, 0.05) 0%,
+    rgba(0, 0, 0, 0.05) 50%,
+    rgba(0, 0, 0, 0.5) 80%,
     #000 100%
   );
   -webkit-mask-image: var(--calm);
@@ -1998,7 +2000,9 @@ kbd {
   position: absolute;
   left: 50%;
   top: 58.875rem;
-  transform: translateX(-50%);
+  /* translate, not transform: a pinch's scale (button[data-hand-press]) would
+     replace a transform and throw the button half its width to the side. */
+  translate: -50% 0;
 }
 
 /* --- v3: particles screens -------------------------------------------------- */
