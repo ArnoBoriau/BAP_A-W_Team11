@@ -10,7 +10,7 @@ First time: `npm install`
 
 ## Two MacBooks
 
-`npm run dev:lan` on MacBook 1 → open `https://localhost:5173` → **Two MacBooks** → **Open player A**.
+`npm run dev` on MacBook 1 → open `http://localhost:5173` → **Two MacBooks** → **Open player A**.
 Open the link the launcher shows on MacBook 2.
 
 Both screens wait until both players stand in front of them (close, facing the screen, still for a
