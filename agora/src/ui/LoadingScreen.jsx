@@ -1,7 +1,7 @@
 // While the screen gets ready (the camera, ml5's body tracking, the hand
-// tracker, the house model): the app's black background and a thin bar, as
-// in the design ("Progress bar", BAP - Design, frame 660:4802): a white track,
-// filling in light blue, "Loading" and the three dots under it.
+// tracker, the house model): the app's black background, the logo, and the
+// meeting's thin bar (Figma 731:16253) filling in light blue, "Loading" and
+// the three dots under it.
 // None of these say how far along they are, so each step is a share of the
 // bar, and the fill creeps on inside the step it's in so it never looks stuck.
 // Once everything is in, the bar fills up and the screen fades away.
@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
 import { handInput } from '../hands/handTracker'
 import { loading } from '../state/loading'
+import { Logo } from './Logo'
 
 const HANDS_GRACE_MS = 4000 // hand tracking that never starts doesn't hold things up
 const DONE_HOLD_MS = 350 // the full bar stays a moment before fading
@@ -52,6 +53,7 @@ export function LoadingScreen() {
   if (state === 'gone') return null
   return (
     <div className="loading" data-leaving={state === 'leaving'} onTransitionEnd={() => state === 'leaving' && setState('gone')} role="status">
+      <Logo />
       <div className="loading__bar" ref={fill}>
         <span />
       </div>

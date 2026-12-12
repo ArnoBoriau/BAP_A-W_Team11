@@ -77,7 +77,8 @@ One computer runs the app. Its own player opens on `http://localhost:4173`: `loc
 the camera without https, so no warning. The second computer opens the https link from the page
 (`/?player=B`); Chrome warns once about the self-signed certificate (Advanced → Proceed).
 `serve.mjs` passes the localhost door through to the https server, sockets too, so both players
-meet in the same relay.
+meet in the same relay. A wrong port typed on the second computer (`<ip>:4173`, or `<ip>:5173` from
+`npm run dev`) lands on the right link too, instead of "refused to connect".
 
 The two can be any mix of Mac and Windows: the second one only opens a link in Chrome.
 
@@ -123,9 +124,11 @@ On this Mac, with an empty home folder (no Node.js, no npm cache): first start, 
 unpacks, keeps the modules, rebuilds. Killed hard and started again: the leftover server is
 stopped. Repair: modules and build again. A player on `ws://localhost:4173` and one on
 `wss://<ip>:4174` exchange messages through the relay. Not tested: the Gatekeeper prompt on a
-Mac that downloaded the zip, and a second physical Mac.
+Mac that downloaded the zip.
 
-**Windows: not tested on a real PC yet.** Written to the same plan as the Mac launcher and
-checked on the Mac where possible (the starter still runs the Mac start and update, the
-`netstat` reading on English and Dutch output). Before sending it to a client who uses Windows,
-run it once on a Windows PC: first start, second start, Stop, and the second computer joining.
+Two computers (12 Dec 2026, version `2026.12.12-9bccc31`): the app on a Mac Studio, a MacBook Air
+joining over the Wi-Fi as player B. Works. If the second computer's Chrome says
+`ERR_ADDRESS_UNREACHABLE` while Safari opens the link, macOS is blocking that Chrome from the
+local network even when System Settings says it's allowed: reinstalling Chrome fixes it.
+
+**Windows: tested on a real PC** (12 Dec 2026, version `2026.12.12-9bccc31`): works.

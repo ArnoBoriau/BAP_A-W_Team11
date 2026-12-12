@@ -12,9 +12,10 @@
 //   Floor_Living             a room's floor: the rooms of the house
 //   Wall_Living_West         a room's wall: only its inside face (one-sided),
 //   Wall_KidsRoom_South_2    numbered when a room has more on one side
-//   Facade_West_Ground_2     the outside of a wall: each flat stretch of the
-//                            outside its own (per side and storey, numbered
-//                            north to south, west to east)
+//   Facade_West_Ground       the outside of a wall: one per side and storey
+//                            (an older export split them into flat stretches,
+//                            Facade_West_Ground_2: numbered north to south,
+//                            west to east; both still work)
 //   Glass_Living_West_1      a window (Window_Living_West_1 is its frame,
 //                            which goes with the room's wall)
 //   WallCore_Ground          the tops of a storey's walls (scenery)

@@ -96,7 +96,7 @@ export const BLANK = {
   label: 'Not filled in',
   blank: true,
   pattern: null,
-  swatch: '#e4e0d8', // the plaster (PLASTER_COLOR)
+  swatch: '#d5d2cc', // the plaster (PLASTER_COLOR)
 }
 
 // A surface's material by id; no id (not filled in yet) is BLANK.

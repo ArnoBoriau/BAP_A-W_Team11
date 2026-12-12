@@ -5,8 +5,11 @@
 // you're at the end of the street, you walk along to it.
 // Left alone for a while, the street shows itself: house after house, the
 // camera walks in through the front door, through every room and back out, as
-// in a video of a house for sale (walkthrough.js). Any touch, scroll or key and
-// you're walking yourself again.
+// in a video of a house for sale (walkthrough.js). Only that house is there: no
+// street, no neighbours. From one house to the next the pixels of the game's
+// particles screens take the house away and bring in the next one, with the
+// material laser (Between.jsx). The street is for finding your
+// way. Any touch, scroll or key and you're walking yourself again.
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
@@ -19,6 +22,7 @@ import { FOOTPRINT } from '../house/config/room'
 import { Reflections } from '../scene/HouseScene'
 import { Opened } from '../scene/Opened'
 import { FAR_PAVEMENT_Z, IN_SIGHT, LOT, PAVEMENT, PLOT, ROAD, houseX, place, viewFrom } from './layout'
+import { Between } from './Between'
 import { StreetHouse } from './StreetHouse'
 import { WALK_SECONDS, walkAt } from './walkthrough'
 
@@ -36,12 +40,9 @@ const IDLE_MS = 20000 // left alone this long, it starts
 // ?tour in the address (localhost:5173/?tour#/): it starts after a second, and
 // also where motion is reduced. For the big screen, and to try it out.
 const FORCED = new URLSearchParams(location.search).has('tour')
-const TOUR_GLIDE = 1.4 // slower than walking yourself
-const ARRIVE_MS = 1500 // the camera getting to the house, before it walks in
-const PAUSE_MS = 2500 // back out on the street, before the next house
+const HOLD_MS = 400 // the walk over, before the pixels take the house
 const LENS = { street: 35, inside: 62 } // field of view, degrees: wider in the rooms
-const EASE_IN = 0.7 // higher = it goes from the street view to the walk (and back) faster
-const CUT_MS = 500 // the end of the street: fade out, back to the first house
+const EASE_IN = 0.7 // higher = it goes from the walk back to the street view faster
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const visit = (house) => (location.hash = `#/${house.number}`)
@@ -85,40 +86,50 @@ export function Street({ houses }) {
     place.number = houses[focus].number
   }, [houses, focus])
 
-  // The tour: in through the front door of the house you're at, through it and
-  // out, then on to the next one. `room`: the room the camera is in.
+  // The tour: the pixels take the street away, and there's only the house
+  // you're at; in through its front door, through it and out, pixels, the next
+  // house (after the last, the first). `inside`: the tour is in a house, the
+  // street is gone. `cut`: between two houses. `room`: the room the camera is in.
   const touring = useIdle(FORCED ? 1000 : IDLE_MS) && (FORCED || !still.matches)
   const [inside, setInside] = useState(false)
   const [room, setRoom] = useState(null)
   const [cut, setCut] = useState(false)
+  const [between, setBetween] = useState({ run: 0 }) // { run, from, to }: the transition, and the houses either side of it
+  const tour = useRef(null) // { show(index) }: the house behind the pixels
+  const now = useRef(null) // the tour goes on when the street grows
   useEffect(() => {
-    walk.current.glide = touring ? TOUR_GLIDE : GLIDE
+    now.current = { focus, last, walkTo }
+  })
+  useEffect(() => {
     if (!touring) return
     let timer
-    const later = (fn, ms) => (timer = setTimeout(fn, ms))
-    const onward = () => {
-      walk.current.inside = null
-      setInside(false)
-      if (focus < last) return walkTo(houseX(focus + 1))
+    const pass = (from, to) => {
+      setBetween((b) => ({ run: b.run + 1, from, to }))
       setCut(true)
-      later(() => {
-        walk.current.jumps = (walk.current.jumps ?? 0) + 1 // no gliding past every house
-        walkTo(0)
-        setCut(false)
-      }, CUT_MS)
     }
-    later(() => {
-      walk.current.inside = houseX(focus)
-      setInside(true)
-      later(onward, WALK_SECONDS * 1000 + PAUSE_MS)
-    }, ARRIVE_MS)
+    // Behind the pixels: the next house, from the start of the walk.
+    tour.current = {
+      show: (index) => {
+        walk.current.jumps = (walk.current.jumps ?? 0) + 1 // straight there
+        now.current.walkTo(houseX(index))
+        walk.current.inside = houseX(index)
+        setInside(true)
+        timer = setTimeout(() => {
+          const { focus, last } = now.current
+          pass(focus, focus < last ? focus + 1 : 0)
+        }, WALK_SECONDS * 1000 + HOLD_MS)
+      },
+    }
+    timer = setTimeout(() => pass(null, now.current.focus), 0)
     return () => {
       clearTimeout(timer)
+      tour.current = null
       walk.current.inside = null
       setInside(false)
       setCut(false)
+      setBetween({ run: 0 })
     }
-  }, [touring, focus, last, houses, walkTo])
+  }, [touring])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -172,7 +183,9 @@ export function Street({ houses }) {
   }
 
   const house = houses[focus]
-  const first = Math.max(0, focus - IN_SIGHT.before)
+  // In the tour, only the house it's walking through.
+  const first = inside ? focus : Math.max(0, focus - IN_SIGHT.before)
+  const after = inside ? 0 : IN_SIGHT.after
   return (
     <main className="street" data-touring={touring} data-inside={inside} data-cut={cut}>
       <div className="street__stage" ref={stage} {...dragging}>
@@ -187,9 +200,9 @@ export function Street({ houses }) {
           <color attach="background" args={[BACKGROUND]} />
           <fog attach="fog" args={[BACKGROUND, 60, 140]} />
           <Walker walk={walk} onRoom={setRoom} />
-          <Ground x={houseX(focus)} />
+          {!inside && <Ground x={houseX(focus)} />}
           <Reflections />
-          {houses.slice(first, focus + IN_SIGHT.after + 1).map((h, i) => (
+          {houses.slice(first, focus + after + 1).map((h, i) => (
             <Plot
               key={h.number}
               x={houseX(first + i)}
@@ -205,7 +218,7 @@ export function Street({ houses }) {
               </Suspense>
             </Plot>
           ))}
-          <Plot key="next" x={houseX(houses.length)} empty />
+          {!inside && <Plot key="next" x={houseX(houses.length)} empty />}
         </Canvas>
       </div>
 
@@ -216,6 +229,16 @@ export function Street({ houses }) {
           Touch, scroll or press a key to walk the street yourself
         </p>
       </header>
+
+      {touring && (
+        <Between
+          run={between.run}
+          from={houses[between.from]}
+          to={houses[between.to]}
+          onCovered={() => tour.current?.show(between.to)}
+          onDone={() => setCut(false)}
+        />
+      )}
 
       <p className="street__room" data-shown={inside && !!room} aria-hidden="true">
         {room}
@@ -248,10 +271,12 @@ function Walker({ walk, onRoom }) {
   const jumped = useRef(0)
   // Walking through a house (the tour): how much (0 the street view, 1 the
   // walk), which house, since when, what it's looking at, the room it's in.
+  // A jump (a fade to another house) starts the walk there over, at once.
   const tour = useRef({ share: 0, x: 0, since: 0, on: false, look: null, room: null })
   useFrame(({ camera, size, clock }, delta) => {
     const { to, glide = GLIDE, jumps = 0, inside = null } = walk.current
-    const jump = at.current === null || still.matches || jumped.current !== jumps
+    const cut = jumped.current !== jumps
+    const jump = at.current === null || still.matches || cut
     jumped.current = jumps
     at.current = jump ? to : THREE.MathUtils.damp(at.current, to, glide, delta)
     const x = at.current
@@ -259,9 +284,10 @@ function Walker({ walk, onRoom }) {
 
     const w = tour.current
     const now = clock.elapsedTime
-    if (inside !== null && (!w.on || w.x !== inside)) Object.assign(w, { on: true, x: inside, since: now })
     if (inside === null) w.on = false
-    w.share = jump && !w.on ? 0 : THREE.MathUtils.damp(w.share, w.on ? 1 : 0, EASE_IN, delta)
+    else if (!w.on || w.x !== inside || cut) Object.assign(w, { on: true, x: inside, since: now })
+    w.share = jump ? (w.on ? 1 : 0) : THREE.MathUtils.damp(w.share, w.on ? 1 : 0, EASE_IN, delta)
+    if (cut) w.look = null
     let fov = LENS.street
     let room = null
     if (w.share > 0.001) {

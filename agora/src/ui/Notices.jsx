@@ -1,7 +1,7 @@
 // Short messages in the middle of the screen that don't stop the game:
 //
-//   the other hall left            → "The other side stepped away. The computer steps in"
-//   someone stepped up over there  → "Someone stepped in on the other side"
+//   the other hall left            → "The other hall stepped away. The computer steps in"
+//   someone stepped up over there  → "Someone joined in the other hall"
 //   the materials arrived (placer) → "Material received" (MaterialLaser.jsx)
 //   you sent yours (giver)         → "Material sent", the same backwards
 // Just the one line, except for the material.
@@ -21,8 +21,8 @@ export function Notices({ placing }) {
   const leaving = useMoment(sent, game.sentAt, LASER.out.total)
 
   let title
-  if (notice === 'left') title = 'The other side stepped away. The computer steps in'
-  else if (notice === 'joined') title = 'Someone stepped in on the other side'
+  if (notice === 'left') title = 'The other hall stepped away. The computer steps in'
+  else if (notice === 'joined') title = 'Someone joined in the other hall'
   else if (arriving) return <MaterialLaser key={`in${game.round}`} mode="in" startedAt={arriving} materialIds={game.materialIds} round={game.round} />
   else if (leaving) return <MaterialLaser key={`out${game.round}`} mode="out" startedAt={leaving} materialIds={game.materialIds} round={game.round} />
   else return null

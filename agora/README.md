@@ -194,22 +194,29 @@ Put them side by side or drag each to its own screen, and press `F` for fullscre
 On MacBook 1 (the one running the code):
 
 ```bash
-npm run dev:lan
+npm run dev
 ```
+
+It opens to the Wi-Fi on its own: next to `http://localhost:5173` for this Mac, it prints
+`[relay] open to the Wi-Fi: https://<ip>:5173` for the others (`relay.js`), the same link as with
+`npm run dev:lan`. `https://<ip>:5273` works too, as a spare.
 
 1. Put both MacBooks on the same Wi-Fi. School or guest networks sometimes block devices from
    seeing each other; a phone hotspot always works.
-2. On MacBook 1, open the printed `https://localhost:5173`, pick **Two MacBooks** and click
+2. On MacBook 1, open the printed `http://localhost:5173`, pick **Two MacBooks** and click
    **Open player A**.
 3. On MacBook 2, open the link the launcher shows (`https://<ip-of-macbook-1>:5173/?player=B`).
    Nothing to install there; it's just a browser.
 
-Both browsers warn that the connection isn't private. That's the self-signed certificate for
+MacBook 2's browser warns that the connection isn't private. That's the self-signed certificate for
 testing: choose *Advanced → Proceed* (Chrome) or *Show details → visit this website* (Safari).
 https is needed because browsers only allow the camera on https or `localhost`.
 
 The left panel shows "Over the network" at the bottom, and "Can't reach the server, retrying…" if
 the connection drops. It reconnects on its own.
+
+`npm run dev:lan` still works too: the whole dev server on https, also on this Mac
+(`https://localhost:5173`, and `https://<ip>:5173` for the others).
 
 ### The built version (as at the event)
 
@@ -223,6 +230,11 @@ materials, database console), on two doors: `http://localhost:4173` for this Mac
 warning: `localhost` may use the camera without https) and `https://<ip>:4174` for the other
 computer. Both end up in the same relay. The client never types this: the Agora app does it
 (see [installer/README.md](../installer/README.md)).
+
+The other computer may still type a wrong port: `<ip>:4173` (this Mac's) or `<ip>:5173` (the dev
+server's). On the Wi-Fi address those answer too: plain http is redirected to `https://<ip>:4174`,
+https is passed straight to it. When the dev server runs at the same time, whichever starts first
+gets `<ip>:5173`.
 
 ## Waiting for each other (the pulse)
 

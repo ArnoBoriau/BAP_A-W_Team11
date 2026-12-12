@@ -15,7 +15,8 @@ html {
   --edge-y: 3rem;
   /* A@W's black box with our concept's palette (same tokens as BAP11_blog):
      near-black, off-white text, thin rules, and one blue for what needs attention.
-     Square shapes, uppercase Poppins for titles and labels, Manrope for text. */
+     The type is the designers' (Figma, BAP - Design): Michroma for titles, in
+     normal case; JetBrains Mono for everything else. */
   color-scheme: dark;
 
   --bg: #0e1111;
@@ -33,8 +34,8 @@ html {
   --ink: #0e1111;
   --radius: 0;
 
-  --font-display: 'Poppins', system-ui, sans-serif;
-  --font-text: 'Manrope', system-ui, sans-serif;
+  --font-display: 'Michroma', system-ui, sans-serif;
+  --font-text: 'JetBrains Mono', ui-monospace, monospace;
 
   color: var(--text);
   background: var(--bg);
@@ -47,7 +48,7 @@ body {
   font: 0.875rem/1.5 var(--font-text);
 }
 
-/* Titles and labels: uppercase Poppins, as on the A@W pages. */
+/* Titles: Michroma. */
 h1,
 h2 {
   font-family: var(--font-display);
@@ -76,6 +77,15 @@ button {
   font-family: var(--font-display);
 }
 
+/* The setup screens (the launcher, the particles screens' caption) aren't
+   seen by visitors: they keep the A@W page look. */
+.launcher,
+.particles {
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-text: 'Manrope', system-ui, sans-serif;
+  font-family: var(--font-text);
+}
+
 .app {
   position: relative;
   height: 100%;
@@ -101,6 +111,19 @@ button {
   background: linear-gradient(90deg, rgba(158, 197, 255, 0.85) 0.4375rem, transparent 0) 0 0 / var(--step) 100% repeat-x;
 }
 
+/* The house is light and the HUD is made for the design's dark scene: the
+   screen's edges darken, where the HUD sits, and the middle stays clear. */
+.place__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgba(14, 17, 17, 0.85), rgba(14, 17, 17, 0) 18rem),
+    linear-gradient(90deg, rgba(14, 17, 17, 0.8), rgba(14, 17, 17, 0) 24rem),
+    linear-gradient(270deg, rgba(14, 17, 17, 0.8), rgba(14, 17, 17, 0) 26rem),
+    linear-gradient(180deg, rgba(14, 17, 17, 0.7), rgba(14, 17, 17, 0) 10rem);
+}
+
 /* Bottom left: the title (Figma 788:1206), a dashed rule over it, a ruler
    and a code under it. */
 .place__head {
@@ -121,7 +144,7 @@ button {
   max-width: 52rem;
   white-space: pre-line; /* "Where will you / place it?": the break is in the text, as in the design */
   margin: 0;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 3.75rem;
   font-weight: 400;
   letter-spacing: -0.05em;
@@ -134,7 +157,7 @@ button {
   gap: 1.5625rem;
   margin-top: 0.6875rem;
   color: #8798ad;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 0.5rem;
   letter-spacing: 0.12em;
 }
@@ -163,22 +186,44 @@ button {
   gap: 1rem;
 }
 
-/* A material that arrived (Figma 610:7850): a rounded card, the texture big,
-   its name and a small line under it. The one you place is outlined in
-   agora. blue. */
+/* A material that arrived (Figma 731:14828): the HUD's dark card with cut
+   corners, the texture big, its name and a small line under it. A thin light
+   edge (::before) round the dark (::after); the one you place gets the
+   agora. blue edge, like the picker's chosen card. */
 .place__card {
+  --cut: 1.5rem;
+  --edge: rgba(255, 255, 255, 0.16);
+  position: relative;
+  isolation: isolate;
   width: 14.125rem;
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
   padding: 1.25rem 1.1875rem; /* a 188 × 149 px texture in a 226 px card */
-  background: rgba(59, 59, 59, 0.4);
-  backdrop-filter: blur(0.75rem);
-  border: 2px solid transparent;
-  border-radius: 1.25rem;
+  border: none;
+  background: none;
   color: #ffffff;
   font-family: var(--font-text);
   text-align: left;
+}
+
+.place__card::before,
+.place__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+.place__card::before {
+  background: var(--edge);
+}
+
+.place__card::after {
+  --cut: 1.4375rem; /* the same cut, 1 px in */
+  inset: 1px;
+  background: rgba(7, 10, 12, 0.92);
 }
 
 button.place__card {
@@ -186,13 +231,16 @@ button.place__card {
 }
 
 .place__card[data-chosen='true'] {
-  border-color: var(--accent);
-  box-shadow: -0.25rem 0.25rem 1.25rem rgba(34, 148, 217, 0.2);
+  --edge: linear-gradient(rgba(158, 197, 255, 0.8), rgba(158, 197, 255, 0.8)), #0072b6;
+}
+
+.place__card[data-chosen='true']::after {
+  inset: 2px;
 }
 
 .place__swatch {
   height: 9.3125rem;
-  border-radius: 0.9375rem;
+  clip-path: polygon(0.75rem 0, 100% 0, 100% calc(100% - 0.75rem), calc(100% - 0.75rem) 100%, 0 100%, 0 0.75rem);
 }
 
 .place__text {
@@ -205,10 +253,11 @@ button.place__card {
   overflow-wrap: anywhere;
   font-size: 1.25rem;
   font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .place__note {
-  color: #d2d2d2;
+  color: #8798ad;
   font-size: 0.875rem;
 }
 
@@ -261,7 +310,7 @@ button.place__card {
   gap: 0.75rem;
   padding: 1.5625rem 1.875rem;
   background: center / 100% 100% no-repeat;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 1.5625rem;
   font-weight: 700;
   letter-spacing: -0.05em;
@@ -400,7 +449,7 @@ button.place__card {
   top: -2.05rem;
   left: -0.875rem;
   color: #8798ad;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 0.5rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -495,7 +544,7 @@ button.place__card {
     0 0.0625rem 0 var(--edge),
     0 -0.0625rem 0 var(--edge),
     0 0.0625rem 0.375rem rgba(14, 17, 17, 0.5);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 1.40625rem;
   line-height: normal;
   white-space: nowrap;
@@ -527,7 +576,7 @@ button.place__card {
   bottom: 2.5938rem;
   width: 21.1875rem;
   color: #ffffff;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -641,7 +690,7 @@ button.place__card {
   letter-spacing: 0.1em;
 }
 
-/* In the giver's picker (GiveScreen.jsx): in the row under the cards, not over it. */
+/* Controls' "picker" variant: in a row, not over the screen (not used now). */
 .controls--inline {
   position: static;
   flex: none;
@@ -810,7 +859,7 @@ a:focus-visible {
   border-radius: 0.5rem;
   background: rgba(0, 0, 0, 0.5);
   color: #ffffff;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 1rem;
   font-weight: 500;
   white-space: nowrap;
@@ -901,7 +950,7 @@ a:focus-visible {
   bottom: calc(100% + 0.5rem);
   left: 0.75rem;
   color: #8798ad;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 0.5rem;
   letter-spacing: 0.12em;
   line-height: 1;
@@ -1152,7 +1201,13 @@ kbd {
   place-items: center;
   padding: 1rem;
   overflow: hidden;
-  background: var(--bg); /* the plain black of the app: nothing of it shows through */
+  /* The design's backdrop (Figma 731:16125): a soft blue glow in the
+     middle, fine scanlines and dots, on the app's own black (nothing of the
+     room shows through). */
+  background:
+    url('./assets/hud/waiting/glow.svg') center / 116.515rem 75.268rem no-repeat,
+    url('./assets/hud/waiting/effects.svg') -0.672rem 0 / 120.6675rem 67.5625rem no-repeat,
+    var(--bg);
   transition:
     opacity 0.8s ease,
     visibility 0s linear 0s;
@@ -1168,59 +1223,173 @@ kbd {
     visibility 0s linear 1.7s;
 }
 
-/* The pulse, as in tests/pulse-presence: the outer layer fades in and out,
-   the inner one breathes, so it never snaps on mid-breath. */
-/* The drifting constellations behind the waiting scenes (ui/Constellation.jsx).
+/* The particles behind the waiting scenes (ui/ParticleBackdrop.jsx).
    Background only: around the text in the middle they all but fade away, and
-   they come up to full strength towards the edges. */
-.constellation {
+   they come up towards the edges, but never past a soft glow: they set the
+   mood and must not pull the eye from the scene in front of them. */
+.particle-backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+  opacity: 0.35;
   --calm: radial-gradient(
     ellipse 46% 40% at 50% 50%,
-    rgba(0, 0, 0, 0.12) 0%,
-    rgba(0, 0, 0, 0.12) 45%,
-    rgba(0, 0, 0, 0.6) 75%,
+    rgba(0, 0, 0, 0.05) 0%,
+    rgba(0, 0, 0, 0.05) 50%,
+    rgba(0, 0, 0, 0.5) 80%,
     #000 100%
   );
   -webkit-mask-image: var(--calm);
   mask-image: var(--calm);
 }
 
-.waiting__pulse {
+/* The pulse (ui/Pulse.jsx): the design's target, 64 px above the middle.
+   Its layers sit on its centre (placed inline); the lit one breathes in over
+   the calm one, the tick rings turn slowly. Faster when someone on the other
+   side is waiting (data-pulsing). */
+.pulse {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 7.24rem); /* the design's 424 px of 1080 */
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  --beat: 3.6s;
+}
+
+.waiting[data-pulsing='true'] .pulse {
+  --beat: 1.8s;
+}
+
+.pulse img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.pulse__calm,
+.pulse__lit {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 1.2s ease;
-  pointer-events: none;
 }
 
-.waiting__pulse::before {
-  content: '';
-  position: absolute;
-  inset: -25%;
-  background: radial-gradient(circle at 50% 50%, var(--glow) 0%, transparent 62%);
-  animation: breathe 2.4s ease-in-out infinite;
-  will-change: transform, opacity;
+.pulse__calm {
+  animation: pulse-calm var(--beat) ease-in-out infinite;
 }
 
-.waiting[data-pulsing='true'] .waiting__pulse {
-  opacity: 1;
+.pulse__lit {
+  animation: pulse-lit var(--beat) ease-in-out infinite;
 }
 
-@keyframes breathe {
+@keyframes pulse-calm {
   0%,
   100% {
-    transform: scale(0.7);
-    opacity: 0.25;
+    opacity: 1;
+    scale: 1;
   }
   50% {
-    transform: scale(1.05);
-    opacity: 1;
+    opacity: 0.35;
+    scale: 1.04;
   }
+}
+
+@keyframes pulse-lit {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.9;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.pulse__turn {
+  animation: pulse-turn 48s linear infinite;
+}
+
+.pulse__turn--back {
+  animation-direction: reverse;
+}
+
+@keyframes pulse-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* "We see you, hold still": a ring round the target fills while the
+   presence timer runs. */
+.pulse__progress {
+  position: absolute;
+  left: -12.5rem;
+  top: -12.5rem;
+  width: 25rem;
+  height: 25rem;
+  overflow: visible;
+  rotate: -90deg;
+}
+
+.pulse__progress circle {
+  fill: none;
+  stroke-width: 0.6;
+}
+
+.pulse__progress circle:first-child {
+  stroke: rgba(158, 197, 255, 0.18);
+}
+
+.pulse__progress circle:last-child {
+  stroke: var(--me);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--progress, 0));
+  filter: drop-shadow(0 0 0.375rem var(--me));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse__calm,
+  .pulse__lit,
+  .pulse__turn {
+    animation-duration: 8s;
+  }
+}
+
+/* Under the pulse: the title in Michroma and one small line (the design's
+   710 px of 1080, centred). */
+.waiting__text {
+  position: absolute;
+  top: calc(50% + 10.65rem);
+  left: 50%;
+  width: 94.7rem;
+  max-width: calc(100% - 2 * var(--edge-x));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.8125rem;
+  text-align: center;
+}
+
+.waiting .waiting__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 400;
+  letter-spacing: -0.15rem;
+  line-height: 1.144;
+  text-transform: none;
+}
+
+.waiting__line {
+  margin: 0;
+  color: #c0d9ff;
+  font-family: var(--font-text);
+  font-size: 1.5625rem;
+  font-weight: 500;
+  letter-spacing: -0.078rem;
 }
 
 .waiting__card {
@@ -1258,7 +1427,7 @@ kbd {
   margin: 0;
   transform: translateX(-50%);
   color: #ffffff;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 5rem;
   font-weight: 400;
   line-height: 1.144;
@@ -1306,7 +1475,7 @@ kbd {
 .meeting__start p {
   margin: 0;
   color: #d8e8ff;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-text);
   font-size: 1.25rem;
   font-weight: 500;
   letter-spacing: -0.0625rem;
@@ -1324,29 +1493,6 @@ kbd {
   to {
     transform: scaleX(1);
   }
-}
-
-/* "We see you, hold still": fills while the presence timer runs. */
-.waiting__ring {
-  width: 3rem;
-  height: 3rem;
-  transform: rotate(-90deg);
-}
-
-.waiting__ring circle {
-  fill: none;
-  stroke-width: 3;
-}
-
-.waiting__ring circle:first-child {
-  stroke: var(--line-strong);
-}
-
-.waiting__ring circle:last-child {
-  stroke: var(--me);
-  stroke-linecap: butt;
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--progress, 0));
 }
 
 /* Waiting on the other side: three soft dots. */
@@ -1386,10 +1532,6 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .waiting__pulse::before {
-    animation-duration: 4.8s;
-  }
-
   .waiting__dots i {
     animation: none;
     opacity: 0.6;
@@ -1427,274 +1569,440 @@ kbd {
   cursor: default;
 }
 
-/* Giver: the full screen, no room (ui/GiveScreen.jsx). Three rows: a header
-   as tall as the presence tile (top right), the offer over the full width,
-   and a bar with what you picked and the send button. Sized for 1920 × 1080
-   (and 4K: see html). */
+/* Giver: the full screen, no room (ui/GiveScreen.jsx): the picker (.pick
+   below), then "on its way" once it's sent. */
 .give {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   background: var(--bg);
 }
 
-.give--sent {
-  grid-template-rows: minmax(0, 1fr);
+/* The picker (ui/GiveScreen.jsx; Figma, BAP - Design, 813:1262): the
+   design's 1920 × 1080 frame, everything placed in rem (px / 16) from its top
+   left, so it matches the design at 1080p and doubles on a 4K TV. The places
+   are inline (the at() helper); the looks are here. */
+.pick {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #ffffff;
+  font-family: var(--font-text);
 }
 
-/* As tall as the presence tile, and clear of it on the right, so the rows
-   below can run edge to edge. The small line and the title sit low. */
-.give__head {
-  min-height: calc(var(--edge-y) + 13.8125rem); /* down to the bottom of the camera tiles */
-  padding: 1.75rem calc(var(--edge-x) + 39.5rem) 1.5rem var(--edge-x); /* clear of the camera tiles */
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.5rem;
+.pick__backdrop,
+.pick__preview {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.give__eyebrow {
-  color: var(--accent-text);
+.pick__fx {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+/* The design's vignette: dark towards the edges. */
+.pick__vignette {
+  inset: 0;
+  opacity: 0.6;
+  background: radial-gradient(60rem 33.75rem at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* The logo (ui/Logo.jsx), top left on every player screen. */
+.logo {
+  position: absolute;
+  left: 3.3938rem;
+  top: 2.1388rem;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 2.5rem;
+  letter-spacing: -0.125rem;
+  line-height: normal;
 }
 
-.give__title {
-  margin: 0;
-  font-size: 3.25rem;
-  font-weight: 700;
-  line-height: 1.02;
-  text-transform: uppercase;
+.logo span {
+  color: var(--accent);
 }
 
-.give__lead {
-  margin: 0.25rem 0 0;
-  max-width: 60ch;
-  color: var(--text-soft);
-  font-size: 1.0625rem;
-  line-height: 1.5;
-}
-
-/* The materials: the full width, as many columns as fit (about nine on a
-   1080p screen). The only part that scrolls. */
-.give__grid {
-  overflow-y: auto;
-  padding: 1.75rem var(--edge-x) 2.5rem;
-}
-
-.gifts {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 1.75rem 1.25rem;
-}
-
-.gifts__empty {
-  margin: 0;
-  padding: 4rem 0;
-  border: 1px dashed var(--line-strong);
-  color: var(--muted);
-  font-size: 1rem;
-  text-align: center;
-}
-
-.gift {
+.pick__head {
+  position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0;
+  gap: 0.625rem;
+}
+
+.pick__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 3.75rem;
+  font-weight: 400;
+  letter-spacing: -0.375rem;
+  line-height: normal;
+}
+
+.pick__lead {
+  margin: 0;
+  color: #e6e6e6;
+  font-size: 1.375rem;
+  line-height: normal;
+}
+
+.pick__lead strong {
+  color: #7cccfc;
+  font-weight: 700;
+}
+
+/* Left: the four materials. */
+.pick__list {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1.375rem;
+}
+
+.pick__card {
+  position: relative;
+  width: 17.6313rem;
+  height: 7.6658rem;
+  display: flex;
+  align-items: center;
+  gap: 1.1375rem;
+  padding: 0 0 0 1.5331rem;
   border: none;
   background: none;
+  color: #ffffff;
   text-align: left;
   cursor: pointer;
 }
 
-.gift__swatch {
+.pick__card > * {
   position: relative;
-  aspect-ratio: 1;
-  box-shadow: inset 0 0 0 1px var(--line);
-  transition: box-shadow 0.15s;
 }
 
-.gift:hover .gift__swatch,
-.gift[data-hand-hover] .gift__swatch {
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
-.gift[aria-pressed='true'] .gift__swatch,
-.gift[aria-checked='true'] .gift__swatch {
-  box-shadow:
-    0 0 0 0.1875rem var(--bg),
-    0 0 0 0.375rem var(--accent);
-}
-
-.gift__label {
-  overflow-wrap: anywhere; /* "POLYTETRAFLUOROETHYLENE" doesn't fit a card in one word */
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.gift[aria-pressed='true'] .gift__label,
-.gift[aria-checked='true'] .gift__label {
-  color: var(--accent-text);
-}
-
-.gift__note {
-  margin-top: -0.25rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-/* The offer: four large cards side by side, filling the width, centred in
-   the height that's left. Nothing to scroll or browse: just the choice. */
-.give__grid--offer {
-  display: flex;
-  align-items: center;
-}
-
-.gifts--offer {
-  flex: 1;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2.5rem;
-}
-
-.gifts--offer .gift {
-  gap: 0.75rem;
-}
-
-.gifts--offer .gift__swatch {
-  aspect-ratio: 4 / 3;
-}
-
-.gifts--offer .gift__label {
-  font-size: 1.25rem;
-}
-
-.gifts--offer .gift__note {
-  font-size: 1rem;
-}
-
-/* Fits nowhere in this turn's room (e.g. glass when every wall already has a window from the other side). */
-.gift:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.gift:disabled .gift__swatch {
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-/* Which of the three it is: 1, 2, 3, in the order they were chosen. */
-.gift__order {
+.pick__card > .pick__card-bg,
+.pick__card > .pick__brackets,
+.pick__card > i {
   position: absolute;
-  top: 0.5rem;
-  left: 0.5rem;
-  min-width: 1.75rem;
-  height: 1.75rem;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  font-weight: 700;
+  display: block;
+  max-width: none;
+  pointer-events: none;
 }
 
-/* Three chosen: the others wait quietly until one is taken off. */
-.gift[data-full='true'] {
+.pick__card-bg {
+  left: -0.5281rem;
+  top: -0.5281rem;
+  width: 18.6876rem;
+  height: 8.722rem;
+  transition: filter 0.15s;
+}
+
+.pick__card-bg--chosen,
+.pick__brackets {
+  visibility: hidden;
+}
+
+.pick__card .pick__card-bg--chosen {
+  left: -1.2188rem;
+  top: -1.2188rem;
+  width: 20.0688rem;
+  height: 10.1033rem;
+}
+
+.pick__card[data-chosen='true'] .pick__card-bg {
+  visibility: hidden;
+}
+
+.pick__card[data-chosen='true'] .pick__card-bg--chosen,
+.pick__card[data-chosen='true'] .pick__brackets {
+  visibility: visible;
+}
+
+.pick__card:hover .pick__card-bg,
+.pick__card[data-hand-hover] .pick__card-bg {
+  filter: brightness(1.8);
+}
+
+.pick__card-top {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0.2683rem;
+  background: #1a8cff;
+}
+
+.pick__card-side {
+  left: 0;
+  top: 0;
+  width: 0.4983rem;
+  height: 100%;
+  background: #1a8cff;
+}
+
+.pick__brackets {
+  left: -0.8644rem;
+  top: -0.8644rem;
+  width: 19.3594rem;
+  height: 9.3939rem;
+}
+
+/* Several to choose and the rest taken: those wait quietly. */
+.pick__card[data-full='true'] {
   opacity: 0.5;
   cursor: default;
 }
 
-/* Under the cards, on the page itself: send in the middle of the screen;
-   right: how many you picked (several only), then the hand controls. */
-.give__bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 2rem;
-  padding: 0 var(--edge-x) var(--edge-y); /* no panel: straight on the page, as in the design */
+/* The material, cut at two corners like the design's squares. */
+.pick__swatch {
+  flex: none;
+  width: 4.9828rem;
+  height: 4.9828rem;
+  clip-path: polygon(11.54% 0, 100% 0, 100% 88.46%, 88.46% 100%, 0 100%, 0 11.54%);
 }
 
-.give__picked {
-  grid-column: 3;
-  justify-self: end;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.give__count {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.give__send {
-  grid-column: 2;
-}
-
-/* The one action on a player's screen (the giver's Send, the placer's
-   Confirm): the same size on both, big enough to find at a glance. */
-.primary--action {
-  min-width: 20rem;
-  min-height: 4rem;
-  padding: 1.25rem 3rem;
-  font-size: 1.125rem;
-}
-
-/* Sent: the material, big, in the middle, while the other hall designs. */
-.give__body {
+.pick__order {
+  position: absolute;
+  top: 0.375rem;
+  left: 0.375rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
   display: grid;
   place-items: center;
-  padding: 2rem 3rem 6rem;
+  background: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
-.sent {
+.pick__name {
+  max-width: 9.375rem; /* NAME_WIDTH in GiveScreen.jsx */
+  overflow-wrap: anywhere; /* only if a word is too long even at the smallest size */
+  font-size: 1.7875rem; /* or smaller for a long name: nameSize() */
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Middle: the material, big. */
+.pick__slab {
+  position: absolute;
+}
+
+.pick__slab-fill {
+  clip-path: var(--slab-clip); /* the slab's corners, as they move (GiveScreen.jsx) */
+}
+
+.pick__slab > svg,
+.pick__slab-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Sent: in the middle, after "Material sent" has played (its delay is
+   inline, GiveScreen.jsx): hidden until then, then a soft fade. */
+.pick__sent {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 0.75rem;
   text-align: center;
+  animation: pick-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.sent .waiting__dots {
-  --me: var(--muted);
+.pick__sent-eyebrow {
+  color: #9ec5ff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
 }
 
-/* A small window (two side by side on a laptop): the tile sits on top. */
-@media (max-width: 900px) {
-  .give__head {
-    min-height: 0;
-    padding: 13rem 1rem 1rem;
+.pick__sent .pick__lead {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pick__sent .waiting__dots {
+  --me: #9ec5ff;
+}
+
+/* A new choice fades in: calm, not a flash. The text also rises a little;
+   the material stays put inside its outline. */
+.pick__slab-fill {
+  animation: pick-fade 0.45s ease-out;
+}
+
+.pick__about {
+  animation: pick-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pick-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pick-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick__slab-fill,
+  .pick__about {
+    animation: none;
   }
 
-  .give__title {
-    font-size: 1.75rem;
+  .pick__sent {
+    animation-name: pick-fade;
   }
+}
 
-  .give__grid {
-    padding: 1rem;
-  }
+/* Right: what it is. */
+.pick__about {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  line-height: normal;
+}
 
-  .gifts {
-    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-    gap: 0.75rem;
-  }
+.pick__about-name {
+  margin: 0;
+  font-size: 1.5625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
 
-  .gifts--offer {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.pick__about-meta,
+.pick__about-text {
+  margin: 0;
+  font-size: 1.125rem;
+}
 
-  .give__bar {
-    padding: 0.75rem 1rem;
-  }
+.pick__about-meta {
+  color: #8798ad;
+}
+
+.pick__about-text {
+  color: #d6e2f2;
+}
+
+/* The meters start where the design's do, after the space of its icon. */
+.pick__meter {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding-left: 1.6569rem;
+}
+
+.pick__meter-label {
+  width: 4.6875rem;
+  color: #8798ad;
+  font-size: 0.9375rem;
+  letter-spacing: 0.1125rem;
+  text-transform: uppercase;
+}
+
+.pick__meter-bars {
+  display: flex;
+  gap: 0.1769rem;
+}
+
+.pick__meter-bars i {
+  width: 1.3268rem;
+  height: 0.5013rem;
+  background: rgba(158, 197, 255, 0.16);
+}
+
+.pick__meter-bars i[data-lit='true'] {
+  background: #1a8cff;
+  box-shadow: 0 0 0.1875rem rgba(26, 140, 255, 0.8);
+}
+
+/* The one action on a player's screen, the design's cut-corner button (Figma
+   813:1409): the giver's Send, the placer's Place it here. Drawn here, not
+   stretched from the design's picture, so the 14 px cuts stay square. A light
+   blue 2 px edge (::before) round the agora. blue (::after). */
+.hud-button {
+  --cut: 0.875rem;
+  position: relative;
+  isolation: isolate;
+  min-width: 20rem;
+  height: 5.1875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 0 2.5rem;
+  border: none;
+  background: none;
+  color: #ffffff;
+  font-family: var(--font-text);
+  transition:
+    opacity 0.2s,
+    filter 0.15s;
+}
+
+.hud-button::before,
+.hud-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+.hud-button::before {
+  background: linear-gradient(rgba(158, 197, 255, 0.8), rgba(158, 197, 255, 0.8)), #0072b6;
+}
+
+.hud-button::after {
+  --cut: 0.8125rem; /* the same cut, 2 px in */
+  inset: 0.125rem;
+  background: #0072b6;
+}
+
+.hud-button__text {
+  font-size: 1.5625rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hud-button__icon {
+  width: 1.8581rem;
+  height: 1.5149rem;
+  margin: -0.1324rem -0.1394rem -0.1324rem -0.0938rem; /* the arrow's box is 26 × 20 */
+}
+
+.hud-button:not(:disabled):hover,
+.hud-button[data-hand-hover] {
+  filter: brightness(1.15);
+}
+
+.hud-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Send: bottom middle of the picker. */
+.pick__send {
+  position: absolute;
+  left: 50%;
+  top: 58.875rem;
+  /* translate, not transform: a pinch's scale (button[data-hand-press]) would
+     replace a transform and throw the button half its width to the side. */
+  translate: -50% 0;
 }
 
 /* --- v3: particles screens -------------------------------------------------- */
@@ -1865,10 +2173,9 @@ kbd {
 .notice strong {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: -0.03em;
 }
 
 /* A material comes in or goes out (ui/MaterialLaser.jsx; Figma 813:2,
@@ -1876,7 +2183,6 @@ kbd {
    material in pixels in the middle. Positions are the design's (1920 × 1080,
    1rem = 16 px); the centre piece is placed from the middle of the screen. */
 .laser {
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
   --hud-blue: #9ec5ff;
   position: absolute;
   inset: 0;
@@ -1886,7 +2192,7 @@ kbd {
     repeating-linear-gradient(180deg, rgba(158, 197, 255, 0.07) 0 0.075rem, transparent 0.075rem 0.25rem),
     rgba(14, 17, 17, 0.93);
   color: #ffffff;
-  font-family: var(--mono);
+  font-family: var(--font-text);
   pointer-events: none;
 }
 
@@ -1951,7 +2257,7 @@ kbd {
 }
 
 .laser__title {
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 0.8125rem;
   font-weight: 400;
   letter-spacing: 0.25em;
@@ -1988,7 +2294,7 @@ kbd {
 .laser__name {
   min-height: 2.6875rem;
   margin: 0 0 0.75rem;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 1.875rem;
   line-height: normal;
   text-transform: none;
@@ -2034,7 +2340,7 @@ kbd {
 .laser__round {
   flex: 1;
   color: rgba(255, 255, 255, 0.18);
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 4rem;
   line-height: normal;
 }
@@ -2204,7 +2510,7 @@ kbd {
   padding: 0.125rem 0.5rem 0.1875rem 0.25rem;
   background: #0e1111;
   color: rgba(225, 238, 255, 0.9);
-  font-family: var(--mono);
+  font-family: var(--font-text);
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1;
@@ -2245,7 +2551,7 @@ kbd {
 
 .laser__percent {
   min-width: 7.125rem;
-  font-family: 'Michroma', var(--font-display);
+  font-family: var(--font-display);
   font-size: 1.875rem;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -2275,7 +2581,7 @@ kbd {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 2.125rem 19.75rem 2.125rem 2.125rem;
+  padding: 7.5rem 19.75rem 2.125rem 3.375rem; /* under the logo, lined up with it */
 }
 
 /* The material, next to the line that says where it went. */
@@ -2286,13 +2592,13 @@ kbd {
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-.interlude__top h2 {
+.interlude__title {
   margin: 0;
-  max-width: 28ch;
-  font-size: 2.75rem;
-  font-weight: 700;
-  line-height: 1.1;
-  text-transform: uppercase;
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.144;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 /* The caption sits on the room: a soft shade behind it keeps it readable. */
@@ -2300,13 +2606,15 @@ kbd {
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 16rem;
+  height: 20rem;
   background: linear-gradient(rgba(14, 17, 17, 0.85), transparent);
   pointer-events: none;
 }
 
 .interlude__top {
   position: relative;
+  /* clear of the camera tiles, top right */
+  max-width: 72rem;
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -2335,26 +2643,26 @@ kbd {
   }
 }
 
-/* The roles swap: a short card over everything, like the waiting screen. */
+/* The roles swap (Figma 746:20235): the title big in the middle, as on the
+   waiting screen, and the meeting's bar under it running out. */
 .interlude--switch {
   display: grid;
   place-items: center;
-  padding: 1rem;
+  padding: 1rem var(--edge-x);
   background: var(--bg);
   animation: notice-fade 0.4s ease-out;
 }
 
-.interlude--switch .waiting__card {
-  max-width: 40rem;
-  gap: 0.625rem;
+.interlude__title--big {
+  position: relative;
+  max-width: 94.7rem;
+  font-size: 5rem;
+  letter-spacing: -0.15rem;
+  text-align: center;
 }
 
-.interlude--switch h2 {
-  margin: 0;
-  font-size: 3rem;
-  font-weight: 700;
-  line-height: 1.05;
-  text-transform: uppercase;
+.interlude--switch .meeting__start {
+  animation-delay: 0.2s;
 }
 
 @keyframes notice-fade {
@@ -2457,7 +2765,13 @@ button[data-hand-press] {
   align-items: center;
   justify-content: center;
   gap: 2vh;
-  background: radial-gradient(ellipse 60% 55% at 50% 50%, #10222b 0%, var(--bg) 100%);
+  /* The picker's backdrop (assets/hud/picker): the blue glow, fine scanlines
+     and dots, on the page's near-black. */
+  background:
+    url('./assets/hud/picker/glow.svg') center / 134.4875rem 76.9413rem no-repeat,
+    url('./assets/hud/picker/fx-lines.svg') center / 120rem 67.5625rem no-repeat,
+    url('./assets/hud/picker/fx-dots.svg') center / 119.875rem 67.25rem no-repeat,
+    var(--bg);
 }
 
 /* The hand and its title, together in the middle of the screen. */
@@ -2470,19 +2784,42 @@ button[data-hand-press] {
    canvas keeps that room for the zoom step, when the hand grows). */
 .hand-intro__titles {
   display: grid;
-  margin-top: -9vh;
+  margin-top: -7vh;
 }
 
+/* As in the design: Michroma, big, not in capitals. */
 .hand-intro__title {
   grid-area: 1 / 1;
   margin: 0;
   justify-self: center;
-  font-size: 2.75rem;
-  font-weight: 700;
-  line-height: 1.15;
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 400;
+  letter-spacing: -0.15rem;
+  line-height: 1.144;
   text-align: center;
-  text-transform: uppercase;
   opacity: 0;
+}
+
+/* Under the title: a dash per step, the one playing lit. */
+.hand-intro__dashes {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.hand-intro__dash {
+  width: 2.1875rem;
+  height: 0.25rem;
+  background: rgba(158, 196, 255, 0.3);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.hand-intro__dash[data-on='true'] {
+  background: #ffffff;
+  box-shadow: 0 0 0.625rem #9ec4ff;
 }
 
 /* Your own hand shows in the drawing: no cursor on top of it. */
@@ -2513,9 +2850,9 @@ button[data-hand-press] {
 .hand-reminder__eyebrow {
   align-self: flex-start;
   color: var(--accent-text);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -2534,16 +2871,16 @@ button[data-hand-press] {
   margin: 0;
   justify-self: center;
   font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.15;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
   text-align: center;
-  text-transform: uppercase;
   opacity: 0;
 }
 
 /* --- loading: while the camera, the trackers and the house load ------------
-   (ui/LoadingScreen.jsx; the progress bar of Figma 660:4802: 476 × 6 px,
-   white track, light blue fill, "Loading" in #ccc under it). */
+   (ui/LoadingScreen.jsx): the logo, and the same bar and caption as the
+   meeting's "You start together in a moment" (Figma 731:16253). */
 .loading {
   position: fixed;
   inset: 0;
@@ -2552,7 +2889,7 @@ button[data-hand-press] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.875rem;
   background: var(--bg);
   transition: opacity 0.6s ease;
 }
@@ -2564,11 +2901,11 @@ button[data-hand-press] {
 
 .loading__bar {
   position: relative;
-  width: 29.776rem;
-  height: 0.3688rem;
+  width: 42.2843rem;
+  height: 0.235rem;
   overflow: hidden;
   border-radius: 100rem;
-  background: #ffffff;
+  background: #d0e3ff;
 }
 
 .loading__bar span {
@@ -2584,10 +2921,11 @@ button[data-hand-press] {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: #cccccc;
+  color: #d8e8ff;
   font-family: var(--font-text);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 500;
+  letter-spacing: -0.0625rem;
 }
 
 .loading__dots {

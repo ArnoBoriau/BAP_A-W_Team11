@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { isFinished } from '../state/game'
 
 export const REVEAL_MS = 6000
-const SWITCH_MS = 3500
+export const SWITCH_MS = 3500
 const DURATION = { reveal: REVEAL_MS, switch: SWITCH_MS }
 
 export function useInterlude(game, player) {
