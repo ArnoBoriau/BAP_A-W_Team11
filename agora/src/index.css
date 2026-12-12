@@ -1998,7 +1998,9 @@ kbd {
   position: absolute;
   left: 50%;
   top: 58.875rem;
-  transform: translateX(-50%);
+  /* translate, not transform: a pinch's scale (button[data-hand-press]) would
+     replace a transform and throw the button half its width to the side. */
+  translate: -50% 0;
 }
 
 /* --- v3: particles screens -------------------------------------------------- */
