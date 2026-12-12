@@ -231,6 +231,11 @@ warning: `localhost` may use the camera without https) and `https://<ip>:4174` f
 computer. Both end up in the same relay. The client never types this: the Agora app does it
 (see [installer/README.md](../installer/README.md)).
 
+The other computer may still type a wrong port: `<ip>:4173` (this Mac's) or `<ip>:5173` (the dev
+server's). On the Wi-Fi address those answer too: plain http is redirected to `https://<ip>:4174`,
+https is passed straight to it. When the dev server runs at the same time, whichever starts first
+gets `<ip>:5173`.
+
 ## Waiting for each other (the pulse)
 
 The game plays while **someone stands at each screen** (or the computer fills in, below). Until
