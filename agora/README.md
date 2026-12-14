@@ -1,52 +1,304 @@
-# agora.: the installation
+# agora.
 
-agora is v4 (below) on the designer's house instead of a generated plan.
+agora is the installation we made for ARCHITECT@WORK. Two people, each in a different hall,
+build one house together without ever meeting. One of them picks a material and sends it over;
+the other one gets it and decides where in the house it goes. Then the roles swap. Next to each
+player, a particles screen shows what the materials do.
 
-## The house
+You play it with one hand in the air: a webcam follows your hand, and a pinch is a click. The
+mouse works too, which is handy when you're testing.
 
-The house is the designer's Blender model, exported as `public/models/house.glb`. To update it, export
-a new `house.glb` over it (glTF Binary, default settings). `npm run dev` and `npm run build` first run
-`npm run house` (`scripts/house-manifest.mjs`), which reads the model and writes
-`src/config/house.manifest.json`: every mesh's name and position. The game is built from that.
+The house is the designer's own Blender model. Every house that gets built is saved, and the
+[archive](../archive/README.md) shows them all afterwards.
 
-The model is built for the game: every surface a player can fill in is its own mesh, named after
-what it is, so one mesh is one surface and the code doesn't cut or split anything
-(`src/config/room.js`):
+> **Setting agora up at the event? You don't need this README.** Use the Agora app from the
+> [installer](../installer/README.md): you double-click it and it does everything by itself, no
+> terminal, no Node.js. It comes with its own "Read me first" with the steps. This README is for
+> us (and whoever picks up the code after us): how the game works, how to run it while working on
+> it, and how to change the house and the materials.
 
-| In the model | In the game |
+**Contents**
+
+- [How a game goes](#how-a-game-goes)
+- [Run it from the code](#run-it-from-the-code)
+- [At the event](#at-the-event)
+- [Changing the house and the materials](#changing-the-house-and-the-materials)
+- [How it works](#how-it-works)
+- [Where it came from](#where-it-came-from)
+
+---
+
+## How a game goes
+
+Each player stands in a **hall** (Hall A and Hall B) in front of a screen. One of them is the
+**giver** (chooses materials), the other the **placer** (designs the house). The screens follow
+the user flow from the designer's wireframes in Figma (*BAP - Design → Wireframes*).
+
+| Step | Giver | Placer |
+| --- | --- | --- |
+| 1 | Waiting for the other person | same |
+| 2 | "Hall B has joined!" and how a round works (5 s) | same |
+| 3 | "It's your turn to choose a material": picks one by category, "Send to Hall B" | "It's your turn to design": the house, waiting for a material |
+| 4 | "Your material is on its way" | "A material has arrived": picks a part of the house, "Apply my selection" |
+| 5 | sees what the other hall did with it (6 s, can look around), then "Next up: your turn to design" | "It's your turn to choose a material" |
+| 6 | the roles have swapped | the roles have swapped |
+
+The placer can put the material on any part of the house, on any floor or outside. The house is
+finished once every part is filled in. **Restart game** on the launcher starts the next house.
+
+### Your hand
+
+When someone steps up to the screen, a drawn hand first shows them what they can do, one gesture
+at a time. If they then don't do anything for a while, a small reminder in the corner plays it
+again.
+
+| Gesture | Does |
 | --- | --- |
-| `Floor_<Room>` (`Floor_Living`, `Floor_KidsRoom`…) | a room's floor; the rooms of the house |
-| `Wall_<Room>_<Side>`, numbered when a room has more on one side (`Wall_KidsRoom_South_2`) | a room's wall: only its inside face, facing into the room, with its openings in it |
-| `Facade_<Side>_<Storey>_<n>` (`Facade_West_Ground_2`) | the outside of a wall: each flat stretch is its own surface, numbered north to south / west to east |
-| `Window_<Room>_<Side>[_n]` | a window's frame: drawn with its room's wall (takes the wall's material, folds with it) |
-| `Glass_<Room>_<Side>[_n]` | the window itself, one surface each: takes any material (plastic windows are fine) |
-| `WallCore_Ground`, `WallCore_Upper` | the tops of a storey's walls: scenery, down with the walls on the storey in focus |
-| `Floor_Ground_Slab`, `Floor_Upper_Slab` | the outside: foundation, canopy (the slabs under the room floors) |
-| `Roof`, `Parapet_Roof_*`, `Porch_*` + `Steps_Front_*`, `Terrace_Patio` | the outside: roof, parapets, porch, terrace |
-| furniture: everything else that isn't below (`Dining_Chair_O1`, `Kids_Bed`, `Outdoor_Table`…) | a surface in the room it stands in (outside when it's in none) that takes any material; pieces whose names differ only in their number (`Dining_Chair_O1` … `_W3`, `Kitchen_Stool_1` … `_3`) are one set and get one material together |
-| `Door_*`, `Curtain_*`, `Blind_*`, `Stairs*`, `Stairwell_*`, `Balcony_*`, `Support_Post_*` | scenery: always white plaster; doors and curtains go with the nearest room wall and fold with it |
-| `Ground_Terrain`, `Unused_Hidden_Block` | left out (the house stands on the plinth) |
+| Hold up a hand | a cursor follows your palm |
+| Pinch (thumb + index) and let go | press the button under the cursor, or pick the part of the house under it |
+| Pinch or make a fist and hold still | the same press, without opening your hand |
+| Pinch and move | turn the house around (only when the pinch starts on the house) |
+| Move your hand closer to the camera, or further away | zoom in and out |
+| Make a fist and move | move the house along with your hand |
 
-Room names in `Floor_`, `Wall_`, `Window_` and `Glass_` must match (`KidsRoom` everywhere). A new
-room in the model is a new floor plus its walls; its name on screen comes from
-`ROOM_LABELS` in `room.js` (else from the model's name).
+Only one hand is tracked. Next to the house, the **floor buttons** (▲ / ▼) step through the
+ground floor, the upper floor and the whole house from outside, and **Outside** jumps straight
+there. With the mouse: drag to turn, right-drag to move, scroll to zoom.
 
-The faces are one-sided, so only their front shows. While a room is in focus the storeys above it are
-hidden, and on its storey the walls between the camera and the room fold down: the room's own walls
-when the camera is behind them, the façades (and other rooms' walls on the outside of the house)
-when the camera is outside them, and the other rooms' inside walls always.
+---
+
+## Run it from the code
+
+This is for working on agora. At the event, the [Agora app](../installer/README.md) does all of
+this for you: it installs what's needed, builds the game, starts it, and shows the link for the
+second computer on its own page.
+
+New to Node.js, npm or the terminal? Read [the prerequisites](../PREREQUISITES.md) first.
+
+For a real test session there's a step-by-step checklist with troubleshooting in
+[TESTME.md](TESTME.md).
+
+Once, in this folder:
+
+```bash
+npm install
+```
+
+Then start it:
+
+```bash
+npm run dev
+```
+
+Open the `http://localhost:5173` link it prints. That's the **launcher**: the start page where
+you choose how the two players are connected.
+
+### On one computer
+
+Choose **One computer** and click **Open both windows** (or open `?player=A` and `?player=B`
+yourself). Allow pop-ups if only one window opens. Put the windows side by side or drag each one
+to its own screen, and press `F` for fullscreen. The two windows talk to each other directly in
+the browser, no server needed.
+
+Both windows share the webcam, so only the window you clicked last follows your hand. Press **P**
+in a window to pretend someone is standing in front of it, so you can test on your own.
+
+### On two computers
+
+This is how it runs at the event: one computer per hall (the Agora app works the same way, see
+[installer: Two computers](../installer/README.md#two-computers)). Only the first computer runs the code;
+the second one just opens a link in Chrome, nothing to install there. Mac and Windows can be
+mixed.
+
+1. Put both computers on the same Wi-Fi. School and guest networks sometimes block devices from
+   seeing each other; a phone hotspot always works.
+2. On the first computer, run `npm run dev` and open `http://localhost:5173`. Choose
+   **Two computers** and click **Open player A**.
+3. On the second computer, open the link the launcher shows
+   (`https://<ip-of-the-first-computer>:5173/?player=B`).
+
+The second computer's browser warns that the connection isn't private. That's because we use a
+self-signed certificate for testing: choose *Advanced → Proceed* (Chrome) or *Show details →
+visit this website* (Safari). It has to be https, because browsers only allow the camera on
+https or on `localhost`.
+
+`npm run dev` opens itself to the Wi-Fi on its own (`relay.js`): next to the localhost link it
+prints `[relay] open to the Wi-Fi: https://<ip>:5173`. `https://<ip>:5273` works too, as a spare.
+`npm run dev:lan` still works as well and runs the whole dev server on https.
+
+The left panel says "Over the network" at the bottom, or "Can't reach the server, retrying…" when
+the connection drops. It reconnects on its own.
+
+### The built version (what the app runs)
+
+The Agora app doesn't run the dev server but a build of the game. To try that build yourself:
+
+```bash
+npm run build
+npm run serve
+```
+
+`scripts/serve.mjs` serves the build with everything the dev server has (the relay, saving
+houses, the materials, the database console). It listens on two addresses: `http://localhost:4173`
+for this computer (no certificate warning, since `localhost` may use the camera without https)
+and `https://<ip>:4174` for the other computer. Both end up in the same game.
+
+If the other computer types the wrong port (`<ip>:4173`, or `<ip>:5173` from the dev server), it
+still ends up on the right one. When the dev server runs at the same time, whichever starts first
+gets `<ip>:5173`.
+
+The client never types any of this: the [installer](../installer/README.md) packs the committed
+code of this folder into the app, and the app runs these same two steps (and `npm ci`) by itself.
+So a change here only reaches the client once it's committed and you've made a new zip.
+
+### Testing tools
+
+- **Dev mode** (button at the bottom of the launcher, or `?screen=dev`): the house on its own, to
+  test the surfaces fast. No other hall, no waiting: you always place, and a new material is there
+  as soon as you've placed one. `1`–`9` / `0` jump between the rooms and the outside, `←` `→` go
+  to the previous / next room, `space` gives another material, `R` starts the house again.
+- **Database console**: type `dev` on the launcher. A simpler table editor for the materials and
+  the houses in Supabase (only on the computer that runs the server).
+- `?calibrate` on a player's URL shows the live hand size, to set up zooming by hand (see
+  `zoom.homeSize` in `src/hands/config.js`).
+- `?perf` on a player's URL shows frames per second, for the page and for the hand tracker.
+
+---
+
+## At the event
+
+This is how the game behaves once it's running, from the code or from the Agora app: it's the
+same game.
+
+### Waiting for each other (the pulse)
+
+The game only plays while **someone is standing at each screen** (or the computer fills in, see
+below). Until then a waiting screen covers the house. Nothing is lost; the turn just pauses.
+
+| Your screen shows | When |
+| --- | --- |
+| Step in front of the screen | nobody is here |
+| **Come closer**, with a pulse in the other hall's colour | the other hall is here, waiting for you |
+| Waiting for the other person | you're here, the other hall is empty |
+| **Jump in! Hall X is playing alone**, with a pulse | the other hall is playing with the computer |
+| Hall X has joined! / The computer has joined! and how a round works | both are playing; it fades out after 5 s |
+
+"Here" means close to the screen, facing it, and standing still for 1.5 s, so someone walking past
+doesn't start a game. Looking away for less than 3 s doesn't pause it. The ring on the waiting
+screen fills up while it makes sure you're really there. If the camera is blocked, a player always
+counts as here.
+
+### The computer fills in an empty hall
+
+There is no switch for this; the computer comes and goes on its own.
+
+- **Nobody in the other hall** for 6 s while you're here: "The computer has joined!", and it plays
+  the other hall, taking a second or two per move.
+- **The other player walks away mid-game**: "Hall B left · The computer takes over", straight away.
+- **Someone steps up in the other hall**: their screen said "Jump in! Hall A is playing alone".
+  Once they're standing there, the computer steps aside ("A real person joined · Hall B takes over
+  from the computer") and they carry on with the same house.
+
+### Seeing the other player
+
+In the top right corner, like a video call, you see the other player. Not their video, but an
+abstract figure: a round head, a soft body and arms, blurred into a glow. You can see them wave,
+nod or lean in, but not who they are. A small inset shows you as they see you.
+
+Each window tracks its own player with the webcam (ml5 MoveNet). **The video never leaves the
+computer.** Only 17 points (the joints) are sent to the other hall, about 20 times a second.
+There's no face, skin, clothing or background to send.
+
+For a real test, use one camera per screen: two windows on one laptop share the same webcam.
+
+### Particles screens
+
+Each hall can have one or more extra screens with only particles on them: **side A** follows player
+A, **side B** player B. Add as many as there are screens to fill:
+
+- on one computer: **+ Particles hall A** / **+ Particles hall B** on the launcher (each click
+  opens a new window), or open `?screen=particles&side=A` (or `B`)
+- on two computers: the launcher's last step has the same buttons, plus the links to open on any
+  other computer on the Wi-Fi (`https://<ip>:5173/?screen=particles&side=B`)
+
+The particles react to every click, not only to the finished moves:
+
+| What happens | Giver's side | Placer's side |
+| --- | --- | --- |
+| The giver clicks a material (not sent yet) | that material, no shape yet | the last move |
+| The giver sends it | keeps the last one clicked | receives it: the same field |
+| The placer picks a part (not applied yet) | the material | takes on the shape of that part |
+| The placer applies it | the move as placed | stays (it was already showing it) |
+
+After a choice the particles gather into its shape. When nothing happens, for example while
+waiting for the other hall, they loosen up and drift around that shape, carried by a current that
+depends on the material. Dots that drift close together get joined by lines that come and go.
+
+Particles screens only listen. They never count as a player and can be opened or closed at any
+time; one that opens late shows where its hall is right away. Keys: `f` for fullscreen, `h` to hide
+the caption. The engine is in `src/particles/` ([its README](src/particles/README.md)).
+
+### Offline
+
+The fonts are bundled, so they work without internet. The hand tracking model is not: it loads
+from jsDelivr and Google. For an offline event, copy it into `public/` (see
+`src/hands/config.js`) and make a new zip with the installer. Houses that can't be saved because
+there's no internet are kept and sent later, also after a restart (in `houses/` here, or in the
+app's own folder when it runs from the Agora app).
+
+---
+
+## Changing the house and the materials
+
+### The house
+
+The house is the designer's Blender model, exported as `public/models/house.glb`. To update it,
+export a new `house.glb` over it (glTF Binary, default settings). `npm run dev` and
+`npm run build` first run `npm run house` (`scripts/house-manifest.mjs`), which reads the model and
+writes `src/config/house.manifest.json`: every mesh's name and position. The game is built from
+that.
 
 `house.glb` is the export of `3D-house-facades.blend`: `3D-house-code.blend` with each façade split
-into its flat stretches of wall (one object per plane, the window reveals with the plane they're in).
+into its flat stretches of wall (one object per plane, with the window reveals in the plane they're
+in).
 
 Export from Blender with **Apply Modifiers** on: the stairs and the front door's slats are arrays,
 and without it only their first step / slat comes along.
 
-## The materials
+The model is made for the game: every surface a player can fill in is its own mesh, named after
+what it is. One mesh is one surface, so the code never has to cut or split anything
+(`src/config/room.js`):
 
-The materials are in Supabase (Table Editor → `materials`): change a name or colour, hide one or add
-one there, no code needed. How: [`src/data/README.md`](src/data/README.md). Without Supabase the game
-uses the copy in the code.
+| In the model | In the game |
+| --- | --- |
+| `Floor_<Room>` (`Floor_Living`, `Floor_KidsRoom`…) | a room's floor; these are the rooms of the house |
+| `Wall_<Room>_<Side>`, numbered when a room has more than one on a side (`Wall_KidsRoom_South_2`) | a room's wall: only its inside face, with its openings in it |
+| `Facade_<Side>_<Storey>_<n>` (`Facade_West_Ground_2`) | the outside of a wall: each flat stretch is its own surface, numbered north to south / west to east |
+| `Window_<Room>_<Side>[_n]` | a window frame: drawn with its room's wall (takes the wall's material, folds with it) |
+| `Glass_<Room>_<Side>[_n]` | the window itself, one surface each: takes any material (plastic windows are fine) |
+| `WallCore_Ground`, `WallCore_Upper` | the tops of a storey's walls: scenery, folds down with the walls of the storey in focus |
+| `Floor_Ground_Slab`, `Floor_Upper_Slab` | the outside: foundation and canopy (the slabs under the room floors) |
+| `Roof`, `Parapet_Roof_*`, `Porch_*` + `Steps_Front_*`, `Terrace_Patio` | the outside: roof, parapets, porch, terrace |
+| furniture: everything else not listed below (`Dining_Chair_O1`, `Kids_Bed`, `Outdoor_Table`…) | a surface in the room it stands in (outside when it's in none) that takes any material. Pieces whose names only differ in their number (`Dining_Chair_O1` … `_W3`, `Kitchen_Stool_1` … `_3`) are one set and get one material together |
+| `Door_*`, `Curtain_*`, `Blind_*`, `Stairs*`, `Stairwell_*`, `Balcony_*`, `Support_Post_*` | scenery: always white plaster; doors and curtains go with the nearest room wall and fold with it |
+| `Ground_Terrain`, `Unused_Hidden_Block` | left out (the house stands on the plinth) |
+
+Room names in `Floor_`, `Wall_`, `Window_` and `Glass_` must match (`KidsRoom` everywhere). A new
+room in the model is a new floor plus its walls. The name players see comes from `ROOM_LABELS` in
+`room.js`, or from the model if it's not in there.
+
+The faces are one-sided, so only their front shows. While a room is in focus, the storeys above
+it are hidden, and on its storey the walls between the camera and the room fold down: the room's
+own walls when the camera is behind them, the façades (and other rooms' outer walls) when the
+camera is outside them, and the other rooms' inside walls always. That way the overview reads like
+a floor plan.
+
+### The materials
+
+The materials are in Supabase (Table Editor → `materials`, or the database console). Change a name
+or colour, hide one or add one there, no code needed. How it works:
+[src/data/README.md](src/data/README.md). Without Supabase, the game uses the copy that's in the
+code.
 
 ```
 Supabase ──► material-store.js (dev server) ──► src/data/catalogue.js ──► src/config/materials.js ──► the game
@@ -54,282 +306,125 @@ Supabase ──► material-store.js (dev server) ──► src/data/catalogue.j
                                   src/data/fallback/ ────┘ when Supabase can't be reached
 ```
 
-## Saving houses for the archive
+`PICKS` in `src/state/game.js` is how many materials the giver sends each turn: **1** now. Set it to
+3 for the wireframes' "choose three, the other hall uses one of them": the placer then picks one of
+the three. All the text on screen follows `PICKS`.
 
-Every placement is saved to Supabase, so the archive website ([`../archive`](../archive/README.md),
-which has the setup) can show the house. Copy `.env.example` to `.env.local` and fill it in; without
-it the game plays as always and saves nothing.
+### Saving houses for the archive
 
-- `src/state/saveHouse.js`: after each placement, the player window posts the house to `/api/house`.
+Every placement is saved to Supabase, so the [archive](../archive/README.md) website (which has
+the Supabase setup) can show the house. Copy `.env.example` to `.env.local` and fill it in. Without
+it, the game plays just the same and saves nothing. The installer puts these keys in the app
+unless you make it with `--no-keys`, so the client doesn't have to set anything up.
+
+- `src/state/saveHouse.js`: after each placement, the player window sends the house to `/api/house`.
 - `house-store.js`: the dev server writes it to Supabase with the secret key, so the key never
-  reaches a browser. A copy goes into `houses/` first: no internet at the event means it's sent
-  later, also after a restart.
+  reaches a browser. A copy goes into `houses/` first, so with no internet at the event it's sent
+  later.
 
-One game is one house: **Restart game** on the launcher starts the next one. **Restart and clear
-archive** also deletes every saved house (it asks twice, and only works on the Mac that runs the
-dev server); the next house is number 1 again.
-
----
-
-# Proof of concept v4: Room, together, by hand
-
-v4 is v3 played with one hand in the air instead of a mouse (the hand tracking from
-`tests/room-orbiter`, MediaPipe Hand Landmarker). The mouse keeps working next to it.
-
-| Gesture | Does |
-| --- | --- |
-| Hold up a hand | a cursor follows your palm |
-| Pinch (thumb + index) and let go | press the button under the cursor, or select the part of the house under it |
-| Pinch or close your hand (fist) and hold still | the same press, without opening your hand (`holdToTap` in `src/hands/config.js`) |
-| Pinch and move | rotate the house (only when the pinch starts on the house, not on the panel) |
-| Close your hand (fist) and move | pan: the house follows your hand (only when the fist starts on the house); opening the fist is never a tap |
-
-On the left of the house, **floor buttons**: ▲ / ▼ step through the ground floor, the upper floor and
-the whole house from outside; **Outside** jumps straight there (`src/ui/FloorButtons.jsx`, the views
-are `VIEWS` in `src/config/room.js`). The placer can put the material on any part of the house, on any
-floor or outside; the house is finished once every part is filled in. A new turn starts from the
-whole house again (or from where the last material went). With the mouse, right-drag pans.
-
-Buttons and selectable parts show the same hover as with the mouse. Only **one hand** is tracked
-for now. **Zoom is not a hand gesture yet**: room-orbiter zoomed by pinching with both hands, which
-still needs a fix; until then zoom with scroll or a trackpad pinch.
-
-- `src/hands/handTracker.js`: camera → hand landmarks → cursor, pinch, tap / drag.
-- `src/hands/config.js`: tuning (active area of the camera image, pinch thresholds, smoothing,
-  orbit speed).
-- `src/hands/HandInput.jsx`: the cursor and pressing buttons. The camera image is never shown.
-- `src/scene/HandControls.jsx`: orbit, hover and select in the house.
-
-Both windows on one Mac share the webcam, so only the **focused** window follows the hand: click
-the window you want to play with. The model and its runtime load from the web (jsDelivr + Google);
-for an offline event, copy them into `public/` (see `config.js`). The hand tracker and the body
-tracker (presence, the figure) each run their own model on the same camera.
+One game is one house. **Restart game** on the launcher starts the next one. **Restart and clear
+archive** also deletes every saved house (it asks twice, and only works on the computer that runs
+the server); the next house is number 1 again.
 
 ---
-
-## From v3
-
-v3 is v2 with the A@W look of our styleboard: the black box (near-black page, off-white text, thin
-rules, square shapes), agora. blue for the one action and the active turn, uppercase Poppins for
-titles and labels, Manrope for running text (bundled with `@fontsource`, so it works offline at the
-event). The house is white plaster (an architect's white model) on the dark stage; only the part you point at or picked gets an outline. The tokens match `BAP11_blog`
-(`src/styles/global.css`).
-
-### The flow (from the designer's wireframes)
-
-The screens follow the user flow of the wireframes in Figma (*BAP - Design → Wireframes*); only the
-flow and the copy, not their look. Each player stands in a **hall** (Hall A, Hall B):
-
-| Step | Giver (chooses materials) | Placer (designs the house) |
-| --- | --- | --- |
-| 1 | Waiting for the other person (the other hall is empty) | same |
-| 2 | "Hall B has joined!" + how a round works (5 s) | same |
-| 3 | "It's your turn to choose a material": pick one (by category), "Send to Hall B" | "It's your turn to design": the house, waiting for a material |
-| 4 | "Your material is on its way" | "A material has arrived": pick a part, "Apply my selection" |
-| 5 | "This is what Hall B changed with your material": the room (6 s, you can look around), "Next up: your turn to design" | "It's your turn to choose a material" (changing interfaces) |
-| 6 | the roles have swapped: the design panel appears on the house they're already looking at | the picker |
-
-Steps 5 and 6 are local timing (`src/ui/useInterlude.js`, `Interlude.jsx`): the game has already
-moved on, so a quick other hall's material is simply there when they end.
-
-`PICKS` in `src/state/game.js` is how many materials the giver sends: **1** now. Set it to 3 for the
-wireframes' "choose three, the other hall uses one of them": the picker then numbers your choices
-and the designer picks one of the three. All the copy follows `PICKS`.
-
-### New in v3: particles screens
-
-The material particles (`tests/material-particles`) are built in. A particles screen is one more
-window, full screen, with no game. Each hall has its own: **side A** follows player A, **side B**
-player B. Add as many of each as there are screens to fill:
-
-- **This Mac:** on the launcher, **+ Particles hall A** / **+ Particles hall B** (one new window per
-  click), or open `?screen=particles&side=A` (or `B`).
-- **Two MacBooks:** the launcher's last step has the same buttons and the links to open on any other
-  computer on the Wi-Fi (`https://<ip-of-macbook-1>:5173/?screen=particles&side=B`).
-
-The particles answer every click, not just the moves (`src/particles/sides.js`):
-
-| What happens | Giver's side | Placer's side |
-| --- | --- | --- |
-| The giver clicks a material (not sent yet) | that material, no form yet | the last move |
-| The giver sends it (or them, with `PICKS` > 1) | keeps the last one clicked | receives it: the same field |
-| The placer picks one and a place (not applied yet) | the material | it takes that element's form |
-| The placer applies it | the move as placed | stays (it was already showing it) |
-
-To make this work, a player window also sends its player's unsent pick (`preview` in
-`GameState.jsx`). Particles screens only listen: they never count as a player and can be opened
-or closed at any time. Opened late, one shows where its hall is straight away.
-
-**Movement.** After a choice the particles gather into its form. When nothing happens, for example
-while waiting for the other hall, they loosen and roam around that form, carried by a current shaped
-by the material (after `tests/dots-lines`). Dots that drift close join with lines that come and go
-(`src/particles/render/canvas.js`). Because the motion is simulated per screen, two screens of the
-same hall are alike but not pixel-identical; what they show (the field) is.
-
-Keys: `f` fullscreen, `h` hide the caption. The screen is `src/ui/ParticlesScreen.jsx`; the engine
-is in `src/particles/` (see its README).
-
-## Run
-
-New to Node.js, npm or the terminal? Read [the prerequisites](../PREREQUISITES.md) first.
-
-Step-by-step for a test session (checklist and troubleshooting): see [TESTME.md](TESTME.md).
-
-```bash
-npm install
-```
-
-The launcher has a toggle: **This Mac** or **Two MacBooks**.
-
-### This Mac (split screen)
-
-```bash
-npm run dev
-```
-
-Open the printed URL, keep **This Mac** selected and click **Open both windows**, or open
-`?player=A` and `?player=B` yourself. The windows talk through a `BroadcastChannel`, no server.
-Put them side by side or drag each to its own screen, and press `F` for fullscreen.
-
-### Two MacBooks
-
-On MacBook 1 (the one running the code):
-
-```bash
-npm run dev
-```
-
-It opens to the Wi-Fi on its own: next to `http://localhost:5173` for this Mac, it prints
-`[relay] open to the Wi-Fi: https://<ip>:5173` for the others (`relay.js`), the same link as with
-`npm run dev:lan`. `https://<ip>:5273` works too, as a spare.
-
-1. Put both MacBooks on the same Wi-Fi. School or guest networks sometimes block devices from
-   seeing each other; a phone hotspot always works.
-2. On MacBook 1, open the printed `http://localhost:5173`, pick **Two MacBooks** and click
-   **Open player A**.
-3. On MacBook 2, open the link the launcher shows (`https://<ip-of-macbook-1>:5173/?player=B`).
-   Nothing to install there; it's just a browser.
-
-MacBook 2's browser warns that the connection isn't private. That's the self-signed certificate for
-testing: choose *Advanced → Proceed* (Chrome) or *Show details → visit this website* (Safari).
-https is needed because browsers only allow the camera on https or `localhost`.
-
-The left panel shows "Over the network" at the bottom, and "Can't reach the server, retrying…" if
-the connection drops. It reconnects on its own.
-
-`npm run dev:lan` still works too: the whole dev server on https, also on this Mac
-(`https://localhost:5173`, and `https://<ip>:5173` for the others).
-
-### The built version (as at the event)
-
-```bash
-npm run build
-npm run serve
-```
-
-`scripts/serve.mjs` serves the build with everything the dev server has (relay, houses,
-materials, database console), on two doors: `http://localhost:4173` for this Mac (no certificate
-warning: `localhost` may use the camera without https) and `https://<ip>:4174` for the other
-computer. Both end up in the same relay. The client never types this: the Agora app does it
-(see [installer/README.md](../installer/README.md)).
-
-The other computer may still type a wrong port: `<ip>:4173` (this Mac's) or `<ip>:5173` (the dev
-server's). On the Wi-Fi address those answer too: plain http is redirected to `https://<ip>:4174`,
-https is passed straight to it. When the dev server runs at the same time, whichever starts first
-gets `<ip>:5173`.
-
-## Waiting for each other (the pulse)
-
-The game plays while **someone stands at each screen** (or the computer fills in, below). Until
-then a waiting screen covers the room (nothing is lost, the turn just pauses):
-
-| Your screen shows | When |
-| --- | --- |
-| Step in front of the screen | nobody here |
-| **Come closer**, with a pulse in the other hall's colour | the other hall is here, waiting for you |
-| Waiting for the other person | you're here, the other hall is empty |
-| **Jump in! Hall X is playing alone**, with a pulse | the other hall plays with the computer |
-| Hall X has joined! / The computer has joined! + how a round works | both playing; it fades out after 5 s |
-
-"Here" uses the rules from `tests/pulse-presence`: close to the screen, facing it, and standing still for
-1.5 s, so someone walking past doesn't start the game. Looking away for less than 3 s doesn't pause
-it. The ring on the waiting screen fills while it's making sure you're there. Without a camera
-(blocked), a player always counts as here.
-
-Press **P** in a window to pretend someone is standing there (for testing without a second person).
-
-## The computer fills in an empty hall
-
-There is no switch: the computer comes and goes on its own (`src/state/GameState.jsx`).
-
-- **Nobody in the other hall** for 6 s while you're here: "The computer has joined!" and it plays
-  the other hall (chooses materials, or uses one of yours), after a second or two per move.
-- **The other hall walks away mid-game**: "Hall B left · The computer takes over", straight away,
-  no waiting screen.
-- **Someone steps up in the other hall**: their screen said "Jump in! Hall A is playing alone";
-  once they're standing there, the computer steps aside ("A real person joined · Hall B takes over
-  from the computer") and they carry on with the same game ("You're in!").
 
 ## How it works
 
-- `src/state/game.js`: the game as pure data plus a reducer (giver/placer, turns, room config).
-- `src/state/GameState.jsx`: runs the reducer in each window and broadcasts the full state
-  after every change. The newest `version` wins. A window that opens or reloads says hello, and
-  the other window sends it the current state. Same on a reconnect.
-- `src/App.jsx`: picks the screen per turn: giver → `GiveScreen`, placer → the room + `PlacePanel`.
-  The room stays mounted (paused, hidden) while giving, so swapping roles doesn't rebuild it.
-- `src/ui/GiveScreen.jsx`: the giver's full-screen picker (category tabs, `PICKS` materials), then
-  "on its way".
-- `src/ui/PlacePanel.jsx`: the placer's panel: the material they got (with `PICKS` > 1: which one to
-  use) and where.
-- `src/ui/Interlude.jsx` + `useInterlude.js`: between turns, the reveal and "your turn to …".
+### The game
+
+- `src/state/game.js`: the game as plain data plus a reducer (giver/placer, turns, what's on each
+  surface). `applyPlacement` holds the rules.
+- `src/state/GameState.jsx`: runs the reducer in each window and sends the full state after every
+  change. The newest `version` wins. A window that opens, reloads or reconnects says hello, and the
+  other window sends it the current state. This is also where the computer joins and leaves.
+- `src/state/computer.js`: the computer's moves (random materials that fit; one of the materials it
+  got, on a place where it fits and changes something).
+- `src/App.jsx`: picks the screen per turn: the giver gets `GiveScreen`, the placer gets the house
+  and `PlacePanel`. The house stays loaded (paused, hidden) while giving, so swapping roles doesn't
+  rebuild it.
+
+### The screens
+
+- `src/ui/Launcher.jsx`: the start page.
+- `src/ui/GiveScreen.jsx`: the giver's full-screen picker (category tabs), then "on its way".
+- `src/ui/PlacePanel.jsx`: the placer's panel: the material they got and where it goes.
+- `src/ui/Interlude.jsx` + `useInterlude.js`: between turns, the reveal and "your turn to …". This
+  is local timing: the game has already moved on, so a quick other hall's material is simply there
+  when it ends.
+- `src/ui/MaterialLaser.jsx`: the scanner animation when a material is sent or arrives.
 - `src/ui/Notices.jsx`: "Materials have arrived", "Hall B left", "A real person joined".
-- `src/ui/PlayerBits.jsx`: header, footer and "last turn", on both screens.
-- `src/data/`: the material catalogue as rows, from Supabase or the fallback (see "The materials"
-  above; columns in `src/data/README.md`). `src/config/categories.js`
+- `src/ui/WaitingScreen.jsx`, `Pulse.jsx`, `ParticleBackdrop.jsx`: the waiting screen.
+- `src/ui/HandIntro.jsx`, `HandReminder.jsx`, `Controls.jsx`: explaining the gestures.
+- `src/ui/FloorButtons.jsx`: ▲ / ▼ and Outside (the views are `VIEWS` in `src/config/room.js`).
+- `src/ui/PresenceTile.jsx`: the video-call tile with the other player.
+- `src/ui/ParticlesScreen.jsx`: a particles screen.
+- `src/ui/LoadingScreen.jsx`, `DevScreen.jsx`, `DbConsole.jsx`, `PerfMeter.jsx`: the rest.
+
+### The house and the materials
+
+- `src/config/room.js`: what the game makes of the model: surfaces, rooms, views.
+- `src/scene/`: the 3D house. Only the placer can click surfaces, and only when the material fits.
+  Mirrors get a reflection of their own (`MirrorProbe.jsx`).
+- `src/data/`: the materials as rows, from Supabase or the fallback. `src/config/categories.js`
   holds the categories, `src/config/materials.js` turns rows into materials, and
-  `src/textures/families.js` draws them: one painter per family (planks, osb, terrazzo…),
-  coloured and set up per row. Particles show a stand-in from the material's category
+  `src/textures/families.js` draws them: one painter per family (planks, osb, terrazzo…), coloured
+  and set up per row. The particles show a stand-in from the material's category
   (`particleMaterial` in `src/particles/adapters.js`).
-- `src/config/room.js`: the floor plan (rooms on wall centre lines, door openings). Every floor and
-  wall face is generated from it. Every wall is two surfaces, one per side: between two rooms one per
-  room, on an exterior wall one for the room (inside) and one for the façade (outside).
-  Glass is the exception: it isn't a finish of one side but goes *through* the wall (`through: true`
-  in `materials.js`). Placed on a side, it opens that span through both halves and fills it with one
-  pane; the finishes stay underneath (`game.glazing` is kept apart from `game.config`), so covering
-  either side closes the glass and the other side gets its own material back. The rules live in
-  `applyPlacement` (`src/state/game.js`). Windows can later reuse this as a smaller glazed opening.
-- `src/scene/`: the house. Only the placer can click surfaces, anywhere in the house, as long as
-  the material fits. Walls facing the camera fold down, and so do interior walls of rooms that
-  aren't in focus, so the overview reads like a plan.
-- `src/presence/presence.js`: decides whether the player is really standing at the screen (the pulse
-  mechanism). Its result (`here`) goes along with every game message.
-- `src/ui/WaitingScreen.jsx`: the waiting / paused screen with the pulse, over the room.
-- `src/state/computer.js`: the computer's moves (`PICKS` random materials that fit; one of the
-  materials it got, on a place where it fits and changes something).
-- `src/ui/PresenceTile.jsx`: a video-call style tile (top right) that shows the other player
-  as an abstract, faceless figure, plus a small inset of yourself as they see you.
+- **Glass** is the one exception to "one surface, one material". It isn't a finish on one side of a
+  wall but goes *through* it (`through: true` in `materials.js`): it opens that wall through both
+  sides and fills it with one pane. The finishes underneath are kept (`game.glazing` is separate
+  from `game.config`), so covering either side again closes the glass and the other side gets its
+  own material back.
 
-## The other player, abstracted
+### Hands
 
-Each window tracks its own player with the webcam (ml5 MoveNet, as in `tests/pulse-presence`).
-The video never leaves the window. Only 17 joint positions (`[x, y, confidence]`, 0…1) are sent
-to the other window, about 20 times a second, on a channel of their own. The receiver
-draws a round head, a soft torso and rounded limbs from those points and blurs them into a glow.
-You can read posture and gestures (waving, nodding, leaning in), but not who it is: there is no
-face, skin, clothing or background to send.
+- `src/hands/handTracker.js`: camera → hand landmarks (MediaPipe Hand Landmarker) → cursor, pinch,
+  fist, tap, drag and zoom.
+- `src/hands/config.js`: all the tuning: which part of the camera image covers the screen, how
+  hard you have to pinch, smoothing, speeds, zoom. If something "feels" wrong, it's probably fixed
+  here.
+- `src/hands/HandInput.jsx`: the cursor and pressing buttons. The camera image is never shown.
+- `src/scene/HandControls.jsx`: turning, moving, zooming, hovering and picking in the house.
 
+The hand tracker and the body tracker (presence and the figure) each run their own model on the
+same camera.
+
+### Presence and the other player
+
+- `src/presence/presence.js`: decides whether the player is really standing at the screen. The
+  result (`here`) goes along with every game message.
 - `src/presence/tracking.js`: camera + pose model → 17 points per frame.
-- `src/presence/poseLink.js`: sends and receives those points between windows.
+- `src/presence/poseLink.js`: sends and receives those points between the halls.
 - `src/presence/figure.js`: smooths the points and draws the abstract figure.
 
-The tile (top right) is 16:9 like the camera feed and has no text: the other player big, yourself
-small in the corner. Both windows on one laptop share the same webcam, so for a real test use one
-camera per screen.
+### Network
 
-- `src/net/transport.js`: one small interface over both transports, the `BroadcastChannel`
-  (this Mac) and a WebSocket (two MacBooks). The mode comes from `?net=network` on the URL; a page
-  opened from another machine always uses the network.
-- `relay.js`: the WebSocket relay from `tests/websockets`, as a Vite plugin, so it runs inside the
-  dev server (`wss://<host>/relay/<channel>`). It forwards every message to the other clients on
-  the same channel. The game state and the poses each have their own channel.
+- `src/net/transport.js`: one small interface over two ways of talking: a `BroadcastChannel` (one
+  computer) and a WebSocket (two computers). The mode comes from `?net=network` in the URL; a page
+  opened from another computer always uses the network.
+- `relay.js`: the WebSocket relay from `tests/websockets`, built into the dev server
+  (`wss://<host>/relay/<channel>`). It passes every message on to the other windows on the same
+  channel. The game and the figures each have their own channel.
+- `scripts/serve.mjs`: the same, for the built version.
+
+---
+
+## Where it came from
+
+agora is the fifth version. Each one is still in [`demo/`](../demo/) and still runs:
+
+- [v1](../demo/proof-of-concept/README.md): one room, take turns choosing a place and a material.
+- [v2](../demo/proof-of-concept-v2/README.md): the giver and placer roles, a house of five rooms.
+- [v3](../demo/proof-of-concept-v3/README.md): the A@W look, the flow from the wireframes, and the
+  particles screens (from `tests/material-particles`).
+- [v4](../demo/proof-of-concept-v4/README.md): v3 played by hand (the hand tracking from
+  `tests/room-orbiter`).
+- **agora**: v4 on the designer's Blender house instead of a generated floor plan, with zoom by
+  hand, the gesture intro and saving to the archive. The [installer](../installer/README.md)
+  makes it into an app the client can run without us.
+
+The look comes from our styleboard: the black box (near-black background, off-white text, thin
+lines, square shapes), agora. blue for the one action and the active turn, uppercase Poppins for
+titles and labels, and Manrope for running text. The house is white plaster, like an architect's
+white model, on a dark stage; only the part you point at or picked gets an outline. The colours
+and fonts match the [blog](../BAP11_blog/README.md) (`src/styles/global.css`).
