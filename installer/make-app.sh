@@ -12,7 +12,7 @@
 #                         Supabase keys, and windows/launch.ps1
 #   Agora (Windows).cmd   Windows' way in: on Windows, Agora.app is just a
 #                         folder, and this starts what's inside it
-#   Read me first.txt
+#   Read me first (Mac).txt, Read me first (Windows).txt
 # No modules and no Node.js: those are downloaded on the first start, for the
 # computer it runs on (Mac or Windows, Apple silicon, Intel or ARM).
 
@@ -98,7 +98,8 @@ fi
 # an Apple silicon Mac refuses to run it at all.
 codesign --force --deep --sign - "$APP" >/dev/null
 
-crlf "client/Read me first.txt" >"$STAGE/Agora/Read me first.txt" # Notepad on older Windows wants \r\n
+cp "client/Read me first (Mac).txt" "$STAGE/Agora/"
+crlf "client/Read me first (Windows).txt" >"$STAGE/Agora/Read me first (Windows).txt" # Notepad on older Windows wants \r\n
 
 mkdir -p "$OUT"
 rm -f "$OUT/Agora.zip"

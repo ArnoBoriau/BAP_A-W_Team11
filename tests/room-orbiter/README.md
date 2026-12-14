@@ -1,16 +1,22 @@
-# React + Vite
+# Room orbiter
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**The question:** can you control the 3D room with your hands instead of a mouse?
 
-Currently, two official plugins are available:
+The [room changer](../room-changer/README.md), but with the webcam following your hands
+(MediaPipe). Pinch to pick a surface or press a button, pinch and drag to turn around the room,
+pinch with both hands to zoom. The mouse still works too.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run
 
-## React Compiler
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+Open it in Chrome and allow the camera. It needs internet (the hand model is downloaded when the
+page loads). If it feels off, the tuning is in `src/hands/config.js`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+**Ended up in:** [v4](../../demo/proof-of-concept-v4/README.md) and agora. The follow-up is
+[room-orbiter-scroll](../room-orbiter-scroll/README.md).

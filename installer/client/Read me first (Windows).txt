@@ -1,0 +1,78 @@
+AGORA ON WINDOWS
+================
+
+Before you start: make sure Google Chrome is on this computer.
+(No Chrome? Download it from google.com/chrome first.)
+
+
+THE FIRST TIME
+--------------
+
+1. Unzip first. Right-click the zip file and choose "Extract All",
+   then "Extract". Agora does NOT work from inside the zip.
+
+2. Move the "Agora" folder somewhere it can stay, like Documents.
+
+3. Open the folder and double-click "Agora (Windows)".
+   (You'll also see a folder called "Agora.app". Leave it there and
+   don't open it: Agora needs it, but it's the Mac version.)
+
+4. Windows will probably warn you. That's normal: Agora isn't from the
+   Microsoft Store. Do this once:
+     - "Windows protected your PC": click "More info", then "Run anyway".
+     - "Do you want to run this file?": click "Run".
+
+5. Chrome opens with a page that says "Getting ready...".
+   Leave it alone. The first time this takes a few minutes and needs
+   the internet.
+
+6. While it gets ready, Windows may ask some questions.
+   ALWAYS SAY YES: click "Allow" or "OK".
+   If you say no, Agora can't work properly.
+     - "Windows Defender Firewall has blocked some features" (for
+       "node"): tick BOTH boxes, "Private networks" and "Public
+       networks", then click "Allow access".
+     - Chrome wants to use the camera -> Allow
+
+7. When the page says "Agora is running", click "Open Agora".
+   On the next page, choose how you play: "One computer" or
+   "Two computers" (see below).
+
+Want Agora on your desktop? Right-click "Agora (Windows)", choose
+"Show more options", then "Send to", then "Desktop (create shortcut)".
+
+
+EVERY TIME AFTER THAT
+---------------------
+
+Double-click "Agora (Windows)". It's ready in a few seconds, also
+without internet.
+
+
+PLAYING ON TWO COMPUTERS
+------------------------
+
+Agora is made for two players in two places, each with their own
+computer. Only ONE of them opens Agora.
+
+1. Connect both computers to the same Wi-Fi.
+2. On this computer, open Agora as above. Click "Open Agora", choose
+   "Two computers", then "Open player A".
+   Back on the Agora page, you'll see a link under
+   "On the second computer".
+3. On the other computer, open Chrome and type in that link exactly.
+4. Chrome warns that "the connection is not private". That's fine:
+   click "Advanced", then "Proceed". You only do this once.
+
+The link doesn't load on the other computer?
+Event and guest Wi-Fi often doesn't let computers see each other.
+Turn on the hotspot on a phone, connect both computers to it, and click
+"Try again" on the Agora page. The link changes, so use the new one.
+
+
+SOMETHING ISN'T RIGHT?
+----------------------
+
+- On the Agora page, click "Try again". Still wrong? Click "Repair".
+- Still stuck? Click "Show the log" and send us the file "agora.log".
+- To stop Agora: click "Stop Agora" at the bottom of the page.
