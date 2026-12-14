@@ -1,6 +1,7 @@
 // The gesture intro (Figma, BAP - Design, "Hand movements 1–4"): every time a
-// person arrives in front of the screen (presence turns on), a drawn hand
-// shows, one by one, what your hand can do. One title each, in this order
+// person arrives in front of the screen (presence turns on), once they've met
+// the other hall (or the computer) in the meeting, a drawn hand shows, one by
+// one, what your hand can do. The game starts when it's over. One title each, in this order
 // (the designers asked to keep it):
 //
 //   Move your hand                 the hand follows your own hand, live
@@ -23,16 +24,21 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { useShallow } from 'zustand/react/shallow'
 import { useGame } from '../state/store'
 import { handInput, onHandEvent } from '../hands/handTracker'
 import { STEPS, addSteps, handDrawer, restPose } from './handMotion'
 import { Logo } from './Logo'
 
 const HAND_MS = 500 // a hand must be in view this long to start (not an arm swinging by)
+// After the meeting the cameras glide back to the corner (index.css .tile:
+// 0.6 s delay + 0.9 s). The intro's backdrop covers the screen at once (so the
+// picker or the house never shows between the meeting and the intro), but the
+// hand and its title wait until the cameras are there, so they don't cross it.
+const TILES_BACK_S = 1.6
 
 export function HandIntro() {
-  const here = useGame((s) => s.here)
-  const setIntro = useGame((s) => s.setIntro)
+  const { here, together, brief, setIntro } = useGame(useShallow((s) => ({ here: s.here, together: s.together, brief: s.brief, setIntro: s.setIntro })))
   // Arrivals so far, and the last one whose intro has run its course.
   const [arrivals, setArrivals] = useState(0)
   const [done, setDone] = useState(0)
@@ -42,11 +48,12 @@ export function HandIntro() {
     was.current = here
   }, [here])
 
-  // The meeting (the brief) waits while this plays: tell GameState.
-  const playing = here && arrivals !== done
-  useEffect(() => setIntro(playing), [playing, setIntro])
+  // Still to come for this arrival: the game waits for it (store.js).
+  const due = here && arrivals !== done
+  useEffect(() => setIntro(due), [due, setIntro])
 
-  if (!playing) return null
+  // It plays once the meeting is over (both halls here, the brief gone).
+  if (!due || !together || brief) return null
   return <Sequence key={arrivals} onDone={() => setDone(arrivals)} />
 }
 
@@ -66,9 +73,11 @@ function Sequence({ onDone }) {
     let start
     const ctx = gsap.context((self) => {
       const [waitTitle, ...titles] = self.selector('.hand-intro__title')
+      // Straight over the meeting's screen as it fades (the same black), the
+      // hand and the dashes once the cameras are back in their corner.
+      gsap.from(self.selector('.hand-intro__hand, .hand-intro__dashes'), { opacity: 0, duration: 0.5, ease: 'power1.out', delay: TILES_BACK_S })
       // Waiting for a hand: the drawn one waves.
-      gsap.from(root.current, { opacity: 0, duration: 0.5, ease: 'power1.out' })
-      const ask = gsap.fromTo(waitTitle, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', delay: 0.3 })
+      const ask = gsap.fromTo(waitTitle, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', delay: TILES_BACK_S + 0.3 })
       const wave = gsap.to(pose, { tilt: 0.12, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: -1 })
 
       // Then the steps.
@@ -87,8 +96,9 @@ function Sequence({ onDone }) {
     // Start once, when their hand has been in view for a moment.
     let started = false
     let seenAt = null
+    const shownAt = performance.now() + TILES_BACK_S * 1000
     const begin = () => {
-      if (started) return
+      if (started || performance.now() < shownAt) return
       started = true
       start()
     }
@@ -101,6 +111,7 @@ function Sequence({ onDone }) {
     overlay.addEventListener('pointerdown', begin)
     const off = onHandEvent(check)
     check()
+    const late = setTimeout(check, TILES_BACK_S * 1000 + 20) // a hand that was there already
 
     // Enter: done at once, whether it's waiting for a hand or playing.
     const skip = (e) => {
@@ -111,6 +122,7 @@ function Sequence({ onDone }) {
     window.addEventListener('keydown', skip)
 
     return () => {
+      clearTimeout(late)
       off()
       window.removeEventListener('keydown', skip)
       overlay.removeEventListener('pointerdown', begin)
