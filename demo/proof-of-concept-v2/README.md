@@ -32,6 +32,8 @@ Built on these tests:
 
 ## Run
 
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
+
 Step-by-step for a test session (checklist and troubleshooting): see [TESTME.md](TESTME.md).
 
 ```bash

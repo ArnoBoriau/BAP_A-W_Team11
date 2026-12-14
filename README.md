@@ -11,7 +11,8 @@ folder to open first if you just want to see what we made.
 ## What's in here
 
 Everything we made for the project lives in this one repo, but not every folder matters equally.
-Each project has its own README with the details and how to run it.
+Each project has its own README with the details and how to run it. Never installed Node.js or
+used a terminal before? Start with [the prerequisites](PREREQUISITES.md).
 
 ### [agora.](agora/README.md)
 
@@ -105,7 +106,8 @@ agora is basically v4, but on the designer's Blender house instead of a generate
 
 ### Running a project
 
-Every project runs the same way:
+Every project runs the same way. If these commands mean nothing to you yet, the
+[prerequisites](PREREQUISITES.md) explain each step.
 
 ```bash
 cd <project>      # e.g. tests/dots-lines

@@ -10,6 +10,8 @@ per step. It runs end to end, but the data and the numbers are first guesses.
 
 ## Run
 
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
+
 ```bash
 npm install
 npm run dev

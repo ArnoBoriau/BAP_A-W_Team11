@@ -8,6 +8,8 @@ textures. A home is stored as the game state at the end of a game, so nothing ha
 
 ## Run
 
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
+
 ```bash
 npm install
 npm run seed      # 8 made-up homes to test with (npm run seed -- 20 for more)

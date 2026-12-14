@@ -2,7 +2,7 @@
 
 One hall chooses a material (full screen, no room), the other puts it in the room. Roles swap every turn.
 
-First time: `npm install`
+First time: `npm install` (never done that before? See [the prerequisites](../PREREQUISITES.md)).
 
 ## One Mac (split screen)
 

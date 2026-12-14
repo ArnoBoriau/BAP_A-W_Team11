@@ -21,6 +21,8 @@ If everyone walks away mid-question, it starts over for the next group.
 
 ## Run
 
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
+
 ```bash
 npm install --ignore-scripts   # ml5's postinstall needs a dev-only tool
 npm run dev

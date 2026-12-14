@@ -8,6 +8,8 @@ Two clients (A and B) on the same machine send the numbers 1–5 to each other t
 
 ## Run
 
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
+
 ```bash
 npm install
 npm start

@@ -3,6 +3,8 @@
 3D walkthrough of the arrival concept: entrance door, a 90 m corridor, and a pavilion of boxes in the hall at each end. A tube carries messages between both sides.
 
 ## Open locally
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
+
 Terminal in this folder: `npm run dev` (opens http://localhost:5173).
 Or: VS Code → install *Live Server* → right-click `index.html` → *Open with Live Server*.
 

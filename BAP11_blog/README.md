@@ -111,6 +111,8 @@ The pillars, tags and other option lists are defined in `src/consts.ts` (keep `p
 
 ## Commands
 
+New to Node.js, npm or the terminal? Read [the prerequisites](../PREREQUISITES.md) first.
+
 | Command | Action |
 | --- | --- |
 | `npm install` | Install dependencies |

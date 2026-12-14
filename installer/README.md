@@ -1,7 +1,8 @@
 # The Agora app
 
 One zip to send to the client, for a Mac and for Windows. They double-click Agora; it checks
-everything, downloads what it needs, builds the game and starts it. No terminal, no `npm`.
+everything, downloads what it needs, builds the game and starts it. No terminal, no `npm`: the
+client doesn't need any of [the prerequisites](../PREREQUISITES.md) the other projects ask for.
 
 ## Making the zip
 

@@ -16,6 +16,8 @@ too far and it drifts away. With a hand in view the mouse wheel does nothing.
 
 ## Run
 
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
+
 ```sh
 npm install
 npm run dev

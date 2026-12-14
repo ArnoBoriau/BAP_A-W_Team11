@@ -22,6 +22,8 @@ The sliders (top left) show the character as it moves, and you can set any axis 
 
 ## Run
 
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
+
 ```bash
 npm install
 npm run dev
