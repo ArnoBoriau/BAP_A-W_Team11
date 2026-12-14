@@ -1,51 +1,80 @@
-# BAP Team 11 × ARCHITECT@WORK: code
+# BAP Team 11 × ARCHITECT@WORK
 
-All the code of our bachelor project in one repository: the installation (**agora.**), the proofs
-of concept that led to it, the small tests behind them, the concept walkthroughs and the project
-blog.
+This is the code for our bachelor project (BAP) at school, made for ARCHITECT@WORK. We built an
+interactive installation for the event: two players in two halls build a house together, one
+picking materials and the other placing them, while a particle screen next to each of them shows
+what those materials actually do.
 
-## Start here
+The installation itself is **[agora.](agora/README.md)**. That's the part that matters most, and the
+folder to open first if you just want to see what we made.
 
-The current version is **[`agora/`](agora/)**: two halls, two screens, one house. One player picks a
-material, the other puts it somewhere in the designer's house, the roles swap, and a particles
-screen in each hall shows what the materials do. It's played with one hand in the air (or a mouse).
+## What's in here
 
-```bash
-cd agora
-npm install
-npm run dev
-```
+Everything we made for the project lives in this one repo, but not every folder matters equally.
+Each project has its own README with the details and how to run it.
 
-Open the printed URL → **This Mac** → **Open both windows**. Press **P** in a window to pretend
-someone is standing in front of it. The full guide is in [agora/README.md](agora/README.md), the
-test-session checklist in [agora/TESTME.md](agora/TESTME.md).
+### [agora.](agora/README.md)
 
-## How the repository is built (mono-repo)
+The installation: two screens, one house, played with one hand in the air (or a mouse if there's
+no camera). This is the main thing we made. The checklist we use during test sessions is in
+[agora/TESTME.md](agora/TESTME.md).
 
-One git repository, many projects. Every project is **standalone**: its own `package.json`, its own
-`node_modules`, its own `npm run dev`. There's no root `package.json` and no npm workspaces, so the
-projects don't share code at runtime. When a later version builds on an earlier one, the code was
-copied forward on purpose. A test or an old proof of concept stays exactly as it was, so you can
-always go back and see what worked.
+### [archive](archive/README.md)
+
+The website for after the event. Every house people built at agora is saved in Supabase, and the
+archive puts them all in one street that you can walk along and visit. It's online through
+Vercel: <!-- TODO: archive URL -->
+
+### [BAP11_blog](BAP11_blog/README.md)
+
+Our project site for the teachers, with research, process, feedback, team roles, time tracking
+and planning. It's built with Astro, pulls its content from our Notion, and is also online
+through Vercel: <!-- TODO: blog URL -->
+
+### [installer](installer/README.md)
+
+Turns agora into a single zip the client can run without ever opening a terminal. They
+double-click `Agora`, and it sets up everything it needs, starts the game and gives them a link
+for the second computer. It works on both Mac and Windows, and we've tested it on both. If agora
+is ever set up at the event without us there, this is how.
+
+### The rest
+
+How we got there. You don't need any of it to run agora, but it shows the process.
+
+- **demo/** holds the proofs of concept that came before agora:
+  [v1](demo/proof-of-concept/README.md), [v2](demo/proof-of-concept-v2/README.md),
+  [v3](demo/proof-of-concept-v3/README.md) and [v4](demo/proof-of-concept-v4/README.md).
+- **walktrough/** has two 3D walkthroughs we used to show the concept at the event:
+  [v1](walktrough/demo_walktrough/README.md) and [v2](walktrough/demo_walktrough-v2/README.md).
+- **tests/** is a set of small experiments, each one answering a single question (see
+  [the tests](#the-tests) below).
+
+## How the repo is set up
+
+It's a monorepo, but a simple one: there's no root `package.json` and no workspaces. Each project
+has its own `package.json`, its own `node_modules` and its own `npm run dev`, and the projects
+don't share any code. When a newer version built on an older one, we copied the code over, so an
+old proof of concept or test still runs exactly the way it did back then.
 
 ```
 BAP_code/
-├── agora/            the installation: current version, the one to run
-├── archive/          the website for afterwards: the houses built at the event (Supabase)
-├── demo/             the proofs of concept that led to agora, oldest first
+├── agora/            the installation (the one to run)
+├── installer/        packs agora into a double-click app for Mac and Windows
+├── archive/          the street of houses built at the event (Supabase)
+├── BAP11_blog/       the project site for the teachers (Astro + Notion)
+├── demo/             proofs of concept, oldest first
 │   ├── proof-of-concept      v1: one room, take turns choosing a place and a material
-│   ├── proof-of-concept-v2   giver/placer roles, a house of five rooms, room per room
-│   ├── proof-of-concept-v3   the A@W look, the wireframe flow, particles screens
-│   └── proof-of-concept-v4   v3 played by hand (MediaPipe hand tracking)
-├── tests/            small experiments, one question each (see the table below)
-├── walktrough/       3D walkthroughs of the concept at the event (no build step)
+│   ├── proof-of-concept-v2   giver/placer roles, a house of five rooms
+│   ├── proof-of-concept-v3   the A@W look, the wireframe flow, particle screens
+│   └── proof-of-concept-v4   v3, but played by hand (MediaPipe)
+├── walktrough/       3D walkthroughs of the concept (no build step)
 │   ├── demo_walktrough       entrance, corridor and the pavilions at both ends
 │   └── demo_walktrough-v2    the halls with the installations, playing a scripted game
-└── BAP11_blog/       the project site for the teachers (Astro + Notion): research,
-                      process, feedback, team, time tracking, planning
+└── tests/            small experiments (see below)
 ```
 
-How it grew:
+Roughly how it grew:
 
 ```
 tests ──► demo/proof-of-concept ──► v2 ──► v3 ──► v4 ──► agora
@@ -54,48 +83,48 @@ tests ──► demo/proof-of-concept ──► v2 ──► v3 ──► v4 ─
                                  material-particles  (hands)
 ```
 
-agora is v4 on the designer's Blender house instead of a generated floor plan.
+agora is basically v4, but on the designer's Blender house instead of a generated floor plan.
 
 ### The tests
 
-| Folder | What it tries out |
+| Folder | What we tried |
 | --- | --- |
-| `room-changer` | the React Three Fiber room: materials, procedural textures, camera |
-| `room-orbiter` | orbit and select in the room with hand gestures (MediaPipe Hand Landmarker) |
-| `pulse-presence` | two windows kept in sync with a `BroadcastChannel`; a screen pulses when someone stands at the other one |
-| `window-test` | a launcher that opens one window per screen, each with its own camera |
-| `websockets` | two clients talking through a local WebSocket server (the base of the two-MacBook mode) |
-| `body-test` | body tracking (pose) driving a three.js façade |
-| `multiplayer-choices` | a group votes by where they stand (ml5 MoveNet, up to 6 people) |
-| `qr-test` | vote with your phone through a QR code |
-| `dots-lines` | particle visuals that answer a choice: dots, and lines between close dots |
-| `material-particles` | the side-screen animation of a move: what a material does on an element |
-| `creative-visual` | a GPU particle simulation in shaders |
-| `street-test` | after the event: every home built, in a row along a street |
+| [`room-changer`](tests/room-changer/README.md) | the React Three Fiber room: materials, procedural textures, camera |
+| [`room-orbiter`](tests/room-orbiter/README.md) | orbiting and selecting in the room with hand gestures (MediaPipe) |
+| [`room-orbiter-scroll`](tests/room-orbiter-scroll/README.md) | the same, but with one hand only, zoom included |
+| [`pulse-presence`](tests/pulse-presence/) | two windows in sync over a `BroadcastChannel`; one pulses when someone stands at the other |
+| [`window-test`](tests/window-test/) | a launcher that opens one window per screen, each with its own camera |
+| [`websockets`](tests/websockets/README.md) | two clients talking through a local WebSocket server (the base of the two-computer mode) |
+| [`body-test`](tests/body-test/) | body tracking driving a three.js façade |
+| [`multiplayer-choices`](tests/multiplayer-choices/README.md) | a group votes by where they stand (ml5 MoveNet, up to 6 people) |
+| [`qr-test`](tests/qr-test/README.md) | voting with your phone through a QR code |
+| [`dots-lines`](tests/dots-lines/README.md) | particle visuals that react to a choice |
+| [`material-particles`](tests/material-particles/README.md) | the side-screen animation: what a material does on an element |
+| [`creative-visual`](tests/creative-visual/) | a GPU particle simulation in shaders |
+| [`street-test`](tests/street-test/README.md) | every house built, in a row along a street (became the archive) |
 
-### Branches
+### Running a project
 
-`main` is stable. Each piece of work gets its own branch (`dev`, `poc`, `poc-design`,
-`poc-gestures`, `agora`, `agora-feedback`…) and is merged into `main` through a pull request.
-
-## Running any project
-
-Each project runs on its own. You need [Node.js](https://nodejs.org) (20 or newer).
+Every project runs the same way:
 
 ```bash
 cd <project>      # e.g. tests/dots-lines
-npm install       # once: node_modules isn't in the repository or the zip
-npm run dev       # most projects; tests/websockets uses npm start
+npm install
+npm run dev       # tests/websockets uses npm start
 ```
 
-The walkthroughs need no install: `npm run dev` there serves the folder as it is.
+The walkthroughs don't need an install, `npm run dev` just serves the folder. Anything that uses
+the camera has to run on `localhost` or over https. Most folders have their own README.
 
-Most projects have their own README with more. Projects that use the camera need `localhost` or
-https.
+## Branches
 
-## Not included
+`main` is the stable one. Everything else is a branch per piece of work (`dev`, `poc`,
+`poc-design`, `poc-gestures`, `agora`, `agora-feedback`, …) that gets merged into `main` with a
+pull request.
 
-- `node_modules/`: run `npm install` in the project.
-- `dist/` and `.vercel/`: build output, made again by `npm run build`.
-- `BAP11_blog/.env`: the Notion keys. Copy `.env.example` to `.env` and fill it in (see
-  [BAP11_blog/README.md](BAP11_blog/README.md)).
+## What's not in the repo
+
+- `node_modules/`, so run `npm install` in whichever project you open.
+- `dist/` and `.vercel/`, which `npm run build` makes again.
+- The `.env` files with keys (Notion for the blog, Supabase for agora and the archive). Each
+  project has a `.env.example` to copy, and its README explains what goes in it.
