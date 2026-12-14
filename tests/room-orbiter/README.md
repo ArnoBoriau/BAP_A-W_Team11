@@ -1,16 +1,33 @@
-# React + Vite
+# Room orbiter
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Test: the [room changer](../room-changer/README.md), but controlled with your hands through the
+webcam. It uses MediaPipe's Hand Landmarker to follow your hands, and the mouse keeps working
+next to it.
 
-Currently, two official plugins are available:
+| Gesture | Does |
+| --- | --- |
+| Pinch + release | select the surface under the hand cursor, or press a button |
+| Pinch + drag | orbit around the room |
+| Both hands pinch | zoom (spread them apart to come closer) |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+A small camera preview in the corner shows what the tracker sees.
+[room-orbiter-scroll](../room-orbiter-scroll/README.md) is the follow-up that does all of this,
+zoom included, with one hand.
 
-## React Compiler
+## Run
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
 
-## Expanding the ESLint configuration
+```sh
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Open it in Chrome and allow the camera. The hand model is downloaded from the internet when the
+page loads, so you need a connection (see `src/hands/config.js` to run it offline).
+
+## Tuning
+
+Everything that "feels" off is in `src/hands/config.js`: how hard you have to pinch, how much
+arm movement covers the screen, how smooth or jittery the cursor is, and how fast it orbits.
+Each value has a comment explaining what it does.
