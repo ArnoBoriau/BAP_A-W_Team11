@@ -14,7 +14,7 @@
 //                                            steps in with you" under them, and a bar filling
 //                                            up: "You start together in a moment". Then it
 //                                            fades out and the cameras go back to the corner.
-//                                            (After the gesture intro, if that's playing.)
+//                                            (The gesture intro comes after it.)
 //
 // The look (Figma, BAP - Design, 731:16125): the agora logo, a scanner target
 // in the middle that breathes (Pulse.jsx), the title big under it in Michroma,

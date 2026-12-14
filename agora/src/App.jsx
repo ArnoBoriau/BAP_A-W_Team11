@@ -7,7 +7,8 @@
 //   /                   → launcher to open them
 //
 // The flow, per hall (as in the designer's wireframes):
-//   waiting for the other hall → "Hall B has joined!" + how a round works
+//   the pulse, to draw people in → the meeting: both cameras, the other hall
+//   or the computer → the gesture intro (how to use your hands) → the game
 //   giver:  choose 3 materials → send → "on their way" → see what the other
 //           hall changed → "Now you place what they send"
 //   placer: the house, waiting for materials → "materials have arrived" →

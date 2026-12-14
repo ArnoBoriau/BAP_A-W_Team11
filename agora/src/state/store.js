@@ -30,7 +30,7 @@ const facts = {
   computer: false, // the opponent is the computer (in this window)
   brief: null, // null | 'person' | 'computer' | 'arrived': shown before playing
   notice: null, // null | 'left' | 'joined': a handover mid-game
-  intro: false, // the gesture intro is playing (HandIntro.jsx)
+  intro: false, // the gesture intro is still to come or playing (HandIntro.jsx)
   // What settle() saw last time, to tell joining from a handover.
   last: { people: false, together: false, replaced: false },
   // How far "we see you, hold on" is (0…1), written every frame by the
@@ -54,8 +54,9 @@ function derive(s) {
     replaced,
     people,
     together, // both players are here (or the computer)
-    playing: together && !s.brief, // and the brief is over: the game takes input
-    meeting: !!s.brief && !s.intro, // the brief shows: both cameras big in the middle
+    // and the meeting and the gesture intro after it are over: the game takes input
+    playing: together && !s.brief && !s.intro,
+    meeting: !!s.brief, // the brief shows: both cameras big in the middle
     // "the other player", whether that's a person or the computer
     otherOnline: s.computer || s.peerOnline,
     otherHere: s.computer || s.peerHere,

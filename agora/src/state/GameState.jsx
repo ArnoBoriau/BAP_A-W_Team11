@@ -34,8 +34,9 @@
 //
 // Joining shows a short brief before the game is playable: `brief`, the
 // meeting screen (WaitingScreen.jsx): both cameras big in the middle, who
-// joined, "The game starts in a moment". While the gesture intro plays
-// (`intro`, ui/HandIntro.jsx) the brief waits, so the meeting comes after it.
+// joined, "The game starts in a moment". The gesture intro (`intro`,
+// ui/HandIntro.jsx) comes after it, and the game waits for that too:
+//   pulse (waiting) → meeting (partner or computer) → gesture intro → game
 // A handover in the middle of a game doesn't: a short `notice` says what
 // happened and the game carries on.
 //
@@ -83,7 +84,7 @@ export function GameSync() {
     return () => clearTimeout(timer)
   }, [computer, replaced, here, people])
 
-  // The brief counts down once the intro is over.
+  // The brief counts down from the moment it shows.
   useEffect(() => {
     if (!meeting) return
     const timer = setTimeout(() => useGame.getState().update({ brief: null }), BRIEF_MS)
