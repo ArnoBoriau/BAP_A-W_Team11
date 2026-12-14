@@ -1,15 +1,16 @@
-# The Agora app (installer)
+# agora. The installer
 
 The client shouldn't need a terminal, Node.js or this README to run [agora](../agora/README.md)
-at the event. So we pack it into one zip with an app inside. They double-click it, and it does
+at the event. So we pack it into one zip with the **Agora app** inside. They double-click it, and it does
 everything by itself: it gets what it needs, builds the game, starts it and opens it in Chrome.
 
 The same zip works on a Mac and on Windows.
 
 ## Making the zip
 
-New to the terminal? Read [the prerequisites](../PREREQUISITES.md) first (you only need the
-terminal part: making the zip doesn't need Node.js).
+Making the zip has to happen **on a Mac** (it uses the Mac's own tools to sign the app), from a
+clone of this repo with git. It doesn't need Node.js. New to the terminal? Read
+[the prerequisites](../PREREQUISITES.md) first; you only need the terminal part.
 
 ```bash
 installer/make-app.sh

@@ -2,7 +2,7 @@
 
 This is the code for our bachelor project (BAP) at school, made for ARCHITECT@WORK. We built an
 interactive installation for the event: two players in two halls build a house together, one
-picking materials and the other placing them, while a particle screen next to each of them shows
+picking materials and the other placing them, while a particles screen next to each of them shows
 what those materials actually do.
 
 The installation itself is **[agora.](agora/README.md)**. That's the part that matters most, and the
@@ -22,15 +22,16 @@ no camera). This is the main thing we made. The checklist we use during test ses
 
 ### [archive](archive/README.md)
 
-The website for after the event. Every house people built at agora is saved in Supabase, and the
-archive puts them all in one street that you can walk along and visit. It's online through
+The website for after the event, a bit like a Spotify Wrapped for the installation. Every house
+people built at agora is saved, and the archive puts them all in one street: visitors can find
+the house they made, see how it grew move by move, and walk through it. It's online through
 Vercel: <!-- TODO: archive URL -->
 
 ### [BAP11_blog](BAP11_blog/README.md)
 
-Our project site for the teachers, with research, process, feedback, team roles, time tracking
-and planning. It's built with Astro, pulls its content from our Notion, and is also online
-through Vercel: <!-- TODO: blog URL -->
+Our project blog, so our teachers can follow along. We keep everything in Notion (logbook, hours,
+planning, team), and this site turns that into a blog through the Notion API, so we never write
+anything twice. It's also online through Vercel: <!-- TODO: blog URL -->
 
 ### [installer](installer/README.md)
 
@@ -46,7 +47,7 @@ How we got there. You don't need any of it to run agora, but it shows the proces
 - **demo/** holds the proofs of concept that came before agora:
   [v1](demo/proof-of-concept/README.md), [v2](demo/proof-of-concept-v2/README.md),
   [v3](demo/proof-of-concept-v3/README.md) and [v4](demo/proof-of-concept-v4/README.md).
-- **walktrough/** has two 3D walkthroughs we used to show the concept at the event:
+- **walktrough/** has two 3D walkthroughs that show what the concept would look like at the event:
   [v1](walktrough/demo_walktrough/README.md) and [v2](walktrough/demo_walktrough-v2/README.md).
 - **tests/** is a set of small experiments, each one answering a single question (see
   [the tests](#the-tests) below).
@@ -67,7 +68,7 @@ BAP_code/
 ├── demo/             proofs of concept, oldest first
 │   ├── proof-of-concept      v1: one room, take turns choosing a place and a material
 │   ├── proof-of-concept-v2   giver/placer roles, a house of five rooms
-│   ├── proof-of-concept-v3   the A@W look, the wireframe flow, particle screens
+│   ├── proof-of-concept-v3   the A@W look, the wireframe flow, particles screens
 │   └── proof-of-concept-v4   v3, but played by hand (MediaPipe)
 ├── walktrough/       3D walkthroughs of the concept (no build step)
 │   ├── demo_walktrough       entrance, corridor and the pavilions at both ends
