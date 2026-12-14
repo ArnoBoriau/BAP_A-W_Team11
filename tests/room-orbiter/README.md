@@ -1,33 +1,22 @@
 # Room orbiter
 
-Test: the [room changer](../room-changer/README.md), but controlled with your hands through the
-webcam. It uses MediaPipe's Hand Landmarker to follow your hands, and the mouse keeps working
-next to it.
+**The question:** can you control the 3D room with your hands instead of a mouse?
 
-| Gesture | Does |
-| --- | --- |
-| Pinch + release | select the surface under the hand cursor, or press a button |
-| Pinch + drag | orbit around the room |
-| Both hands pinch | zoom (spread them apart to come closer) |
-
-A small camera preview in the corner shows what the tracker sees.
-[room-orbiter-scroll](../room-orbiter-scroll/README.md) is the follow-up that does all of this,
-zoom included, with one hand.
+The [room changer](../room-changer/README.md), but with the webcam following your hands
+(MediaPipe). Pinch to pick a surface or press a button, pinch and drag to turn around the room,
+pinch with both hands to zoom. The mouse still works too.
 
 ## Run
 
 New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
 
-```sh
+```bash
 npm install
 npm run dev
 ```
 
-Open it in Chrome and allow the camera. The hand model is downloaded from the internet when the
-page loads, so you need a connection (see `src/hands/config.js` to run it offline).
+Open it in Chrome and allow the camera. It needs internet (the hand model is downloaded when the
+page loads). If it feels off, the tuning is in `src/hands/config.js`.
 
-## Tuning
-
-Everything that "feels" off is in `src/hands/config.js`: how hard you have to pinch, how much
-arm movement covers the screen, how smooth or jittery the cursor is, and how fast it orbits.
-Each value has a comment explaining what it does.
+**Ended up in:** [v4](../../demo/proof-of-concept-v4/README.md) and agora. The follow-up is
+[room-orbiter-scroll](../room-orbiter-scroll/README.md).

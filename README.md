@@ -93,15 +93,15 @@ agora is basically v4, but on the designer's Blender house instead of a generate
 | [`room-changer`](tests/room-changer/README.md) | the React Three Fiber room: materials, procedural textures, camera |
 | [`room-orbiter`](tests/room-orbiter/README.md) | orbiting and selecting in the room with hand gestures (MediaPipe) |
 | [`room-orbiter-scroll`](tests/room-orbiter-scroll/README.md) | the same, but with one hand only, zoom included |
-| [`pulse-presence`](tests/pulse-presence/) | two windows in sync over a `BroadcastChannel`; one pulses when someone stands at the other |
-| [`window-test`](tests/window-test/) | a launcher that opens one window per screen, each with its own camera |
+| [`pulse-presence`](tests/pulse-presence/README.md) | two windows in sync over a `BroadcastChannel`; one pulses when someone stands at the other |
+| [`window-test`](tests/window-test/README.md) | a launcher that opens one window per screen, each with its own camera |
 | [`websockets`](tests/websockets/README.md) | two clients talking through a local WebSocket server (the base of the two-computer mode) |
-| [`body-test`](tests/body-test/) | body tracking driving a three.js façade |
+| [`body-test`](tests/body-test/README.md) | body tracking driving a three.js façade |
 | [`multiplayer-choices`](tests/multiplayer-choices/README.md) | a group votes by where they stand (ml5 MoveNet, up to 6 people) |
 | [`qr-test`](tests/qr-test/README.md) | voting with your phone through a QR code |
 | [`dots-lines`](tests/dots-lines/README.md) | particle visuals that react to a choice |
 | [`material-particles`](tests/material-particles/README.md) | the side-screen animation: what a material does on an element |
-| [`creative-visual`](tests/creative-visual/) | a GPU particle simulation in shaders |
+| [`creative-visual`](tests/creative-visual/README.md) | a GPU particle simulation in shaders |
 | [`street-test`](tests/street-test/README.md) | every house built, in a row along a street (became the archive) |
 
 ### Running a project
