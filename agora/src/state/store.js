@@ -31,6 +31,14 @@ const facts = {
   brief: null, // null | 'person' | 'computer' | 'arrived': shown before playing
   notice: null, // null | 'left' | 'joined': a handover mid-game
   intro: false, // the gesture intro is still to come or playing (HandIntro.jsx)
+  // The start's particle transitions (ui/introParticles.js): 'meet' while the
+  // pulse's particles form the meeting's cameras, 'in' while the cameras turn
+  // back into particles (the tiles hide for both), 'out' while the particles
+  // go to the game (the house renders at full speed).
+  transition: null,
+  // When the particle ring under the house starts to fade in (performance.now()),
+  // or null: not yet (scene/ParticleRing.jsx).
+  ringAt: null,
   // What settle() saw last time, to tell joining from a handover.
   last: { people: false, together: false, replaced: false },
   // How far "we see you, hold on" is (0…1), written every frame by the
@@ -118,6 +126,8 @@ export const useGame = create((set, get) => {
     dispatch,
     setSeen: (seen) => update({ seen }),
     setIntro: (intro) => update({ intro }),
+    setTransition: (transition) => update({ transition }),
+    setRing: (ringAt) => update({ ringAt }),
     toggleFake: () => update((s) => ({ faked: !s.faked })),
     // What this player picked but didn't send yet: { round, materialId, surfaceId }
     // (the giver: the material they clicked last; the placer: the one they use).

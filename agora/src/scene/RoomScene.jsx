@@ -13,6 +13,7 @@ import { Room } from './Room'
 import { CameraRig } from './CameraRig'
 import { HandControls } from './HandControls'
 import { ShadowsOnDemand } from './shadows'
+import { ParticleRing } from './ParticleRing'
 import { PIXEL_RATIO } from '../pixelRatio'
 
 // The A@W black box: the house is a model standing in a dark room.
@@ -54,6 +55,7 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
 
       <Lighting />
       <Plinth />
+      <ParticleRing />
 
       {/* The model loads from public/models: the stage shows until it's there. */}
       <Suspense fallback={null}>

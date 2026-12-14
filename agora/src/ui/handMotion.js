@@ -104,6 +104,15 @@ const BLINK = 0.06 // a box flickers on, as the tracker's do
 // tracker's noise, kept quiet.
 const DOTS = [[-1.05, -0.55], [-0.6, 0.15], [0.62, -1.6], [0.95, -0.25], [1.25, 0.25], [-0.85, 0.95], [0.45, 1.25], [-0.15, 1.45]]
 
+// Where the drawn hand's 21 points are on the screen, in CSS px, for a pose
+// on this canvas: the same placing as handDrawer's. The intro's particles
+// form the hand there (introParticles.js).
+export function handOnScreen(canvas, pose) {
+  const r = canvas.getBoundingClientRect()
+  const unit = r.height * UNIT
+  return handPoints(pose).map(([x, y]) => [r.left + r.width / 2 + x * unit, r.top + r.height / 2 + (y + LIFT) * unit])
+}
+
 // The five steps on `tl`, one after the other: each title comes in, the hand
 // shows it, the title goes. `titles`: one element per step, in STEPS order.
 // `dashes`: optional, one element per step, lit (data-on) for the step that plays.

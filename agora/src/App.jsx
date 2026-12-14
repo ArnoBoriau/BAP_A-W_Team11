@@ -39,6 +39,7 @@ import { Notices } from './ui/Notices'
 import { HandInput } from './hands/HandInput'
 import { LoadingScreen } from './ui/LoadingScreen'
 import { HandIntro } from './ui/HandIntro'
+import { ParticleLayer } from './ui/ParticleLayer'
 import { PerfMeter } from './ui/PerfMeter'
 import { HandReminder } from './ui/HandReminder'
 
@@ -67,7 +68,7 @@ export default function App() {
 }
 
 function PlayerScreen({ player }) {
-  const { game, role, playing, toggleFake, preview } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, toggleFake: s.toggleFake, preview: s.preview })))
+  const { game, role, playing, transition, toggleFake, preview } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, transition: s.transition, toggleFake: s.toggleFake, preview: s.preview })))
   const finished = isFinished(game)
   const step = useInterlude(game, player) // 'reveal' | 'switch' | null, after each placement
   const placing = !finished && role === 'placer' && game.phase === 'place'
@@ -164,7 +165,7 @@ function PlayerScreen({ player }) {
       <div className="viewport" inert={!lookable || giving} hidden={giving}>
         <RoomScene
           active={!giving}
-          idle={!playing}
+          idle={!playing && transition !== 'out'} // the intro's particles go to the house: draw it fully
           config={house.config}
           glazing={house.glazing}
           selectedId={step === 'reveal' ? game.lastMove.surfaceId : selectedId}
@@ -193,6 +194,7 @@ function PlayerScreen({ player }) {
       <WaitingScreen />
       <HandReminder active={live} />
       <HandIntro />
+      <ParticleLayer />
       <PresenceTile />
       <HandInput />
       <LoadingScreen />

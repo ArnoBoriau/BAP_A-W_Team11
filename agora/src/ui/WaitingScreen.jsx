@@ -16,6 +16,10 @@
 //                                            fades out and the cameras go back to the corner.
 //                                            (The gesture intro comes after it.)
 //
+// Into the meeting, the pulse turns into particles, and they form the two
+// cameras where the tiles land in the middle; the tiles fade in where they are
+// (Figma "Overgangen gebruiken tussen frames"; introParticles.js).
+//
 // The look (Figma, BAP - Design, 731:16125): the agora logo, a scanner target
 // in the middle that breathes (Pulse.jsx), the title big under it in Michroma,
 // one small line. It pulses faster when someone in the other hall is waiting
@@ -24,12 +28,17 @@
 // see App.jsx.)
 
 import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { layer } from './introParticles'
 import { BRIEF_MS } from '../state/GameState'
 import { useShallow } from 'zustand/react/shallow'
 import { useGame } from '../state/store'
 import { COLORS } from '../state/game'
 import { Pulse } from './Pulse'
 import { Logo } from './Logo'
+
+// The meeting's start (seconds): the pulse's particles turn a moment, then form the cameras, then the tiles show.
+const MEET = { cameras: 0.9, shown: 2.1 }
 
 export function WaitingScreen() {
   const { player, opponent, link, here, otherHere, computer, replaced, together, meter, meeting } = useGame(useShallow((s) => ({ player: s.player, opponent: s.opponent, link: s.link, here: s.here, otherHere: s.otherHere, computer: s.computer, replaced: s.replaced, together: s.together, meter: s.meter, meeting: s.meeting })))
@@ -47,6 +56,34 @@ export function WaitingScreen() {
     if (meeting) setMeetings((n) => n + 1)
   }
   const ring = useRef(null)
+
+  // The meeting starts: the pulse's rings as particles, then the cameras.
+  useEffect(() => {
+    if (!meetings) return
+    const store = useGame.getState
+    const particles = layer()
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    particles.pulse(innerWidth / 2, innerHeight / 2 - 7.24 * rem, 18.6 * rem) // where .pulse is (index.css)
+    store().setTransition('meet')
+    const ctx = gsap.context(() => {
+      // once the tiles have glided to the middle (index.css .tile: 0.9 s)
+      gsap.delayedCall(MEET.cameras, () => {
+        const cams = [...document.querySelectorAll('.tile__cam')]
+        particles.cameras(cams.map((cam) => cam.getBoundingClientRect()))
+      })
+      gsap.delayedCall(MEET.shown, () => {
+        store().setTransition(null)
+        particles.fadeOut(1.2)
+      })
+    })
+    return () => {
+      ctx.revert()
+      if (store().transition === 'meet') {
+        store().setTransition(null)
+        particles.fadeOut(0.4)
+      }
+    }
+  }, [meetings])
 
   // The "we see you, hold still" ring fills with the dwell timer. Straight
   // to the DOM every frame, no React render.

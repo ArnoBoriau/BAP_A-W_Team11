@@ -31,6 +31,7 @@ import { useGame } from '../state/store'
 import { dealOffer, materialsWord, picksFor } from '../state/game'
 import { LASER, laserStart } from '../config/laser'
 import { swatchStyle } from './swatch'
+import { SLAB, SLAB_H, SLAB_W } from './slab'
 import fxLines from '../assets/hud/picker/fx-lines.svg'
 import fxDots from '../assets/hud/picker/fx-dots.svg'
 import glow from '../assets/hud/picker/glow.svg'
@@ -204,12 +205,6 @@ function Backdrop() {
 // most WOBBLE px), and every layer is redrawn from those corners on GSAP's
 // ticker, so the edges, the texture and the lines move together like joints.
 // Not with reduced motion.
-const SLAB = [
-  [11.5627, 134.683], [110.953, 13.687], [296.768, 0.723067], [435.05, 164.932],
-  [409.122, 337.784], [240.591, 432.853], [63.4183, 359.391],
-]
-const SLAB_W = 446.592
-const SLAB_H = 437.951
 const BLUE_EDGE = [-10.8032, 0] // the design's offsets of the two edges behind
 const WHITE_EDGE = [10.8033, 4.3219]
 const WOBBLE = 7 // px on the design's frame, each way

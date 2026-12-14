@@ -19,6 +19,11 @@
 // Both figures get real hands with fingers from the hand tracker
 // (src/hands/handTracker.js), sent along with the pose.
 //
+// The start's particles (ui/introParticles.js) make the cameras, and take
+// them apart again: the tiles hide while the pulse's particles form them in the
+// middle (WaitingScreen.jsx) and fade in there; after the meeting they hide
+// while their particles stream off (HandIntro.jsx) and come back in their corner.
+//
 // The meeting (the brief, when someone joins; Figma 731:16253 and 731:16281):
 // the two tiles glide from the corner to the middle of the screen and grow,
 // side by side and the same size, with cut corners, until the game starts.
@@ -53,7 +58,7 @@ const myHand = () => (handInput.present && handInput.hand ? handInput.hand.flatM
 const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
-  const { player, computer, otherHere, setSeen, meter, meeting } = useGame(useShallow((s) => ({ player: s.player, computer: s.computer, otherHere: s.otherHere, setSeen: s.setSeen, meter: s.meter, meeting: s.meeting })))
+  const { player, computer, otherHere, setSeen, meter, meeting, transition } = useGame(useShallow((s) => ({ player: s.player, computer: s.computer, otherHere: s.otherHere, setSeen: s.setSeen, meter: s.meter, meeting: s.meeting, transition: s.transition })))
   const them = computer ? 'Computer' : hallName(other(player))
   const remoteCanvas = useRef(null)
   const selfCanvas = useRef(null)
@@ -147,7 +152,7 @@ export function PresenceTile() {
   // In the meeting the computer gets the dot too: it has joined.
   const live = (otherHere && !computer) || (meeting && computer)
   return (
-    <section className="tile" data-meeting={meeting} aria-label="The other hall, abstracted">
+    <section className="tile" data-meeting={meeting} data-dissolved={transition === 'in' || transition === 'meet'} aria-label="The other hall, abstracted">
       <div className="tile__viewfinder" aria-hidden="true">
         <span className="tile__caption">CAM 01 · You</span>
         <span className="tile__caption tile__caption--remote">CAM 02 · {them}</span>
