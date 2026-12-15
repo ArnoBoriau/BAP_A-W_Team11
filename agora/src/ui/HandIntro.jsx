@@ -49,7 +49,7 @@ import { SLAB, SLAB_H, SLAB_W } from './slab'
 import { Logo } from './Logo'
 import effectsBackground from '../assets/hud/waiting/effects-background.svg'
 
-const HAND_MS = 2000 // a hand must be in view this long for "Move your hand" to be done: straight on to "Pinch to select"
+const HAND_MS = 1000 // a hand must be in view this long for "Move your hand" to be done: straight on to "Pinch to select"
 // Coming in (seconds from the end of the meeting). The backdrop covers the
 // screen at once, so the picker or the house never shows in between. The
 // cameras glide back to their corner meanwhile (index.css .tile: 0.6 s delay

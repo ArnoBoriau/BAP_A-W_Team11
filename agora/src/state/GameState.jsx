@@ -55,8 +55,8 @@ import { knowsMaterials } from '../net/materials'
 import { HOUSE_S } from '../scene/Room'
 
 const STALE_MS = 3000
-export const FALLBACK_MS = 10000 // alone this long, the computer joins
-export const BRIEF_MS = 10000 // the meeting: "The other hall has joined"
+export const FALLBACK_MS = 8000 // alone this long, the computer joins
+export const BRIEF_MS = 6000 // the meeting: "The other hall has joined"
 export const FINISH_MS = 20000 // a finished house stays this long (the last reveal, 10 s, and the house, 10 s), then it goes down and a new one comes up
 const NOTICE_MS = 4000 // "Hall B left, the computer takes over"
 
