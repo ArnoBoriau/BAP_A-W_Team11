@@ -2223,6 +2223,13 @@ kbd {
 }
 
 /* Torn strips of cyan and red (ui/glitch.js). */
+.laser__drift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .laser__glitch {
   position: absolute;
   inset: 0;
@@ -2230,212 +2237,164 @@ kbd {
   height: 100%;
 }
 
-/* --- the HUD around it --- */
-
-/* Top left: the material's settings, in a row. */
-.laser__props {
-  position: absolute;
-  top: 2.5rem;
-  left: 12.375rem;
-  display: flex;
-  gap: 2.5rem;
-  font-size: 0.625rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.laser__props b {
-  margin-left: 0.5rem;
-  color: var(--hud-blue);
-  font-weight: 700;
-}
-
-/* Top middle: what happened, which material, the time. */
-.laser__head {
-  position: absolute;
-  top: 3.1875rem;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.375rem;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
-.laser__title {
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 400;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-}
-
-.laser__subtitle {
-  color: var(--hud-blue);
-  font-size: 0.5625rem;
-  letter-spacing: 0.1em;
-  text-transform: lowercase;
-}
-
-.laser__subtitle::first-letter {
-  text-transform: uppercase;
-}
-
-.laser__clock {
-  position: absolute;
-  top: 3.8125rem;
-  left: calc(50% + 14.375rem);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.5625rem;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Left: the material's name and specs, typed in. */
 .laser__specs {
   position: absolute;
-  top: 9.375rem;
-  left: 4.4375rem;
+  right: calc(100% + 7rem);
+  bottom: calc(100% - 2.356rem);
+  width: max-content;
+  max-width: 22rem;
+}
+
+.laser__specs::before,
+.laser__specs dl::before {
+  content: '';
+  position: absolute;
+  top: 0.25rem;
+  bottom: -0.25rem;
+  left: -1rem;
+  width: 0.125rem;
+  background: var(--accent);
+}
+
+.laser__specs dl::before {
+  top: -1.75rem;
 }
 
 .laser__name {
-  min-height: 2.6875rem;
-  margin: 0 0 0.75rem;
+  position: relative;
+  max-width: 18rem;
+  min-height: 2.5rem;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 1.875rem;
+  font-size: 2rem;
   line-height: normal;
+  letter-spacing: -0.02em;
   text-transform: none;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+}
+
+.laser__line::before {
+  content: attr(data-full);
+  visibility: hidden;
+}
+
+.laser__size {
+  visibility: hidden;
+}
+
+.laser__name span[data-type],
+.laser__line span {
+  position: absolute;
+  inset: 0;
+}
+
+.laser__line {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 1.3125rem;
+  margin: 1.1875rem 0 0;
+  overflow-wrap: break-word;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: normal;
+  letter-spacing: 0.02em;
 }
 
 .laser__specs dl {
+  position: absolute;
+  top: 100%;
+  left: 0;
   display: grid;
-  gap: 0.8125rem;
-  margin: 0;
-}
-
-.laser__specs dl div {
-  display: grid;
-  grid-template-columns: 5.5625rem auto;
-  align-items: baseline;
+  gap: 1.1875rem;
+  margin: 1.75rem 0 0;
 }
 
 .laser__specs dt {
-  color: var(--hud-blue);
-  font-size: 0.625rem;
+  margin-bottom: 0.0625rem;
+  color: #8798ad;
+  font-size: 0.75rem;
+  line-height: normal;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .laser__specs dd {
-  min-height: 1.0625rem;
+  min-height: 1.25rem;
   margin: 0;
-  font-size: 0.8125rem;
+  color: #e4f0ff;
+  font-size: 0.9375rem;
   font-weight: 700;
+  line-height: normal;
+  letter-spacing: 0.06em;
   white-space: pre;
 }
 
-/* Bottom left: the round, big and faint, and what this is. */
-.laser__caption {
+.laser__trace {
   position: absolute;
-  left: 4.4375rem;
-  top: calc(50% + 2.0625rem);
-  bottom: 4rem;
-  display: flex;
-  flex-direction: column;
+  top: 1.6875rem;
+  left: -5.3rem;
+  width: 1.15rem;
+  height: 0.09375rem;
+  background: rgba(158, 197, 255, 0.85);
 }
 
-.laser__round {
-  flex: 1;
-  color: rgba(255, 255, 255, 0.18);
+.laser__trace::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -0.3rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  background: var(--hud-blue);
+  transform: translateY(-50%);
+}
+
+.laser__trace::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 2.552rem;
+  height: 0.09375rem;
+  background: rgba(158, 197, 255, 0.85);
+  transform-origin: 0 50%;
+  transform: rotate(32.6deg);
+}
+
+.laser__trace i {
+  position: absolute;
+  top: 1.375rem;
+  left: 3.3rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem 0 0 -0.25rem;
+  background: var(--hud-blue);
+}
+
+.laser__title {
+  position: absolute;
+  top: 53rem;
+  left: 0;
+  width: 100%;
   font-family: var(--font-display);
-  font-size: 4rem;
+  font-size: 3.125rem;
+  font-weight: 400;
   line-height: normal;
-}
-
-.laser__caption strong {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-}
-
-.laser__caption strong span:first-child {
-  color: var(--hud-blue);
-}
-
-.laser__caption small {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.5625rem;
-  line-height: 0.875rem;
-}
-
-/* Bottom right: the radar. */
-.laser__radar {
-  position: absolute;
-  right: 3.75rem;
-  bottom: 5rem;
-  width: 18.75rem;
-  height: 18.75rem;
-  overflow: visible;
-}
-
-.laser__radar-line {
-  fill: none;
-  stroke: rgba(158, 197, 255, 0.45);
-  stroke-width: 1;
-}
-
-.laser__radar-line--strong {
-  stroke: var(--hud-blue);
-  stroke-width: 1.5;
-  filter: drop-shadow(0 0 4px #0072b6);
-}
-
-.laser__radar-line--dots {
-  stroke: var(--hud-blue);
-  stroke-dasharray: 1 3;
-  transform-origin: 150px 150px;
-  animation: laser-spin 12s linear infinite;
-}
-
-.laser__radar-ping {
-  fill: none;
-  stroke: var(--hud-blue);
-  stroke-width: 1.5;
-  transform-origin: 150px 150px;
-  animation: laser-ping 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
-}
-
-@keyframes laser-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes laser-ping {
-  from {
-    opacity: 0.9;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(4.5);
-  }
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* --- the centre piece --- */
 
-/* The solid frame, 375 px, where the material lands. Everything else of the
-   centre piece is placed from its top-left corner. */
+
 .laser__stage {
   position: absolute;
-  top: calc(50% - 11.725rem);
-  left: calc(50% - 12.2rem);
-  width: 23.45rem;
-  height: 23.45rem;
+  top: calc(50% - 14.5625rem);
+  left: calc(50% - 12.375rem);
+  width: 24.75rem;
+  height: 24.75rem;
 }
 
 .laser__pixels,
@@ -2444,6 +2403,7 @@ kbd {
   inset: 0;
   width: 100%;
   height: 100%;
+  clip-path: polygon(2.875rem 0, 100% 0, 100% 21.875rem, 21.875rem 100%, 0 100%, 0 2.875rem);
 }
 
 .laser__pixels {
@@ -2468,105 +2428,53 @@ kbd {
   overflow: visible;
 }
 
-/* 1.5 px of the 375 (in the viewBox's 100). Not a non-scaling stroke: that
-   would measure the dashes in px, and the line draws itself in by them. */
-.laser__frame rect {
+.laser__frame path {
   fill: none;
   stroke: rgba(255, 255, 255, 0.9);
-  stroke-width: 0.4;
+  stroke-width: 1.496;
   stroke-dasharray: 1;
 }
 
-/* The scanner window: 363 × 361 px, moved by MaterialLaser.jsx. Its dashes
-   (5 px on, 3.4 off, as in the design) keep running, the way the material comes. */
 .laser__window {
-  --dash: rgba(255, 255, 255, 0.85);
-  --period: 0.525rem;
   position: absolute;
   inset: 0 auto auto 0;
-  width: 96.82%;
-  height: 96.28%;
-  background:
-    linear-gradient(90deg, var(--dash) 60%, transparent 0) 0 0 / var(--period) 1.25px repeat-x,
-    linear-gradient(90deg, var(--dash) 60%, transparent 0) 0 100% / var(--period) 1.25px repeat-x,
-    linear-gradient(180deg, var(--dash) 60%, transparent 0) 0 0 / 1.25px var(--period) repeat-y,
-    linear-gradient(180deg, var(--dash) 60%, transparent 0) 100% 0 / 1.25px var(--period) repeat-y;
+  width: 100%;
+  height: 100%;
+}
+
+.laser__window svg {
+  position: absolute;
+  top: -2rem;
+  left: -2rem;
+  width: 28.75rem;
+  height: 28.75rem;
+  overflow: visible;
+}
+
+.laser__window path {
+  fill: none;
+}
+
+.laser__window-faint {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.056;
+}
+
+.laser__window-dash {
+  stroke: rgba(158, 197, 255, 0.8);
+  stroke-width: 1.232;
+  stroke-dasharray: 5.016 3.344;
   animation: laser-ants 0.5s linear infinite;
 }
 
-.laser--out .laser__window {
+.laser--out .laser__window-dash {
   animation-direction: reverse;
 }
 
 @keyframes laser-ants {
   to {
-    background-position:
-      calc(-1 * var(--period)) 0,
-      var(--period) 100%,
-      0 var(--period),
-      100% calc(-1 * var(--period));
+    stroke-dashoffset: -8.36;
   }
-}
-
-/* The window's tag: a recognition box's label, as the particles screen
-   draws it (particles/render/tracker.js), on its top-left corner. */
-.laser__tag {
-  position: absolute;
-  bottom: 100%;
-  left: -1px;
-  padding: 0.125rem 0.5rem 0.1875rem 0.25rem;
-  background: #0e1111;
-  color: rgba(225, 238, 255, 0.9);
-  font-family: var(--font-text);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* The axis numbers around it. */
-.laser__tick {
-  position: absolute;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.625rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.laser__tick[data-live] {
-  color: var(--hud-blue);
-}
-
-/* Right of it: how far it is. */
-.laser__readout {
-  position: absolute;
-  top: 3.725rem;
-  left: 39.7875rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  white-space: nowrap;
-}
-
-.laser__readout span {
-  color: var(--hud-blue);
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.laser__percent {
-  min-width: 7.125rem;
-  font-family: var(--font-display);
-  font-size: 1.875rem;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.laser__readout .laser__loaded {
-  color: #7cffb2;
-  opacity: 0;
 }
 
 @keyframes notice {
