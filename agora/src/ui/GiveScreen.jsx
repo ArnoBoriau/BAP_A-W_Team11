@@ -54,6 +54,7 @@ import { BARS, NUMBERS_LEFT, NUMBERS_RIGHT, RULES } from './hudNumbers'
 // A place on the design's 1920 × 1080 frame, in px, as rem.
 const rem = (px) => `${px / 16}rem`
 const at = (x, y, w, h) => ({ left: rem(x), top: rem(y), ...(w != null && { width: rem(w) }), ...(h != null && { height: rem(h) }) })
+const span = (x, y, w, h) => (x <= 0 && w >= 1900 ? { left: 0, top: rem(y), width: '100%', ...(h != null && { height: rem(h) }) } : at(x, y, w, h))
 
 // Sent, the picker doesn't cut away: it stays, as it was, for HOLD seconds
 // while it lets go (its parts fade out, its material becomes the scanner's
@@ -146,6 +147,8 @@ function Picker({ game, leaving }) {
         </p>
       </header>
 
+      <div className="pick__stage">
+
       <Preview material={shown} />
       <Detail material={shown} />
 
@@ -190,7 +193,7 @@ function Picker({ game, leaving }) {
         <span className="hud-button__text">Send</span>
         <img className="hud-button__icon" src={sendArrow} alt="" />
       </button>
-
+      </div>
     </div>
   )
 }
@@ -253,21 +256,21 @@ function Backdrop() {
   return (
     <div className="pick__backdrop" aria-hidden="true">
       <i className="pick__fx pick__vignette" />
-      <i className="pick__fx" style={{ ...at(0, 300, 1920, 170), background: 'linear-gradient(rgba(158,197,255,0), rgba(158,197,255,0.1), rgba(158,197,255,0))' }} />
-      <img className="pick__fx" src={fxLines} alt="" style={at(0, 0, 1920, 1081)} />
-      <img className="pick__fx" src={fxDots} alt="" style={at(0, 0, 1918, 1076)} />
-      <img className="pick__fx" src={glow} alt="" style={at(-115.9, -75.53, 2151.8, 1231.06)} />
+      <i className="pick__fx" style={{ ...span(0, 300, 1920, 170), background: 'linear-gradient(rgba(158,197,255,0), rgba(158,197,255,0.1), rgba(158,197,255,0))' }} />
+      <img className="pick__fx" src={fxLines} alt="" style={{ ...span(0, 0, 1920, 1081), height: '100%' }} />
+      <img className="pick__fx" src={fxDots} alt="" style={{ ...span(0, 0, 1918, 1076), height: '100%' }} />
+      <img className="pick__fx" src={glow} alt="" style={{ left: '-6%', top: '-7%', width: '112%', height: '114%' }} />
       {/* the design's rules, bars and number columns (Figma 1003:66233) */}
       {RULES.map(([x, y, w, a]) => (
-        <i key={`${x}-${y}`} className="pick__fx pick__rule" style={{ ...at(x, y, w, 1), opacity: a }} />
+        <i key={`${x}-${y}`} className="pick__fx pick__rule" style={{ ...span(x, y, w, 1), opacity: a }} />
       ))}
       {BARS.map(([x, y, w, h, color]) => (
-        <i key={`${x}-${y}`} className="pick__fx" style={{ ...at(x, y, w, h), background: color }} />
+        <i key={`${x}-${y}`} className="pick__fx" style={{ ...span(x, y, w, h), background: color }} />
       ))}
       <p className="pick__fx pick__numbers" style={at(47.17, 283.04)}>
         {NUMBERS_LEFT.join('\n')}
       </p>
-      <p className="pick__fx pick__numbers" style={at(1816.2, 283.04)}>
+      <p className="pick__fx pick__numbers" style={{ top: rem(283.04), right: rem(66.8) }}>
         {NUMBERS_RIGHT.join('\n')}
       </p>
     </div>
@@ -330,7 +333,7 @@ function Preview({ material }) {
 
   return (
     <div className="pick__preview" aria-hidden="true">
-      <div ref={slab} className="pick__slab" style={{ ...at(715.89, 379.51, SLAB_W, SLAB_H), '--slab-clip': toClip(SLAB) }}>
+      <div ref={slab} className="pick__slab" style={{ ...at(960 - SLAB_W / 2, 379.51, SLAB_W, SLAB_H), '--slab-clip': toClip(SLAB) }}>
         <svg viewBox={`0 0 ${SLAB_W} ${SLAB_H}`} fill="none">
           <polygon data-edge="blue" points={toPoints(SLAB, BLUE_EDGE)} opacity="0.9" fill="#1A8CFF" fillOpacity="0.5" stroke="#1A8CFF" strokeWidth="1.4" />
           <polygon data-edge="white" points={toPoints(SLAB, WHITE_EDGE)} opacity="0.7" fill="white" fillOpacity="0.25" stroke="white" strokeWidth="1.4" />
@@ -353,7 +356,7 @@ function Preview({ material }) {
           {material && <path data-diagonals="" d={toDiagonals(SLAB)} stroke="white" strokeOpacity="0.45" />}
         </svg>
       </div>
-      <img className="pick__fx" src={previewFrame} alt="" style={at(655.29, 304.77, 587.358, 587.358)} />
+      <img className="pick__fx" src={previewFrame} alt="" style={at(960 - 587.358 / 2, 304.77, 587.358, 587.358)} />
     </div>
   )
 }
@@ -425,6 +428,7 @@ function Sent() {
       <DriftBackdrop startedAt={startedAt} drift={over} />
       <div className="pick__sent" role="status" style={{ animationDelay: `${wait}ms`, '--wait': `${wait}ms` }}>
         <Logo />
+        <div className="pick__stage">
         <h2 className="pick__title pick__sent-title" style={at(0, 494.5, 1920)}>
           {one ? 'Your material is on the way' : 'Your materials are on their way'}
         </h2>
@@ -433,6 +437,7 @@ function Sent() {
             <i />
           </span>
           <p>Sending to other hall</p>
+        </div>
         </div>
       </div>
     </div>

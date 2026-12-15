@@ -691,8 +691,8 @@ button.place__card {
 .fx__lines {
   position: absolute;
   inset: 0;
-  background-position: -0.672rem 0;
-  background-size: 120.6675rem 67.5625rem;
+  background-position: 0 0;
+  background-size: 100% 100%;
   background-repeat: no-repeat;
   animation: fx-shimmer 5s steps(1) infinite;
 }
@@ -1387,8 +1387,8 @@ kbd {
      middle, fine scanlines and dots, on the app's own black (nothing of the
      room shows through). */
   background:
-    url('./assets/hud/waiting/glow.svg') center / 116.515rem 75.268rem no-repeat,
-    url('./assets/hud/waiting/effects.svg') -0.672rem 0 / 120.6675rem 67.5625rem no-repeat,
+    url('./assets/hud/waiting/glow.svg') center / max(116.515rem, 100%) max(75.268rem, 100%) no-repeat,
+    url('./assets/hud/waiting/effects.svg') 0 0 / 100% 100% no-repeat,
     var(--bg);
   transition:
     opacity 0.8s ease,
@@ -1846,6 +1846,15 @@ kbd {
   overflow: hidden;
   color: #ffffff;
   font-family: var(--font-text);
+}
+
+.pick__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120rem;
+  height: 67.5rem;
+  translate: -50% -50%;
 }
 
 .pick__backdrop,
@@ -3194,8 +3203,8 @@ button[data-hand-press] {
      glow, fine scanlines and dots, on the page's near-black; the little
      markers (effects background) sit over it. */
   background:
-    url('./assets/hud/waiting/glow.svg') center / 116.515rem 75.268rem no-repeat,
-    url('./assets/hud/waiting/effects.svg') -0.672rem 0 / 120.6675rem 67.5625rem no-repeat,
+    url('./assets/hud/waiting/glow.svg') center / max(116.515rem, 100%) max(75.268rem, 100%) no-repeat,
+    url('./assets/hud/waiting/effects.svg') 0 0 / 100% 100% no-repeat,
     var(--bg);
 }
 
@@ -4176,13 +4185,49 @@ button[data-hand-press] {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
 }
 
 .hall__rings img:nth-child(1) { width: 12rem; height: 12rem; }
 .hall__rings img:nth-child(2) { width: 7.75rem; height: 7.75rem; }
 .hall__rings img:nth-child(3) { width: 3.75rem; height: 3.75rem; }
 .hall__rings img:nth-child(4) { width: 0.875rem; height: 0.875rem; }
+
+.hall__rings,
+.hall__stem {
+  transition: opacity 0.6s ease;
+}
+
+.hall[data-empty='false'] .hall__rings,
+.hall[data-empty='false'] .hall__stem {
+  opacity: 0;
+}
+
+.hall[data-empty='true'] .hall__rings img {
+  animation: hall-ring 2.4s ease-in-out infinite;
+}
+
+.hall[data-empty='true'] .hall__rings img:nth-child(3) { animation-delay: 0.25s; }
+.hall[data-empty='true'] .hall__rings img:nth-child(2) { animation-delay: 0.5s; }
+.hall[data-empty='true'] .hall__rings img:nth-child(1) { animation-delay: 0.75s; }
+
+@keyframes hall-ring {
+  0%,
+  100% {
+    opacity: 0.35;
+    scale: 0.94;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall[data-empty='true'] .hall__rings img {
+    animation: none;
+  }
+}
 
 .hall__stem {
   position: absolute;

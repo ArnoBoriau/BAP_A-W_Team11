@@ -14,15 +14,16 @@ import { Drift } from './MaterialLaser'
 
 const rem = (px) => `${px / 16}rem`
 const at = (x, y, w, h) => ({ left: rem(x), top: rem(y), width: rem(w), height: rem(h) })
+const span = (x, y, w, h) => (x <= 0 && w >= 1900 ? { left: 0, top: rem(y), width: '100%', ...(h != null && { height: rem(h) }) } : at(x, y, w, h))
 
 export function DriftBackdrop({ startedAt, drift = true }) {
   return (
     <div className="pick__backdrop" aria-hidden="true">
       <i className="pick__fx pick__vignette" />
-      <i className="pick__fx" style={{ ...at(0, 300, 1920, 170), background: 'linear-gradient(rgba(158,197,255,0), rgba(158,197,255,0.1), rgba(158,197,255,0))' }} />
-      <img className="pick__fx" src={fxLines} alt="" style={at(0, 0, 1920, 1081)} />
-      <img className="pick__fx" src={fxDots} alt="" style={at(0, 0, 1918, 1076)} />
-      <img className="pick__fx" src={glow} alt="" style={at(-115.9, -75.53, 2151.8, 1231.06)} />
+      <i className="pick__fx" style={{ ...span(0, 300, 1920, 170), background: 'linear-gradient(rgba(158,197,255,0), rgba(158,197,255,0.1), rgba(158,197,255,0))' }} />
+      <img className="pick__fx" src={fxLines} alt="" style={{ ...span(0, 0, 1920, 1081), height: '100%' }} />
+      <img className="pick__fx" src={fxDots} alt="" style={{ ...span(0, 0, 1918, 1076), height: '100%' }} />
+      <img className="pick__fx" src={glow} alt="" style={{ left: '-6%', top: '-7%', width: '112%', height: '114%' }} />
       {drift && <Drift startedAt={startedAt} />}
     </div>
   )
