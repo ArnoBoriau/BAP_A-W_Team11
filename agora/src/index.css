@@ -3248,15 +3248,15 @@ button[data-hand-press] {
 
 /* The hand and its title, together in the middle of the screen. */
 .hand-intro__hand {
-  width: min(60rem, 90vw);
-  height: 44vh;
+  width: min(68rem, 92vw);
+  height: 58vh;
 }
 
 /* Pulled up into the canvas's empty bottom, close under the wrist (the
    canvas keeps that room for the zoom step, when the hand grows). */
 .hand-intro__titles {
   display: grid;
-  margin-top: -7vh;
+  margin-top: -10vh;
 }
 
 /* As in the design: Michroma, big, not in capitals. */
