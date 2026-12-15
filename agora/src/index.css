@@ -295,6 +295,15 @@ button.place__card {
   background: rgba(14, 17, 17, 0.85);
 }
 
+.info__backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: default;
+}
+
 .info__card {
   position: absolute;
   top: 50%;
@@ -327,9 +336,17 @@ button.place__card {
 }
 
 .info__card[data-long='true'] .info__title {
-  top: 3.5625rem;
+  top: 2.25rem;
   right: 5.63rem;
-  font-size: min(1.875rem, calc(46rem / var(--len)));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 31rem;
+  height: 5.5rem;
+  font-size: 1.5rem;
+  line-height: 1.35;
+  text-align: right;
+  white-space: normal;
 }
 
 .info__swatch {

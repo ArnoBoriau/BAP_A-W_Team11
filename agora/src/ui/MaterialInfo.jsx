@@ -44,12 +44,24 @@ function finishOf(material) {
   return roughness >= 0.7 ? 'Matte' : 'Satin'
 }
 
+function describe(material) {
+  const { bump = 0.5, metalness = 0, clearcoat = 0, params = {} } = material.row
+  const relief = bump < 0.3 ? 'smooth' : bump < 1 ? 'lightly textured' : 'textured'
+  const first = `${finishOf(material)}, ${relief} ${material.family}.`
+  let second = null
+  if (params.mirror) second = 'Mirror-like: it reflects the house.'
+  else if (material.through || params.transmission > 0) second = 'Transparent: it lets the light through.'
+  else if (metalness >= 0.5) second = 'A metal that catches the light.'
+  else if (clearcoat > 0) second = 'With a glossy layer on top.'
+  return second ? `${first}\n${second}` : first
+}
+
 export function MaterialInfo({ material, onClose }) {
   const long = material.label.length > SHORT_MAX
   const shape = long ? SHAPES.long : SHAPES.short
   const categories = material.categories.map((id) => CATEGORIES_BY_ID[id]?.label ?? id)
   const family = material.family.charAt(0).toUpperCase() + material.family.slice(1)
-  const description = material.row.description
+  const description = material.row.description ?? describe(material)
   const rows = [
     ['Finish', finishOf(material)],
     ['Pattern', `${material.tileSize} m`],
@@ -58,6 +70,7 @@ export function MaterialInfo({ material, onClose }) {
 
   return (
     <div className="info" role="dialog" aria-modal="true" aria-label={material.label}>
+      <button type="button" className="info__backdrop" aria-label="Close" onClick={onClose} />
       <div className="info__card" data-long={long}>
         <svg className="info__frame" viewBox="0 0 1028 640" aria-hidden="true">
           <path d={shape.outer} fill="none" stroke="#9EC5FF" strokeOpacity="0.5" strokeWidth="1.2" />
@@ -70,9 +83,7 @@ export function MaterialInfo({ material, onClose }) {
             <polygon key={points} points={points} fill="#0E1111" stroke="#FFFFFF" strokeWidth="2" />
           ))}
         </svg>
-        <h2 className="info__title" style={{ '--len': material.label.length }}>
-          {material.label}
-        </h2>
+        <h2 className="info__title">{material.label}</h2>
         <span className="info__swatch" style={swatchStyle(material)} />
         <p className="info__line">{`${categories[0]}  •  ${family}`}</p>
         {description && <p className="info__text">{description}</p>}
