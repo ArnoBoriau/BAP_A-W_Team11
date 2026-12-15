@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { FOOTPRINT } from '../house/config/room'
+import { pulse } from './pulse'
 
 const TAU = Math.PI * 2
 const Y = -0.03
@@ -50,13 +51,16 @@ const NO_HIT = () => null
 export function Ring() {
   const geometry = useMemo(() => build(), [])
   const turn = useRef()
+  const dots = useRef()
   useFrame((_, delta) => {
     turn.current.rotation.y += delta * 0.05
+    turn.current.scale.setScalar(1 + 0.35 * pulse.value)
+    dots.current.size = 2.6 + 2.4 * pulse.value
   })
   return (
     <group ref={turn} position={[FOOTPRINT.centre[0], 0, FOOTPRINT.centre[1]]}>
       <points geometry={geometry} raycast={NO_HIT} frustumCulled={false}>
-        <pointsMaterial size={2.6} sizeAttenuation={false} vertexColors transparent opacity={0.9} depthWrite={false} fog={false} />
+        <pointsMaterial ref={dots} size={2.6} sizeAttenuation={false} vertexColors transparent opacity={0.9} depthWrite={false} fog={false} />
       </points>
     </group>
   )
