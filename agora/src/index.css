@@ -1848,6 +1848,22 @@ kbd {
   max-width: none;
 }
 
+.pick__rule {
+  background: #9ec5ff;
+}
+
+/* The little number columns down both sides: 7 px type, the design's grey. */
+.pick__numbers {
+  margin: 0;
+  color: #8798ad;
+  font-family: var(--font-text);
+  font-size: 0.4423rem;
+  line-height: 1.0319rem;
+  letter-spacing: 0.0265rem;
+  white-space: pre;
+  opacity: 0.85;
+}
+
 /* The design's vignette: dark towards the edges. */
 .pick__vignette {
   inset: 0;
@@ -2124,6 +2140,8 @@ kbd {
   margin: 0;
   font-size: 1.5625rem;
   font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
   text-transform: uppercase;
 }
 
@@ -2135,10 +2153,18 @@ kbd {
 
 .pick__about-meta {
   color: #8798ad;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pick__about-text {
   color: #d6e2f2;
+  /* never more than the panel holds: three lines, then an ellipsis */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* The meters start where the design's do, after the space of its icon. */
@@ -2148,6 +2174,13 @@ kbd {
   align-items: center;
   gap: 0.625rem;
   padding-left: 1.6569rem;
+}
+
+.pick__meter-icon {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .pick__meter-label {

@@ -13,14 +13,15 @@
 //
 // The picker is the design's 1920 × 1080 frame, drawn in rem (1rem = 16px at
 // 1080p, 32px on a 4K TV: see index.css), so it matches the design on both.
-// Kept calm on purpose: the design's rulers, dial, number columns and small
-// HUD labels are left out; what's left is what helps you choose. The frames
+// Kept calm: the design's rules, bars and number columns are there as quiet
+// decoration (ui/hudNumbers.js); its small HUD labels are left out. The frames
 // are the design's own pictures (assets/hud/picker); what shows a material
 // (its swatch, the big shape in the middle) is drawn here, in the material's
 // own texture. The camera tiles top right are PresenceTile.jsx.
 //
-// The middle and the right answer the choice: until you pick, the shape is
-// empty and the panels have nothing in them (see visuals-answer-choices).
+// The middle and the right answer the choice. They're never empty: a turn
+// starts with the first of the four already picked (the design shows one
+// picked), and the choice moves as you click another.
 
 import { useEffect, useId, useRef, useState } from 'react'
 import gsap from 'gsap'
@@ -44,7 +45,10 @@ import cardBg from '../assets/hud/picker/card-bg.svg'
 import cardBgChosen from '../assets/hud/picker/card-bg-chosen.svg'
 import cardBrackets from '../assets/hud/picker/card-brackets.svg'
 import sendArrow from '../assets/hud/picker/send-arrow.svg'
+import iconGloss from '../assets/hud/picker/icon-gloss.svg'
+import iconRelief from '../assets/hud/picker/icon-relief.svg'
 import { Logo } from './Logo'
+import { BARS, NUMBERS_LEFT, NUMBERS_RIGHT, RULES } from './hudNumbers'
 
 // A place on the design's 1920 × 1080 frame, in px, as rem.
 const rem = (px) => `${px / 16}rem`
@@ -59,16 +63,20 @@ export function GiveScreen() {
 function Picker() {
   const { game, sendMaterials, preview } = useGame(useShallow((s) => ({ game: s.game, sendMaterials: s.sendMaterials, preview: s.preview })))
   const needed = picksFor(game)
-  // Local until they're sent: the other hall only sees the final choice.
-  // Tied to the round, so a new turn starts without a choice.
-  const [choice, setChoice] = useState({ round: 0, ids: [], last: null })
-  const current = choice.round === game.round ? choice : { round: game.round, ids: [], last: null }
-  const chosen = current.ids
-  const full = chosen.length >= needed
   const single = needed === 1
-
   // This turn's offer: the same four in both windows, for the whole turn.
   const offer = dealOffer(game)
+
+  // Local until they're sent: the other hall only sees the final choice.
+  // Tied to the round. A new turn starts with the first of the four already
+  // picked (when it's one to send), so the middle and the right are never empty;
+  // click another to change it.
+  const first = offer[0].materialId
+  const start = { round: game.round, ids: single ? [first] : [], last: single ? first : null }
+  const [choice, setChoice] = useState({ round: 0, ids: [], last: null })
+  const current = choice.round === game.round ? choice : start
+  const chosen = current.ids
+  const full = chosen.length >= needed
 
   // One to send: a click picks it (another click picks another, nothing to
   // undo). Several: a click adds it, or takes it off again.
@@ -79,7 +87,7 @@ function Picker() {
   }
 
   // This hall sees the material clicked last already (their particles screen), before it's sent.
-  const shownId = current.last ?? chosen.at(-1) ?? null
+  const shownId = current.last ?? chosen.at(-1) ?? first
   useEffect(() => {
     preview({ round: game.round, materialId: shownId })
   }, [preview, game.round, shownId])
@@ -93,7 +101,7 @@ function Picker() {
 
       <Logo />
       <header className="pick__head" style={at(54, 123.4, 1172)}>
-        <h2 className="pick__title">It’s your turn to choose materials</h2>
+        <h2 className="pick__title">It’s your turn to choose {single ? 'a material' : 'materials'}</h2>
         <p className="pick__lead">
           The other hall is designing the house. Pick <strong>{count}</strong> for them.
         </p>
@@ -169,6 +177,16 @@ function nameSize(label) {
   return { fontSize: rem(px) }
 }
 
+// The name in the info panel stays on one line, in the panel: as big as the
+// design's (25 px) while it fits the 443 px, smaller for the longest names.
+// What was in brackets ("PET") moves to the line under it.
+const ABOUT_WIDTH = 443.4 // px
+const abbreviation = (material) => material.label.match(/\(([^)]*)\)\s*$/)?.[1] ?? null
+function aboutNameSize(label) {
+  const px = Math.max(14, Math.min(25, ABOUT_WIDTH / (0.6 * label.length)))
+  return { fontSize: rem(px) }
+}
+
 // "Matte, deep relief": what the material's settings say about it, for the
 // detail panel (the catalogue has no maker or description: data/README.md).
 function describe(material) {
@@ -180,8 +198,15 @@ function describe(material) {
   return `${kind}: ${finish}, ${relief}. The pattern repeats every ${material.tileSize} m.`
 }
 
-// 0…10 lit bars.
+// The two meters (Figma 1003:66233), both straight from the material's
+// settings in the catalogue, 0…10 lit bars:
+//   Gloss   how shiny it is: 1 − roughness (a mirror is full), a coat adds a little
+//   Relief  how deep its surface is: bump, 0 flat … 2 deep
 const bars = (value) => Math.round(Math.min(1, Math.max(0, value)) * 10)
+function gloss(material) {
+  const { roughness = 0.6, clearcoat = 0, params = {} } = material.row
+  return params.mirror ? 1 : 1 - roughness + clearcoat * 0.25
+}
 
 // Behind everything, kept quiet: the vignette, a soft band of light, fine
 // scanlines and dots, and the blue glow in the middle.
@@ -193,6 +218,19 @@ function Backdrop() {
       <img className="pick__fx" src={fxLines} alt="" style={at(0, 0, 1920, 1081)} />
       <img className="pick__fx" src={fxDots} alt="" style={at(0, 0, 1918, 1076)} />
       <img className="pick__fx" src={glow} alt="" style={at(-115.9, -75.53, 2151.8, 1231.06)} />
+      {/* the design's rules, bars and number columns (Figma 1003:66233) */}
+      {RULES.map(([x, y, w, a]) => (
+        <i key={`${x}-${y}`} className="pick__fx pick__rule" style={{ ...at(x, y, w, 1), opacity: a }} />
+      ))}
+      {BARS.map(([x, y, w, h, color]) => (
+        <i key={`${x}-${y}`} className="pick__fx" style={{ ...at(x, y, w, h), background: color }} />
+      ))}
+      <p className="pick__fx pick__numbers" style={at(47.17, 283.04)}>
+        {NUMBERS_LEFT.join('\n')}
+      </p>
+      <p className="pick__fx pick__numbers" style={at(1816.2, 283.04)}>
+        {NUMBERS_RIGHT.join('\n')}
+      </p>
     </div>
   )
 }
@@ -286,7 +324,7 @@ function Preview({ material }) {
 // matte it is and how deep its relief.
 function Detail({ material }) {
   const categories = material?.categories.map((c) => CATEGORIES_BY_ID[c].label).join(' • ')
-  const matte = material ? bars(material.row.params?.mirror ? 0 : material.row.roughness) : 0
+  const shine = material ? bars(gloss(material)) : 0
   const relief = material ? bars(material.bump / 2) : 0
   return (
     <section className="pick__detail" aria-live="polite" aria-label="The material you picked">
@@ -295,21 +333,24 @@ function Detail({ material }) {
       <img className="pick__fx" src={detailAccent} alt="" style={at(1310.46, 446.07, 7.02973, 157.243)} />
       {material && (
         <div key={material.id} className="pick__about" style={at(1339.8, 456.27, 443.436)}>
-          <h3 className="pick__about-name">{material.label}</h3>
-          <p className="pick__about-meta">{categories}</p>
+          <h3 className="pick__about-name" style={aboutNameSize(shortName(material))}>
+            {shortName(material)}
+          </h3>
+          <p className="pick__about-meta">{[abbreviation(material), categories].filter(Boolean).join(' • ')}</p>
           <p className="pick__about-text">{describe(material)}</p>
         </div>
       )}
       <img className="pick__fx" src={usageBg} alt="" style={at(1309.09, 626.76, 492.01, 119.335)} />
-      <Meter label="Matte" lit={matte} style={at(1339.8, 654.78, 388, 28)} />
-      <Meter label="Relief" lit={relief} style={at(1339.8, 692.78, 388, 32)} />
+      <Meter label="Gloss" icon={iconGloss} lit={shine} style={at(1339.8, 654.78, 388, 28)} />
+      <Meter label="Relief" icon={iconRelief} lit={relief} style={at(1339.8, 692.78, 388, 32)} />
     </section>
   )
 }
 
-function Meter({ label, lit, style }) {
+function Meter({ label, icon, lit, style }) {
   return (
     <div className="pick__meter" style={style}>
+      <img className="pick__meter-icon" src={icon} alt="" />
       <span className="pick__meter-label">{label}</span>
       <span className="pick__meter-bars" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={10} aria-valuenow={lit}>
         {Array.from({ length: 10 }, (_, i) => (
