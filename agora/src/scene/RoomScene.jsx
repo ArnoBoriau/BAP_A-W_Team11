@@ -11,6 +11,7 @@ import * as THREE from 'three'
 import { FOOTPRINT, SURFACES, SURFACES_BY_ID } from '../config/room'
 import { Room } from './Room'
 import { RevealAnchor } from './RevealAnchor'
+import { Readout } from './Readout'
 import { CameraRig } from './CameraRig'
 import { HandControls } from './HandControls'
 import { ShadowsOnDemand } from './shadows'
@@ -34,7 +35,7 @@ const IDLE_MS = 500 // behind the waiting screen: a frame now and then keeps the
 // active: false = not shown at all (the giver's turn): no frames. idle: hidden
 // behind the waiting screen: a frame every IDLE_MS, so the model, textures and
 // shaders are ready when it opens, without the cost of 60 frames a second.
-export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, hint = false, active = true, idle = false, sidePanel = true, anchor = null, snap = false }) {
+export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, hint = false, active = true, idle = false, sidePanel = true, anchors = [], snap = false, transparent = false }) {
   return (
     <Canvas
       frameloop={!active ? 'never' : idle ? 'demand' : 'always'}
@@ -51,7 +52,7 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
     >
       <ShadowsOnDemand />
       {active && idle && <Idle />}
-      <color attach="background" args={[BACKGROUND]} />
+      {!transparent && <color attach="background" args={[BACKGROUND]} />}
       <fog attach="fog" args={[BACKGROUND, 40, 70]} />
 
       <Lighting />
@@ -73,7 +74,10 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
       </Suspense>
 
       <CameraRig surfaces={SURFACES} selectedId={focusId} view={view} snap={snap} />
-      {anchor && <RevealAnchor surfaceId={anchor.surfaceId} target={anchor.target} />}
+      {anchors.map((anchor) => (
+        <RevealAnchor key={anchor.name} surfaceId={anchor.surfaceId} name={anchor.name} />
+      ))}
+      <Readout />
       <HandControls onSelect={onSelect} />
       {sidePanel && <PanelOffset />}
     </Canvas>

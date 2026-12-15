@@ -18,6 +18,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useGame } from '../state/store'
 import { PICKS } from '../state/game'
 import { REVEAL_MS, SWITCH_MS } from './useInterlude'
+import { Callout } from './Callout'
 import { ParticleBackdrop } from './ParticleBackdrop'
 import { Logo } from './Logo'
 
@@ -26,7 +27,7 @@ const NUMBERS = {
   right: ['03 ▫ 499', '91 ▪ 601', '83 ▪ 625', '40 ▫ 148', '18 ▪ 114', '47 ▪ 235', '77 ▫ 588', '87 ▪ 218', '65 ▪ 836', '47 ▫ 320', '35 ▪ 314', '71 ▪ 929', '82 ▫ 544', '91 ▪ 701', '98 ▪ 814', '17 ▫ 659', '92 ▪ 781', '79 ▪ 790', '83 ▫ 966', '70 ▪ 852', '50 ▪ 259', '16 ▫ 865', '58 ▪ 315', '41 ▪ 419', '47 ▫ 655', '89 ▪ 369', '86 ▪ 670', '11 ▫ 637', '96 ▪ 415', '20 ▪ 414', '41 ▫ 212', '16 ▪ 752', '75 ▪ 848', '69 ▫ 577'],
 }
 
-export function Interlude({ step, anchorRef }) {
+export function Interlude({ step }) {
   const { game, role } = useGame(useShallow((s) => ({ game: s.game, role: s.role })))
   if (!step) return null
   const next = role === 'placer' ? 'Now you place what they send' : `Now you choose ${PICKS === 1 ? '' : 'materials '}for the other hall`
@@ -45,23 +46,7 @@ export function Interlude({ step, anchorRef }) {
             {lines.join('\n')}
           </p>
         ))}
-        <div className="reveal__callout" ref={anchorRef} aria-hidden="true">
-          <svg className="reveal__target" viewBox="0 0 33 33">
-            <path d="M 0 7.5 L 0 0 L 7.5 0 M 25.5 0 L 33 0 L 33 7.5 M 0 25.5 L 0 33 L 7.5 33 M 25.5 33 L 33 33 L 33 25.5" />
-            <circle cx="16.5" cy="16.5" r="2.8" />
-          </svg>
-          <svg className="reveal__line" viewBox="0 0 405.1 107.4">
-            <path d="M 405.1 0 L 347.56 107.4 L 0 107.4" pathLength="1" />
-          </svg>
-          <p className="reveal__tag">
-            <svg viewBox="0 0 185.1 46.7" aria-hidden="true">
-              <path d="M 0 0 L 185.1 0 L 185.1 35.4 L 172.9 46.7 L 0 46.7 Z" />
-              <rect width="185.1" height="4.2" />
-              <rect width="8.5" height="46.7" />
-            </svg>
-            Your material
-          </p>
-        </div>
+        <Callout label="Your material" name="reveal" run={405.1} drop={107.4} />
         <div className="reveal__timer">
           <span className="reveal__bar" style={{ '--duration': `${REVEAL_MS}ms` }} />
           <p>Next up: your turn to design</p>

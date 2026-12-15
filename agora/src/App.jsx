@@ -17,10 +17,10 @@
 // material picker (no room), the placer gets the room. Roles swap per turn.
 // Nobody in the other hall: the computer plays it (state/GameState.jsx).
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PLAYERS, applyPlacement, fits, hallName, isFinished } from './state/game'
 import { MATERIALS_BY_ID } from './config/materials'
-import { SURFACES_BY_ID, viewOf } from './config/room'
+import { OUTSIDE_ID, SURFACES_BY_ID, viewOf } from './config/room'
 import { GameSync } from './state/GameState'
 import { setPlayer, useGame } from './state/store'
 import { useShallow } from 'zustand/react/shallow'
@@ -34,6 +34,9 @@ import { WaitingScreen } from './ui/WaitingScreen'
 import { ParticlesScreen } from './ui/ParticlesScreen'
 import { DevScreen } from './ui/DevScreen'
 import { Interlude } from './ui/Interlude'
+import { Callout } from './ui/Callout'
+import { HudEffects } from './ui/HudEffects'
+import { hudTargets } from './ui/hudTargets'
 import { useInterlude } from './ui/useInterlude'
 import { Notices } from './ui/Notices'
 import { HandInput } from './hands/HandInput'
@@ -71,7 +74,6 @@ function PlayerScreen({ player }) {
   const { game, role, playing, transition, toggleFake, preview } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, transition: s.transition, toggleFake: s.toggleFake, preview: s.preview })))
   const finished = isFinished(game)
   const step = useInterlude(game, player) // 'reveal' | 'switch' | null, after each placement
-  const anchorRef = useRef(null)
   const placing = !finished && role === 'placer' && game.phase === 'place'
   // Once the house is finished, both see it. While revealing what the other
   // hall did with your materials, you see the room too.
@@ -125,7 +127,7 @@ function PlayerScreen({ player }) {
 
   // Where the camera looks: the picked surface; else where the last material
   // went; at the start and once finished: the whole house.
-  const focusId = finished ? null : (selectedId ?? game.lastMove?.surfaceId ?? null)
+  const focusId = finished ? null : (selectedId ?? (step === 'reveal' ? game.lastMove.surfaceId : null))
 
   // A floor (or the outside) the player chose with the floor buttons: goes
   // before the focus until the next turn (picking a part keeps it, so you
@@ -135,6 +137,15 @@ function PlayerScreen({ player }) {
   const view = look.round === game.round && look.id ? { id: look.id, n: look.n } : null
   const currentView = view?.id ?? viewOf(SURFACES_BY_ID[focusId]?.roomId)
   const chooseView = (id) => setLook((l) => ({ round: game.round, id, n: l.n + 1 }))
+
+  const targets = hudTargets(game)
+  const hints = !step && !giving && !finished && !selectedId && currentView === OUTSIDE_ID
+  const anchors = [
+    step === 'reveal' && { surfaceId: game.lastMove.surfaceId, name: 'reveal' },
+    hints && targets.facade && { surfaceId: targets.facade.id, name: 'facade' },
+    hints && targets.upstairs && { surfaceId: targets.upstairs.id, name: 'upstairs' },
+    hints && targets.visited && { surfaceId: targets.visited.id, name: 'visited' },
+  ].filter(Boolean)
 
   useEffect(() => {
     document.title = hallName(player)
@@ -164,6 +175,7 @@ function PlayerScreen({ player }) {
   return (
     <main className="app">
       <div className="viewport" inert={!lookable || giving} hidden={giving}>
+        {!step && <HudEffects />}
         <RoomScene
           active={!giving}
           idle={!playing && transition !== 'out'} // the intro's particles go to the house: draw it fully
@@ -176,7 +188,8 @@ function PlayerScreen({ player }) {
           canSelect={canSelect}
           hint={hint}
           snap={step === 'reveal'}
-          anchor={step === 'reveal' ? { surfaceId: game.lastMove.surfaceId, target: anchorRef } : null}
+          transparent={!step}
+          anchors={anchors}
         />
       </div>
       {!step && (
@@ -187,12 +200,15 @@ function PlayerScreen({ player }) {
             <>
               <PlacePanel selection={selection} />
               <FloorButtons current={currentView} onChange={chooseView} />
+              {hints && targets.facade && <Callout label="Facade empty" name="facade" run={370} drop={100} scale={1.1} />}
+              {hints && targets.upstairs && <Callout label="Look upstairs" name="upstairs" run={87} drop={148} up scale={1.1} />}
+              {hints && targets.visited && <Callout name="visited" run={116} drop={46} up right stat={{ caption: 'Players visited', value: '336' }} scale={1.3} />}
             </>
           )}
         </div>
       )}
-      <Interlude step={step} anchorRef={anchorRef} />
-      {awaiting && step !== 'reveal' && <WaitingBar reveal={false} />}
+      <Interlude step={step} />
+      {awaiting && step !== 'reveal' && <WaitingBar />}
       <Notices placing={placing} />
       <WaitingScreen />
       <HandReminder active={live} />

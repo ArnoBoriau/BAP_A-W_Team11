@@ -24,15 +24,13 @@ import hudZoom from '../assets/hud/gesture-zoom.svg'
 import hudFist from '../assets/hud/gesture-fist.svg'
 import bg from '../assets/hud/controls-bg.svg'
 import frame from '../assets/hud/controls-frame.svg'
-import brackets from '../assets/hud/controls-brackets.svg'
-import rule from '../assets/hud/controls-rule.svg'
 
 const ROWS = {
   house: [
-    ['pinch', 'Pinch', 'choose'],
-    ['drag', 'Pinch + move', 'turn'],
-    ['zoom', 'Come closer', 'zoom'], // the hand nearer to the camera (hands/config.js HANDS.zoom)
-    ['fist', 'Fist + move', 'move'],
+    ['pinch', 'Pinch', 'select'],
+    ['drag', 'Pinch + move', 'rotate'],
+    ['zoom', 'Move closer', 'zoom'], // the hand nearer to the camera (hands/config.js HANDS.zoom)
+    ['fist', 'Fist + move', 'drag'],
   ],
   picker: [['pinch', 'Pinch', 'choose']],
 }
@@ -59,25 +57,13 @@ function HouseControls() {
   const rows = ROWS.house
   return (
     <section className="hud-controls" aria-label="How to move around">
-      <img className="hud-controls__brackets" src={brackets} alt="" />
       <img className="hud-controls__frame" src={frame} alt="" />
-      <span className="hud-controls__caption" aria-hidden="true">
-        Your hand
-      </span>
-      <span className="hud-controls__caption hud-controls__caption--count" aria-hidden="true">
-        {rows.length} gestures
-      </span>
       <dl className="hud-controls__panel" style={{ backgroundImage: `url("${bg}")` }}>
-        {rows.map(([icon, how, what], i) => (
+        {rows.map(([icon, how, what]) => (
           <div key={how} className="hud-controls__row">
-            {i > 0 && <img className="hud-controls__rule" src={rule} alt="" />}
-            <span className="hud-controls__number" aria-hidden="true">
-              {String(i + 1).padStart(2, '0')}
-            </span>
             <HudIcon name={icon} />
             <dt>{how}</dt>
             <dd>{what}</dd>
-            <i className="hud-dashes" style={{ '--dashes': 10, '--step': '0.8125rem' }} aria-hidden="true" />
           </div>
         ))}
       </dl>

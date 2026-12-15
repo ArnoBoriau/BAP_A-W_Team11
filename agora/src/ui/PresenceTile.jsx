@@ -2,8 +2,8 @@
 // "Process" 813:128 and 813:139): "You" on the left, the other hall on the
 // right and wider. Cut corners (top left, bottom right), a thin blue-grey
 // border, the label on a dark chip; a green dot by "Other hall" while
-// someone's there. Around both a camera viewfinder: four corner brackets and
-// tiny captions above ("CAM 01 · YOU", "CAM 02 · HALL B", "● LIVE"). The
+// someone's there (the computer too). Around both a camera viewfinder: four
+// corner brackets, in the meeting as well. The
 // design's photos are only a stand-in: the tiles draw the live figures.
 //
 //   other hall   → the other player as a soft, glowing figure: their real
@@ -58,7 +58,7 @@ const myHand = () => (handInput.present && handInput.hand ? handInput.hand.flatM
 const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
-  const { player, computer, otherHere, setSeen, meter, meeting, transition, together } = useGame(useShallow((s) => ({ player: s.player, computer: s.computer, otherHere: s.otherHere, setSeen: s.setSeen, meter: s.meter, meeting: s.meeting, transition: s.transition, together: s.together })))
+  const { player, computer, setSeen, meter, meeting, transition, together } = useGame(useShallow((s) => ({ player: s.player, computer: s.computer, setSeen: s.setSeen, meter: s.meter, meeting: s.meeting, transition: s.transition, together: s.together })))
   const remoteCanvas = useRef(null)
   const selfCanvas = useRef(null)
   const computerRef = useRef(computer)
@@ -148,8 +148,6 @@ export function PresenceTile() {
     }
   }, [player, setSeen, meter])
 
-  // In the meeting the computer gets the dot too: it has joined.
-  const live = (otherHere && !computer) || (meeting && computer)
   return (
     <section className="tile" data-meeting={meeting} data-dissolved={transition === 'in' || transition === 'meet'} data-waiting={!together && !meeting} aria-label="The other hall, abstracted">
       <div className="tile__viewfinder" aria-hidden="true">
@@ -166,7 +164,7 @@ export function PresenceTile() {
         <canvas ref={remoteCanvas} />
         <Cuts />
         <figcaption className="tile__label">
-          {live && <span className="tile__live" aria-label="Live" />}
+          <span className="tile__live" aria-label="Live" />
           {computer ? 'Computer' : 'Other hall'}
         </figcaption>
       </figure>

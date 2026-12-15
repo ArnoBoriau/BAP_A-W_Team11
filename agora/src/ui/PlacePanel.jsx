@@ -4,14 +4,11 @@
 // (the house is light, the HUD is made for the design's dark scene):
 //
 //   top left         → the logo
-//   bottom left      → the title, big, a dashed rule over it and a ruler under it:
-//                      "Where will you place it?", or while the material is on
-//                      its way, "Take a look around the house"
+//   bottom left      → the title, big: "It’s your turn to design"
 //   right, centred   → the material you got: its texture, name and a small line,
 //                      on the HUD's dark cut-corner card (several: choose one)
 //   bottom, centred  → Place it here, the picker's Send button (while the material is on its way: the status
-//                      bar, WaitingBar below, drawn by App.jsx so it's there
-//                      during the reveal already)
+//                      bar, WaitingBar below, drawn by App.jsx)
 //   bottom right     → how to move around (Controls.jsx)
 //   left, centred    → the floor buttons (FloorButtons.jsx, from App.jsx)
 //
@@ -28,18 +25,18 @@ import { CATEGORIES_BY_ID } from '../config/categories'
 import { swatchStyle } from './swatch'
 import { Controls } from './Controls'
 import { MaterialInfo } from './MaterialInfo'
-import titleRuler from '../assets/hud/title-ruler.svg'
 import statusBg from '../assets/hud/status-bg.svg'
-import statusRuler from '../assets/hud/status-ruler.svg'
 import applyCheck from '../assets/hud/apply-check.svg'
 import { Logo } from './Logo'
+import { HudNav } from './HudNav'
 
 // What every version of the screen has: the shade over the room's edges, the logo.
-function Frame() {
+function Frame({ current }) {
   return (
     <>
       <div className="place__shade" aria-hidden="true" />
       <Logo />
+      <HudNav current={current} />
     </>
   )
 }
@@ -49,7 +46,7 @@ export function PlacePanel({ selection }) {
   if (isFinished(game)) {
     return (
       <>
-        <Frame />
+        <Frame current="Design" />
         <Title text={"Together you built this house.\nNext door awaits"} />
       </>
     )
@@ -58,8 +55,8 @@ export function PlacePanel({ selection }) {
   const placing = game.phase === 'place'
   return (
     <>
-      <Frame />
-      <Title text={placing ? 'Where will you\nplace it?' : 'Take a look\naround the house'} />
+      <Frame current={placing ? 'Design' : 'Materials'} />
+      <Title text={'It’s your\nturn to design'} />
       {placing && <Materials selection={selection} />}
       {placing && (
         <div className="place__action">
@@ -148,12 +145,7 @@ function Confirm({ selection }) {
 function Title({ text }) {
   return (
     <header className="place__head">
-      <i className="hud-dashes" style={{ '--dashes': 30, '--step': '0.5625rem' }} aria-hidden="true" />
       <h1 className="place__title">{text}</h1>
-      <span className="place__code" aria-hidden="true">
-        <img src={titleRuler} alt="" />
-        AGORA · DESIGN · 0284
-      </span>
     </header>
   )
 }
@@ -163,9 +155,9 @@ function Title({ text }) {
 // misses it. It comes with the reveal of your last material (ui/Interlude.jsx),
 // lower then so the placement in the middle stays visible, and glides up to
 // the middle when the reveal ends.
-export function WaitingBar({ reveal }) {
+export function WaitingBar() {
   return (
-    <div className="place__action place__action--waiting" data-reveal={reveal}>
+    <div className="place__action place__action--waiting">
       <Waiting />
     </div>
   )
@@ -174,13 +166,7 @@ export function WaitingBar({ reveal }) {
 function Waiting() {
   return (
     <p className="place__waiting" role="status" style={{ backgroundImage: `url("${statusBg}")` }}>
-      Waiting for the other hall to choose
-      <span className="waiting__dots" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-      <img className="place__ruler" src={statusRuler} alt="" />
+      Waiting for a material from the other hall ...
     </p>
   )
 }

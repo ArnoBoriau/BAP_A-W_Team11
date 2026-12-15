@@ -14,9 +14,11 @@ import { BOUNDS, MAX_DISTANCE, MIN_DISTANCE, framing } from './framing'
 
 const WALL_POLAR = 1.05 // radians from straight up
 const FLOOR_POLAR = 0.5
+const START = { azimuth: 0.2, polar: 1.38, zoom: 0.85 }
 // How far to stand back from a room: bigger rooms need more distance.
 const roomDistance = (room) => 5 + 1.4 * Math.max(room.x[1] - room.x[0], room.z[1] - room.z[0])
 const OVERVIEW_DISTANCE = roomDistance(OUTSIDE) // the whole house
+const HOME_DISTANCE = OVERVIEW_DISTANCE * START.zoom
 // The distances above suit a wide screen; a narrower window (e.g. two side by
 // side) sees less across, so the camera stands further back.
 const WIDE_ASPECT = 1.5
@@ -26,6 +28,13 @@ function dollyTo(c, distance, animate) {
   framing.distance = distance
   framing.n++
   c.dollyTo(distance, animate)
+}
+
+function goHome(c, fit, animate) {
+  c.moveTo(0, OUTSIDE.eyeY, 0, animate)
+  dollyTo(c, HOME_DISTANCE * fit, animate)
+  const turn = THREE.MathUtils.euclideanModulo(START.azimuth - c.azimuthAngle + Math.PI, Math.PI * 2) - Math.PI
+  c.rotateTo(c.azimuthAngle + turn, START.polar, animate)
 }
 
 // view: { id, n } (n: pressed again, so the same view glides back too) or null
@@ -41,8 +50,12 @@ export function CameraRig({ surfaces, selectedId, view, snap = false }) {
     if (!c) return
     c.setTarget(0, OUTSIDE.eyeY, 0, false)
     c.setBoundary(BOUNDS)
-    framing.distance = c.distance
+    c.rotateTo(START.azimuth, START.polar, false)
   }, [])
+
+  useEffect(() => {
+    if (controls.current) dollyTo(controls.current, HOME_DISTANCE * fit, false)
+  }, [fit])
 
   useEffect(() => {
     const c = controls.current
@@ -53,14 +66,13 @@ export function CameraRig({ surfaces, selectedId, view, snap = false }) {
     if (view) {
       const v = VIEWS_BY_ID[view.id]
       c.moveTo((v.x[0] + v.x[1]) / 2, v.eyeY, (v.z[0] + v.z[1]) / 2, animate)
-      dollyTo(c, (view.id === OUTSIDE_ID ? OVERVIEW_DISTANCE : roomDistance(v) * 0.8) * fit, animate)
+      dollyTo(c, (view.id === OUTSIDE_ID ? HOME_DISTANCE : roomDistance(v) * 0.8) * fit, animate)
       return
     }
 
     const surface = surfaces.find((s) => s.id === selectedId)
     if (!surface) {
-      c.moveTo(0, OUTSIDE.eyeY, 0, animate)
-      dollyTo(c, OVERVIEW_DISTANCE * fit, animate)
+      goHome(c, fit, animate)
       return
     }
 
