@@ -48,6 +48,7 @@ import sendArrow from '../assets/hud/picker/send-arrow.svg'
 import iconGloss from '../assets/hud/picker/icon-gloss.svg'
 import iconRelief from '../assets/hud/picker/icon-relief.svg'
 import { Logo } from './Logo'
+import { Drift } from './MaterialLaser'
 import { BARS, NUMBERS_LEFT, NUMBERS_RIGHT, RULES } from './hudNumbers'
 
 // A place on the design's 1920 × 1080 frame, in px, as rem.
@@ -398,29 +399,41 @@ function Meter({ label, icon, lit, style }) {
   )
 }
 
-// Sent: while the other hall places it. Nothing shows until "Material sent"
-// (MaterialLaser.jsx, over the whole screen) has played, so its text doesn't
-// show through; then the line fades in, in the picker's look. Opened later
-// (a reload): straight away.
+// Sent: while the other hall places it (Figma 1003:66736): the title, and
+// under it a bar with "Sending to other hall". Nothing shows until "Material
+// sent" (MaterialLaser.jsx, over the whole screen) has played, so its text
+// doesn't show through; then the title fades in, and the drifting pixels carry
+// on from where the scanner's were (the same ones, MaterialLaser.jsx's Drift).
+// Opened later (a reload): straight away.
+//
+// The bar only shows that it's on its way: it fills to about a third and then
+// creeps on, slowly, for as long as the other hall takes.
 function Sent() {
   const game = useGame((s) => s.game)
   const one = game.materialIds.length === 1
-  const [wait] = useState(() => Math.max(0, laserStart(game.sentAt) + LASER.out.total * 1000 - performance.now()))
+  const [startedAt] = useState(() => laserStart(game.sentAt))
+  const [wait] = useState(() => Math.max(0, startedAt + LASER.out.total * 1000 - performance.now()))
+  const [over, setOver] = useState(wait === 0)
+  useEffect(() => {
+    if (over) return
+    const timer = setTimeout(() => setOver(true), wait)
+    return () => clearTimeout(timer)
+  }, [over, wait])
   return (
     <div className="pick">
       <Backdrop />
-      <div className="pick__sent" role="status" style={{ animationDelay: `${wait}ms` }}>
+      {over && <Drift startedAt={startedAt} />}
+      <div className="pick__sent" role="status" style={{ animationDelay: `${wait}ms`, '--wait': `${wait}ms` }}>
         <Logo />
-        <span className="pick__sent-eyebrow">Material sent</span>
-        <h2 className="pick__title">{one ? 'Your material is on its way' : 'Your materials are on their way'}</h2>
-        <p className="pick__lead">
-          Where will they place it?
-          <span className="waiting__dots" aria-hidden="true">
-            <i />
-            <i />
+        <h2 className="pick__title pick__sent-title" style={at(0, 494.5, 1920)}>
+          {one ? 'Your material is on the way' : 'Your materials are on their way'}
+        </h2>
+        <div className="pick__sending" style={at(621.26, 967.74, 676.55)}>
+          <span className="pick__sending-bar">
             <i />
           </span>
-        </p>
+          <p>Sending to other hall</p>
+        </div>
       </div>
     </div>
   )

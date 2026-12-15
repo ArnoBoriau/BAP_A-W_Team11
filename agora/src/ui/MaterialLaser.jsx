@@ -152,7 +152,7 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
       }
 
       const power = glitchPower(bursts, t)
-      drawGlitch(glitch, t, power)
+      drawGlitch(glitch, t, power, { streaks: false }) // the two streaks are on every screen (GlitchLines.jsx)
       stage.style.transform = glitchShift(t, power).transform
     }
 
@@ -204,7 +204,10 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
         tl.to(state, { pixels: 0, duration: 0.3, ease: 'power1.in' }, lock)
       }
 
-      tl.to(root.current, { opacity: 0, duration: 0.5, ease: 'power1.in' }, end - 0.5)
+      // The pixels drifting across carry on into the next screen (GiveScreen.jsx's Sent,
+      // which draws the same ones): going out only the rest of this screen lets go.
+      if (incoming) tl.to(root.current, { opacity: 0, duration: 0.5, ease: 'power1.in' }, end - 0.5)
+      else tl.to(q('.laser__veil, .laser__band, .laser__glitch, .laser__stage, .laser__hud'), { opacity: 0, duration: 0.5, ease: 'power1.in' }, end - 0.5)
     }, root)
 
     draw()
@@ -312,6 +315,19 @@ function drawMorph(morph, fill, polygons, { morph: k, morphed }) {
     polygon.setAttribute('points', pts.map(([x, y]) => `${x + dx * (1 - k)},${y + dy * (1 - k)}`).join(' '))
     if (edge !== 'own') polygon.style.opacity = (edge === 'blue' ? 0.9 : 0.7) * (1 - k)
   }
+}
+
+// The drifting pixels alone, on the same clock as the scanner's: they go on
+// exactly where it left them.
+export function Drift({ startedAt }) {
+  const canvas = useRef(null)
+  useLayoutEffect(() => {
+    const draw = () => drawDrift(canvas.current, (performance.now() - startedAt) / 1000)
+    draw()
+    gsap.ticker.add(draw)
+    return () => gsap.ticker.remove(draw)
+  }, [startedAt])
+  return <canvas className="laser__drift" ref={canvas} aria-hidden="true" />
 }
 
 const fmt = (n) => (Math.round((n ?? 0) * 100) / 100).toString()

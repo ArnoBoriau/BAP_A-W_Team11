@@ -2079,31 +2079,64 @@ kbd {
 .pick__sent {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  text-align: center;
   animation: pick-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.pick__sent-eyebrow {
-  color: #9ec5ff;
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+/* the design's title: 76 px, the same tight letters as the picker's */
+.pick__sent-title {
+  position: absolute;
+  font-size: 4.75rem;
+  letter-spacing: -0.475rem;
+  text-align: center;
+  white-space: nowrap;
 }
 
-.pick__sent .pick__lead {
+/* the bar and its line, as on the waiting screen */
+.pick__sending {
+  position: absolute;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.875rem;
+  white-space: nowrap;
 }
 
-.pick__sent .waiting__dots {
-  --me: #9ec5ff;
+.pick__sending-bar {
+  position: relative;
+  width: 100%;
+  height: 0.235rem;
+  overflow: hidden;
+  border-radius: 6rem;
+  background: #d0e3ff;
+}
+
+.pick__sending-bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #4da6dc;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation:
+    sending-fill 1.6s cubic-bezier(0.22, 1, 0.36, 1) var(--wait) both,
+    sending-creep 90s linear calc(var(--wait) + 1.6s) both;
+}
+
+.pick__sending p {
+  margin: 0;
+  color: #d8e8ff;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.0625rem;
+}
+
+@keyframes sending-fill {
+  to { transform: scaleX(0.35); }
+}
+
+@keyframes sending-creep {
+  from { transform: scaleX(0.35); }
+  to { transform: scaleX(0.92); }
 }
 
 /* A new choice fades in: calm, not a flash. The text also rises a little;
@@ -2479,6 +2512,15 @@ kbd {
   overflow: hidden;
   color: #ffffff;
   font-family: var(--font-text);
+  pointer-events: none;
+}
+
+/* The two streaks every screen has (ui/GlitchLines.jsx): over everything, under the cameras. */
+.glitch-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
@@ -3023,10 +3065,11 @@ kbd {
 
 .interlude__title--big {
   position: relative;
-  max-width: 94.7rem;
-  font-size: 5rem;
-  letter-spacing: -0.15rem;
+  max-width: 76rem; /* two lines, as in the design: "…choose a / material for the other hall" */
+  font-size: 4.75rem; /* as the design's other big titles (the picker's Sent) */
+  letter-spacing: -0.475rem;
   text-align: center;
+  text-wrap: balance;
 }
 
 .interlude--switch .meeting__start {

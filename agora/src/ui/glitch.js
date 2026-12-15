@@ -1,15 +1,18 @@
 // Glitches over the laser animation (MaterialLaser.jsx): torn strips in cyan
 // and red that jump, split and drop out, in short bursts. Between bursts only the
-// two streaks of the design are left (Figma 733:18128, 733:18129), twitching.
+// two streaks of the design are left, twitching: the "Effects" layer every
+// screen of the design has (Line 2, Line 3), which ui/GlitchLines.jsx draws
+// on every screen, so here only the bursts are left.
 
 import { PIXEL_RATIO } from '../pixelRatio'
 
 const CYAN = 'rgba(0, 229, 255, '
 const RED = 'rgba(255, 26, 51, '
-// [x, y] in the design (1920 × 1080), where its streaks are
+// [x, y] (the middle of it) in the design (1920 × 1080), where its streaks are:
+// the design's Line 2 (324 → 1084, y 238, 6 high) and Line 3 (1381 → 1801, y 833, 10 high)
 const STREAKS = [
-  { x: 800, y: 300, width: 760, color: CYAN },
-  { x: 1390, y: 775, width: 420, color: RED },
+  { x: 704, y: 241, width: 760, color: CYAN },
+  { x: 1591, y: 838, width: 420, color: RED },
 ]
 const CALM_STEP = 0.13 // seconds a frame of the glitch stays: it jumps, it never glides
 const BURST_STEP = 0.08
@@ -27,7 +30,8 @@ export function glitchPower(bursts, t) {
   return burst ? 1 - ((t - burst[0]) / burst[1]) * 0.6 : 0
 }
 
-export function drawGlitch(canvas, t, power) {
+// streaks: false leaves the two home streaks to whoever else draws them; only the bursts' extras are drawn
+export function drawGlitch(canvas, t, power, { streaks = true } = {}) {
   const w = Math.round(canvas.clientWidth * PIXEL_RATIO)
   const h = Math.round(canvas.clientHeight * PIXEL_RATIO)
   if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
@@ -40,6 +44,7 @@ export function drawGlitch(canvas, t, power) {
   const extra = Math.round(power * EXTRA)
   for (let c = 0; c < STREAKS.length + extra; c++) {
     const r = (salt) => chance(step, c, salt)
+    if (!streaks && c < STREAKS.length) continue
     if (r(0) < (power ? 0.15 : 0.35)) continue // dropped out
     const home = STREAKS[c] ?? { x: r(1) * 1920, y: r(2) * 1080, width: 120 + r(3) * 380, color: r(4) < 0.6 ? CYAN : RED }
     tear(ctx, w / 1920, h / 1080, home, power, (salt) => r(10 + salt))
