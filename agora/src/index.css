@@ -425,7 +425,7 @@ button.place__card {
   position: absolute;
   bottom: var(--edge-y);
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
 }
 
 .place__action--waiting {
