@@ -14,12 +14,12 @@
 // Only local timing (ui/useInterlude.js): the game itself has already moved
 // on, so if the other hall is quick, their materials are simply there when it ends.
 
-import { useShallow } from 'zustand/react/shallow'
+import { useState } from 'react'
 import { useGame } from '../state/store'
 import { PICKS } from '../state/game'
 import { REVEAL_MS, SWITCH_MS } from './useInterlude'
 import { Callout } from './Callout'
-import { ParticleBackdrop } from './ParticleBackdrop'
+import { DriftBackdrop } from './DriftBackdrop'
 import { Logo } from './Logo'
 
 const NUMBERS = {
@@ -28,7 +28,7 @@ const NUMBERS = {
 }
 
 export function Interlude({ step }) {
-  const { game, role } = useGame(useShallow((s) => ({ game: s.game, role: s.role })))
+  const role = useGame((s) => s.role)
   if (!step) return null
   const next = role === 'placer' ? 'It’s your turn to design' : `It’s your turn to choose ${PICKS === 1 ? 'a material' : 'materials'} for the other hall`
 
@@ -55,9 +55,16 @@ export function Interlude({ step }) {
     )
   }
 
+  return <Switch next={next} />
+}
+
+// The roles swap: the title, and the bar under it running out, over the
+// scanner's drifting pixels (the same as on the "on its way" screen).
+function Switch({ next }) {
+  const [startedAt] = useState(() => performance.now())
   return (
     <div className="interlude interlude--switch" role="status" style={{ '--brief': `${SWITCH_MS}ms` }}>
-      <ParticleBackdrop move={game.lastMove} />
+      <DriftBackdrop startedAt={startedAt} />
       <Logo />
       <h2 className="interlude__title interlude__title--big">{next}</h2>
       <div className="meeting__start">

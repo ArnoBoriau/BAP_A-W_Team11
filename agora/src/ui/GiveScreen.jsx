@@ -48,7 +48,7 @@ import sendArrow from '../assets/hud/picker/send-arrow.svg'
 import iconGloss from '../assets/hud/picker/icon-gloss.svg'
 import iconRelief from '../assets/hud/picker/icon-relief.svg'
 import { Logo } from './Logo'
-import { Drift } from './MaterialLaser'
+import { DriftBackdrop } from './DriftBackdrop'
 import { BARS, NUMBERS_LEFT, NUMBERS_RIGHT, RULES } from './hudNumbers'
 
 // A place on the design's 1920 × 1080 frame, in px, as rem.
@@ -421,8 +421,7 @@ function Sent() {
   }, [over, wait])
   return (
     <div className="pick">
-      <Backdrop />
-      {over && <Drift startedAt={startedAt} />}
+      <DriftBackdrop startedAt={startedAt} drift={over} />
       <div className="pick__sent" role="status" style={{ animationDelay: `${wait}ms`, '--wait': `${wait}ms` }}>
         <Logo />
         <h2 className="pick__title pick__sent-title" style={at(0, 494.5, 1920)}>
