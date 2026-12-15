@@ -31,3 +31,10 @@ focused window follows your hand.
 
 Browser says "not private"? Click through it (needed for the camera).
 "Can't reach the server"? Same Wi-Fi? Otherwise use a phone hotspot.
+
+## See the end of a game without playing one
+
+`/?player=A&preview=finished` (add your host in front): a house that is full but for one part, with
+a material on its way. The computer places it after a few seconds, then you see the last reveal
+(10 s), the finished house (10 s), the house going down and the next one coming up. Nothing is
+saved to the database from this.

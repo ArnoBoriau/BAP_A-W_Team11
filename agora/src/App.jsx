@@ -22,6 +22,7 @@ import { PLAYERS, applyPlacement, fits, hallName, isFinished } from './state/gam
 import { MATERIALS_BY_ID } from './config/materials'
 import { OUTSIDE_ID, SURFACES_BY_ID, viewOf } from './config/room'
 import { GameSync } from './state/GameState'
+import { PREVIEW, startPreview } from './state/previewFinished'
 import { setPlayer, useGame } from './state/store'
 import { useShallow } from 'zustand/react/shallow'
 import { RoomScene } from './scene/RoomScene'
@@ -59,6 +60,7 @@ const PERF = params.has('perf') // the readout of ui/PerfMeter.jsx
 
 // The store knows which player this window is before anything renders.
 if (PLAYERS.includes(player)) setPlayer(player)
+if (PLAYERS.includes(player) && PREVIEW === 'finished') startPreview() // a test: see the end of a game (state/previewFinished.js)
 
 export default function App() {
   if (screen === 'particles') return <ParticlesScreen side={side} />

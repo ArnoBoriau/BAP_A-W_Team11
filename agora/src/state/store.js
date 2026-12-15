@@ -42,6 +42,8 @@ const facts = {
   // When the house starts to come up out of its platform (performance.now()):
   // 0 = it's there, Infinity = not yet (scene/Room.jsx).
   houseAt: 0,
+  // When it starts to go down again (a finished house, before the next one): Infinity = not.
+  houseOut: Infinity,
   // What settle() saw last time, to tell joining from a handover.
   last: { people: false, together: false, replaced: false },
   // How far "we see you, hold on" is (0…1), written every frame by the

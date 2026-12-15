@@ -258,6 +258,8 @@ export function reducer(game, action) {
     case 'reset':
       return {
         ...initialGame,
+        // a new house after a finished one: whoever gives next stays as it was
+        giver: action.keepRoles ? game.giver : initialGame.giver,
         // the windows reset together: the same version, so neither one's next move is ignored
         version: Math.max(game.version + 1, action.version ?? 0),
         seed: action.seed ?? newSeed(),

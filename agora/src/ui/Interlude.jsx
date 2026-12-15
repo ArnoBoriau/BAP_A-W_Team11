@@ -15,9 +15,8 @@
 // on, so if the other hall is quick, their materials are simply there when it ends.
 
 import { useEffect, useState } from 'react'
-import { useShallow } from 'zustand/react/shallow'
 import { useGame } from '../state/store'
-import { PICKS } from '../state/game'
+import { PICKS, isFinished } from '../state/game'
 import { REVEAL_MS, SWITCH_MS } from './useInterlude'
 import { Callout } from './Callout'
 import { DriftBackdrop } from './DriftBackdrop'
@@ -40,6 +39,7 @@ function Countdown() {
 
 export function Interlude({ step }) {
   const role = useGame((s) => s.role)
+  const finished = useGame((s) => isFinished(s.game))
   if (!step) return null
   const next = role === 'placer' ? 'It’s your turn to design' : `It’s your turn to choose ${PICKS === 1 ? 'a material' : 'materials'} for the other hall`
 
@@ -58,10 +58,13 @@ export function Interlude({ step }) {
           </p>
         ))}
         <Callout label="Your material" name="reveal" run={405.1} drop={107.4} />
-        <div className="reveal__timer">
-          <span className="reveal__bar" style={{ '--duration': `${REVEAL_MS}ms` }} />
-          <Countdown />
-        </div>
+        {/* the last move has no turn after it: no countdown */}
+        {!finished && (
+          <div className="reveal__timer">
+            <span className="reveal__bar" style={{ '--duration': `${REVEAL_MS}ms` }} />
+            <Countdown />
+          </div>
+        )}
       </div>
     )
   }
