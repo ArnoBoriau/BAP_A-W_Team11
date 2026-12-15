@@ -109,8 +109,13 @@ function Materials({ selection }) {
               </button>
             )}
             <button type="button" className="place__expand" aria-label={`More about ${m.label}`} onClick={() => setOpen(id)}>
-              <svg viewBox="0 0 14 14" aria-hidden="true">
-                <path d="M 8 0 L 14 0 M 14 0 L 14 6 M 14 0 L 8 6 M 6 14 L 0 14 M 0 14 L 0 8 M 0 14 L 6 8" />
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path className="place__expand-box" d="M 12.4 0.75 L 47.25 0.75 L 47.25 35.6 L 35.6 47.25 L 0.75 47.25 L 0.75 12.4 Z" />
+                <path
+                  className="place__expand-arrow"
+                  transform="translate(14 14) scale(1.4286)"
+                  d="M 8 0 L 14 0 M 14 0 L 14 6 M 14 0 L 8 6 M 6 14 L 0 14 M 0 14 L 0 8 M 0 14 L 6 8"
+                />
               </svg>
             </button>
           </div>

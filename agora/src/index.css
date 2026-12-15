@@ -269,23 +269,31 @@ button.place__card {
   position: absolute;
   top: 1.75rem;
   right: 1.6875rem;
-  display: grid;
-  place-items: center;
-  width: 2.125rem;
-  height: 2.125rem;
+  width: 3rem;
+  height: 3rem;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: #0e1111;
+  background: none;
   cursor: pointer;
 }
 
 .place__expand svg {
-  width: 0.875rem;
-  height: 0.875rem;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   fill: none;
   stroke: #ffffff;
-  stroke-width: 1.5;
+  stroke-width: 1.5px;
+  stroke-linejoin: miter;
+}
+
+.place__expand path {
+  vector-effect: non-scaling-stroke;
+}
+
+.place__expand-box {
+  fill: #0e1111;
 }
 
 .info {
