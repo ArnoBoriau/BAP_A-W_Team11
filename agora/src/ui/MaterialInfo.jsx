@@ -1,7 +1,36 @@
+import { useEffect, useState } from 'react'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { swatchStyle } from './swatch'
 
-const SHORT_MAX = 6
+const ZONES = {
+  short: { x: 690, width: 240, top: 49, height: 60, max: 42, min: 34 },
+  long: { x: 500, width: 440, top: 34, height: 88, max: 34, min: 22 },
+}
+
+const CATEGORY_NOTES = {
+  wood: 'Warm and natural, easy to work with.',
+  stone: 'Solid and durable, cut from the earth.',
+  concrete: 'Heavy and strong, cast to any shape.',
+  ceramics: 'Fired clay: hard, durable and easy to clean.',
+  glass: 'Brings daylight inside.',
+  metals: 'Strong and long-lasting, cool to the touch.',
+  plastics: 'Light, versatile and easy to shape.',
+  bioplastics: 'Made from renewable, plant-based sources.',
+  natural: 'Grown or harvested, with little processing.',
+}
+
+function widthPerPixel(label) {
+  const context = document.createElement('canvas').getContext('2d')
+  context.font = '100px Michroma'
+  return context.measureText(label).width / 100
+}
+
+function titleLayout(label) {
+  const perPixel = widthPerPixel(label)
+  const { short, long } = ZONES
+  if (perPixel * short.min <= short.width) return { long: false, zone: short, size: Math.min(short.max, short.width / perPixel) }
+  return { long: true, zone: long, size: Math.max(long.min, Math.min(long.max, long.width / perPixel)) }
+}
 
 const bars = (count) =>
   Array.from({ length: count }, (_, i) => `M ${16 * i} 24 L ${16 * i + 4} 24 L ${16 * i + 18} 0 L ${16 * i + 14} 0 Z`).join(' ')
@@ -48,16 +77,22 @@ function describe(material) {
   const { bump = 0.5, metalness = 0, clearcoat = 0, params = {} } = material.row
   const relief = bump < 0.3 ? 'smooth' : bump < 1 ? 'lightly textured' : 'textured'
   const first = `${finishOf(material)}, ${relief} ${material.family}.`
+  const note = CATEGORY_NOTES[material.category]
   let second = null
   if (params.mirror) second = 'Mirror-like: it reflects the house.'
   else if (material.through || params.transmission > 0) second = 'Transparent: it lets the light through.'
   else if (metalness >= 0.5) second = 'A metal that catches the light.'
   else if (clearcoat > 0) second = 'With a glossy layer on top.'
-  return second ? `${first}\n${second}` : first
+  return [first, note, second].filter(Boolean).join('\n')
 }
 
 export function MaterialInfo({ material, onClose }) {
-  const long = material.label.length > SHORT_MAX
+  const [, setFontReady] = useState(false)
+  useEffect(() => {
+    document.fonts.load('1rem Michroma').then(() => setFontReady(true))
+  }, [])
+  const title = titleLayout(material.label)
+  const long = title.long
   const shape = long ? SHAPES.long : SHAPES.short
   const categories = material.categories.map((id) => CATEGORIES_BY_ID[id]?.label ?? id)
   const family = material.family.charAt(0).toUpperCase() + material.family.slice(1)
@@ -83,7 +118,18 @@ export function MaterialInfo({ material, onClose }) {
             <polygon key={points} points={points} fill="#0E1111" stroke="#FFFFFF" strokeWidth="2" />
           ))}
         </svg>
-        <h2 className="info__title">{material.label}</h2>
+        <h2
+          className="info__title"
+          style={{
+            left: `${title.zone.x / 16}rem`,
+            top: `${title.zone.top / 16}rem`,
+            width: `${title.zone.width / 16}rem`,
+            height: `${title.zone.height / 16}rem`,
+            fontSize: `${title.size / 16}rem`,
+          }}
+        >
+          {material.label}
+        </h2>
         <span className="info__swatch" style={swatchStyle(material)} />
         <p className="info__line">{`${categories[0]}  •  ${family}`}</p>
         {description && <p className="info__text">{description}</p>}

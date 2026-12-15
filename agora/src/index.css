@@ -325,28 +325,14 @@ button.place__card {
 
 .info__title {
   position: absolute;
-  top: 3.0625rem;
-  right: 8.27rem;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 2.625rem;
-  font-weight: 400;
-  line-height: 1.43;
-  white-space: nowrap;
-}
-
-.info__card[data-long='true'] .info__title {
-  top: 2.25rem;
-  right: 5.63rem;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  max-width: 31rem;
-  height: 5.5rem;
-  font-size: 1.5rem;
-  line-height: 1.35;
-  text-align: right;
-  white-space: normal;
+  justify-content: center;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .info__swatch {
