@@ -175,6 +175,7 @@ function PlayerScreen({ player }) {
           onSelect={placing && live ? selection.chooseSurface : undefined}
           canSelect={canSelect}
           hint={hint}
+          snap={step === 'reveal'}
           anchor={step === 'reveal' ? { surfaceId: game.lastMove.surfaceId, target: anchorRef } : null}
         />
       </div>
@@ -191,7 +192,7 @@ function PlayerScreen({ player }) {
         </div>
       )}
       <Interlude step={step} anchorRef={anchorRef} />
-      {awaiting && <WaitingBar reveal={step === 'reveal'} />}
+      {awaiting && step !== 'reveal' && <WaitingBar reveal={false} />}
       <Notices placing={placing} />
       <WaitingScreen />
       <HandReminder active={live} />

@@ -51,7 +51,7 @@ export function Interlude({ step, anchorRef }) {
             <circle cx="16.5" cy="16.5" r="2.8" />
           </svg>
           <svg className="reveal__line" viewBox="0 0 405.1 107.4">
-            <path d="M 405.1 0 L 347.56 107.4 L 0 107.4" />
+            <path d="M 405.1 0 L 347.56 107.4 L 0 107.4" pathLength="1" />
           </svg>
           <p className="reveal__tag">
             <svg viewBox="0 0 185.1 46.7" aria-hidden="true">

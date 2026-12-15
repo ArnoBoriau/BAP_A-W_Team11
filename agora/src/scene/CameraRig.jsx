@@ -22,14 +22,14 @@ const OVERVIEW_DISTANCE = roomDistance(OUTSIDE) // the whole house
 const WIDE_ASPECT = 1.5
 
 // Glide to a distance, and remember it for the hand zoom.
-function dollyTo(c, distance) {
+function dollyTo(c, distance, animate) {
   framing.distance = distance
   framing.n++
-  c.dollyTo(distance, true)
+  c.dollyTo(distance, animate)
 }
 
 // view: { id, n } (n: pressed again, so the same view glides back too) or null
-export function CameraRig({ surfaces, selectedId, view }) {
+export function CameraRig({ surfaces, selectedId, view, snap = false }) {
   const controls = useRef()
   const aim = view ? `view:${view.id}:${view.n}` : selectedId
   const previousAim = useRef(aim)
@@ -48,33 +48,34 @@ export function CameraRig({ surfaces, selectedId, view }) {
     const c = controls.current
     if (!c || previousAim.current === aim) return
     previousAim.current = aim
+    const animate = !snap
 
     if (view) {
       const v = VIEWS_BY_ID[view.id]
-      c.moveTo((v.x[0] + v.x[1]) / 2, v.eyeY, (v.z[0] + v.z[1]) / 2, true)
-      dollyTo(c, (view.id === OUTSIDE_ID ? OVERVIEW_DISTANCE : roomDistance(v) * 0.8) * fit)
+      c.moveTo((v.x[0] + v.x[1]) / 2, v.eyeY, (v.z[0] + v.z[1]) / 2, animate)
+      dollyTo(c, (view.id === OUTSIDE_ID ? OVERVIEW_DISTANCE : roomDistance(v) * 0.8) * fit, animate)
       return
     }
 
     const surface = surfaces.find((s) => s.id === selectedId)
     if (!surface) {
-      c.moveTo(0, OUTSIDE.eyeY, 0, true)
-      dollyTo(c, OVERVIEW_DISTANCE * fit)
+      c.moveTo(0, OUTSIDE.eyeY, 0, animate)
+      dollyTo(c, OVERVIEW_DISTANCE * fit, animate)
       return
     }
 
     const room = AREAS_BY_ID[surface.roomId]
-    c.moveTo((room.x[0] + room.x[1]) / 2, room.eyeY, (room.z[0] + room.z[1]) / 2, true)
-    dollyTo(c, roomDistance(room) * fit)
+    c.moveTo((room.x[0] + room.x[1]) / 2, room.eyeY, (room.z[0] + room.z[1]) / 2, animate)
+    dollyTo(c, roomDistance(room) * fit, animate)
     if (surface.kind === 'floor') {
-      c.rotatePolarTo(FLOOR_POLAR, true)
+      c.rotatePolarTo(FLOOR_POLAR, animate)
     } else if (surface.rotationY != null) {
       // Take the shortest way round instead of unwinding accumulated turns.
       const delta =
         THREE.MathUtils.euclideanModulo(surface.rotationY - c.azimuthAngle + Math.PI, Math.PI * 2) - Math.PI
-      c.rotateTo(c.azimuthAngle + delta, WALL_POLAR, true)
+      c.rotateTo(c.azimuthAngle + delta, WALL_POLAR, animate)
     }
-  }, [aim, view, selectedId, surfaces, fit])
+  }, [aim, view, selectedId, surfaces, fit, snap])
 
   // Pinching a trackpad is a wheel with ctrl, which the controls zoom differently
   // (the lens, to the middle): pass it on as a normal wheel.
