@@ -77,14 +77,16 @@ function PlayerScreen({ player }) {
   const { game, role, playing, transition, toggleFake, preview } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, transition: s.transition, toggleFake: s.toggleFake, preview: s.preview })))
   const finished = isFinished(game)
   const step = useInterlude(game, player) // 'reveal' | 'switch' | null, after each placement
-  const arrived = !finished && role === 'placer' && game.phase === 'place'
+  // A material that comes in while the reveal or the card is on waits for them
+  // to end: it's "on its way" (a moment) and received only then.
+  const arrived = !finished && role === 'placer' && game.phase === 'place' && !step
   // Once the house is finished, both see it. While revealing what the other
   // hall did with your materials, you see the room too.
   const giving = !finished && role === 'giver' && step !== 'reveal'
   // Designing next, but the other hall is still choosing: say so, from the
   // reveal on (not only once it's over).
   const waitingFor = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch'
-  const held = useArrivalHold(waitingFor && step !== 'reveal', arrived, game.round)
+  const held = useArrivalHold((waitingFor && step !== 'reveal') || arrived, arrived, game.round)
   const placing = arrived && !held
   const card = useDesignCard(placing && !game.lastMove, game.sentAt) // "It's your turn to design", in the first turn once the material is in (later: after the reveal)
   const shown = step ?? (card ? 'switch' : null)
