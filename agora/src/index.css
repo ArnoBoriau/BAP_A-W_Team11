@@ -1644,6 +1644,34 @@ kbd {
   pointer-events: none;
 }
 
+/* The lobby: fades out as the meeting's particles take over. */
+.scene {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.7s ease;
+}
+
+.waiting[data-meeting='true'] .scene {
+  opacity: 0;
+}
+
+/* The meeting's backdrop (Figma "effects background"): little markers and
+   lines, fading in behind the cameras. */
+.meeting__backdrop {
+  position: absolute;
+  left: 1.563%;
+  top: 1.355%;
+  width: 96.77%;
+  height: 84.57%;
+  animation: meeting-backdrop 1.6s ease-out 1.6s both;
+}
+
+@keyframes meeting-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+
 .waiting .meeting__title {
   position: absolute;
   top: calc(50% + 13.15rem);
@@ -1654,13 +1682,13 @@ kbd {
   transform: translateX(-50%);
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: 5rem;
+  font-size: 3.8rem;
   font-weight: 400;
   line-height: 1.144;
-  letter-spacing: -0.15rem;
+  letter-spacing: -0.114rem;
   text-align: center;
   text-transform: none;
-  animation: meeting-in 0.6s ease-out 0.5s both;
+  animation: meeting-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 2.3s both;
 }
 
 .meeting__start {
@@ -1672,7 +1700,7 @@ kbd {
   align-items: center;
   gap: 0.875rem;
   transform: translateX(-50%);
-  animation: meeting-in 0.6s ease-out 0.7s both;
+  animation: meeting-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 2.7s both;
 }
 
 .meeting__bar {
@@ -1691,7 +1719,7 @@ kbd {
   background: #4da6dc;
   transform: scaleX(0);
   transform-origin: left;
-  animation: meeting-fill var(--brief) linear forwards paused;
+  animation: meeting-fill calc(var(--brief) - 3s) linear 3s forwards paused;
 }
 
 .meeting__bar i[data-running='true'] {

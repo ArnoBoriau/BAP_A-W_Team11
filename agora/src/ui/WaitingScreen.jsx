@@ -38,13 +38,16 @@ import { Pulse } from './Pulse'
 import { Logo } from './Logo'
 import cardLeft from '../assets/hud/waiting/lobby/card-left.svg'
 import cardRight from '../assets/hud/waiting/lobby/card-right.svg'
+import effectsBackground from '../assets/hud/waiting/effects-background.svg'
 import ring1 from '../assets/hud/waiting/lobby/ring1.png'
 import ring2 from '../assets/hud/waiting/lobby/ring2.png'
 import ring3 from '../assets/hud/waiting/lobby/ring3.png'
 import ring4 from '../assets/hud/waiting/lobby/ring4.png'
 
 // The meeting's start (seconds): the pulse's particles turn a moment, then form the cameras, then the tiles show.
-const MEET = { cameras: 0.9, shown: 2.1 }
+// The pulse fades out as its particles fade in (about 0.7 s), they turn a
+// moment, flow into the two cameras, and the cameras fade in as they settle.
+const MEET = { cameras: 1.0, shown: 3.0, dissolve: 1.6 }
 
 export function WaitingScreen() {
   const { player, opponent, link, peerOnline, peerHere, here, otherHere, computer, replaced, together, meter, meeting } = useGame(useShallow((s) => ({ player: s.player, opponent: s.opponent, link: s.link, here: s.here, peerOnline: s.peerOnline, peerHere: s.peerHere, otherHere: s.otherHere, computer: s.computer, replaced: s.replaced, together: s.together, meter: s.meter, meeting: s.meeting })))
@@ -79,7 +82,7 @@ export function WaitingScreen() {
       })
       gsap.delayedCall(MEET.shown, () => {
         store().setTransition(null)
-        particles.fadeOut(1.2)
+        particles.fadeOut(MEET.dissolve)
       })
     })
     return () => {
@@ -119,9 +122,9 @@ export function WaitingScreen() {
   let pulsing = false
   let countdown = false
 
-  if (brief === 'computer') title = 'The computer steps in with you'
+  if (brief === 'computer') title = 'The computer has joined'
   else if (brief === 'arrived') title = 'You joined the other hall'
-  else if (brief) title = 'The other hall joined you'
+  else if (brief) title = 'The other hall has joined'
   else if (replaced) {
     title = 'Someone in the other hall builds alone. Step in?'
     showRing = !here
@@ -143,6 +146,12 @@ export function WaitingScreen() {
     countdown = !computer
   }
 
+  // While the meeting is up the lobby fades out as it was, it doesn't turn
+  // into the next state's texts on the way.
+  const frozen = useRef(null)
+  if (!brief) frozen.current = { title, line, showRing, countdown }
+  const scene = frozen.current ?? { title, line, showRing, countdown }
+
   return (
     <div
       className="waiting"
@@ -155,53 +164,53 @@ export function WaitingScreen() {
       role="status"
     >
       <Logo />
-      {brief ? (
+      <div className="scene" aria-hidden={!!brief}>
+        <Pulse ref={ring} progress={scene.showRing} />
+        <div className="lobby" aria-label={`${lobby} of 2 players in the lobby`}>
+          <img className="lobby__frame" src={cardLeft} alt="" />
+          <p className="lobby__label">Players in lobby</p>
+          <p className="lobby__count">
+            {lobby} <span>/</span> <span>2</span>
+          </p>
+        </div>
+        <div className="hall">
+          <div className="hall__rings" aria-hidden="true">
+            <img src={ring1} alt="" />
+            <img src={ring2} alt="" />
+            <img src={ring3} alt="" />
+            <img src={ring4} alt="" />
+          </div>
+          <i className="hall__stem" aria-hidden="true" />
+          <div className="hall__card">
+            <img className="hall__frame" src={cardRight} alt="" />
+            <p className="hall__label">{other[0]}</p>
+            <p className="hall__value">{other[1]}</p>
+          </div>
+        </div>
+        <div className="waiting__text">
+          <h2 className="waiting__title">{scene.title}</h2>
+          {scene.line && <p className="waiting__line">{scene.line}</p>}
+        </div>
+        {scene.countdown && (
+          <div className="fallback" style={{ '--fallback': `${FALLBACK_MS}ms` }}>
+            <span className="fallback__bar" aria-hidden="true">
+              <i data-running={here} />
+            </span>
+            <p>Nobody joins? You play against the computer</p>
+          </div>
+        )}
+      </div>
+      {brief && (
         <div className="meeting" key={meetings}>
+          <img className="meeting__backdrop" src={effectsBackground} alt="" />
           <h2 className="meeting__title">{title}</h2>
           <div className="meeting__start">
             <span className="meeting__bar" aria-hidden="true">
               <i data-running={meeting} />
             </span>
-            <p>You start together in a moment</p>
+            <p>The challenge starts in a moment</p>
           </div>
         </div>
-      ) : (
-        <>
-          <Pulse ref={ring} progress={showRing} />
-          <div className="lobby" aria-label={`${lobby} of 2 players in the lobby`}>
-            <img className="lobby__frame" src={cardLeft} alt="" />
-            <p className="lobby__label">Players in lobby</p>
-            <p className="lobby__count">
-              {lobby} <span>/</span> <span>2</span>
-            </p>
-          </div>
-          <div className="hall">
-            <div className="hall__rings" aria-hidden="true">
-              <img src={ring1} alt="" />
-              <img src={ring2} alt="" />
-              <img src={ring3} alt="" />
-              <img src={ring4} alt="" />
-            </div>
-            <i className="hall__stem" aria-hidden="true" />
-            <div className="hall__card">
-              <img className="hall__frame" src={cardRight} alt="" />
-              <p className="hall__label">{other[0]}</p>
-              <p className="hall__value">{other[1]}</p>
-            </div>
-          </div>
-          <div className="waiting__text">
-            <h2 className="waiting__title">{title}</h2>
-            {line && <p className="waiting__line">{line}</p>}
-          </div>
-          {countdown && (
-            <div className="fallback" style={{ '--fallback': `${FALLBACK_MS}ms` }}>
-              <span className="fallback__bar" aria-hidden="true">
-                <i data-running={here} />
-              </span>
-              <p>Nobody joins? You play against the computer</p>
-            </div>
-          )}
-        </>
       )}
     </div>
   )

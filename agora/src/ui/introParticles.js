@@ -139,7 +139,7 @@ function createIntroParticles(canvas) {
     set({
       spring: 'tight',
       current: 0.03,
-      fade: 0.2,
+      fade: 0.3,
       label: 'Visitor',
       target: (i, t) => {
         const [px, py] = ringAt(i, t)
@@ -147,7 +147,7 @@ function createIntroParticles(canvas) {
         ty[i] = py / H
       },
     })
-    shown = 1
+    shown = 0 // fades in as the pulse fades out
   }
 
   // Cameras: rects in CSS px, each filled with particles on the grid, its

@@ -55,7 +55,7 @@ import { knowsMaterials } from '../net/materials'
 
 const STALE_MS = 3000
 export const FALLBACK_MS = 10000 // alone this long, the computer joins
-export const BRIEF_MS = 5000 // the meeting: "The other hall has joined"
+export const BRIEF_MS = 6000 // the meeting: "The other hall has joined"
 const NOTICE_MS = 4000 // "Hall B left, the computer takes over"
 
 const now = () => new Date().toISOString()
