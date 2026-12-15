@@ -261,6 +261,173 @@ button.place__card {
   font-size: 0.875rem;
 }
 
+.place__item {
+  position: relative;
+}
+
+.place__expand {
+  position: absolute;
+  top: 1.75rem;
+  right: 1.6875rem;
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #0e1111;
+  cursor: pointer;
+}
+
+.place__expand svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.info {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(14, 17, 17, 0.85);
+}
+
+.info__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64.25rem;
+  height: 40rem;
+  transform: translate(-50%, calc(-50% - 0.75rem));
+  color: #ffffff;
+  font-family: var(--font-text);
+}
+
+.info__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.info__title {
+  position: absolute;
+  top: 3.0625rem;
+  right: 8.27rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.625rem;
+  font-weight: 400;
+  line-height: 1.43;
+  white-space: nowrap;
+}
+
+.info__card[data-long='true'] .info__title {
+  top: 3.5625rem;
+  right: 5.63rem;
+  font-size: min(1.875rem, calc(46rem / var(--len)));
+}
+
+.info__swatch {
+  position: absolute;
+  top: 10.45625rem;
+  left: 6.0875rem;
+  width: 18.7rem;
+  height: 21.45625rem;
+  clip-path: polygon(0 0, 18.2875rem 0.8625rem, 18.7rem 21.45625rem, 0 20.46875rem);
+}
+
+.info__line,
+.info__text {
+  position: absolute;
+  left: 30.1875rem;
+  width: 26.875rem;
+  margin: 0;
+  white-space: pre;
+}
+
+.info__line {
+  top: 13.03rem;
+  font-size: 1.375rem;
+}
+
+.info__text {
+  top: 16.16rem;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.info__rows {
+  position: absolute;
+  top: 23.71875rem;
+  left: 30.1875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1875rem;
+  width: 26.875rem;
+  margin: 0;
+}
+
+.info__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.125rem;
+  border-bottom: 0.0625rem solid rgba(158, 197, 255, 0.4);
+}
+
+.info__row dt {
+  color: #9ec5ff;
+  font-size: 0.9375rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.info__row dd {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.info__close {
+  position: absolute;
+  top: 2.5rem;
+  right: 3.3125rem;
+  width: 18rem;
+  height: 8.625rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #ffffff;
+  font-family: var(--font-text);
+  cursor: pointer;
+}
+
+.info__close svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.info__close-text {
+  position: absolute;
+  top: 1rem;
+  left: 2.875rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.333;
+  letter-spacing: 0.25rem;
+  text-transform: uppercase;
+}
+
 /* Bottom centre: Confirm, or the dark bar while the material is on its way. */
 .place__action {
   position: absolute;

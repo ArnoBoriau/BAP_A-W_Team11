@@ -19,6 +19,7 @@
 // previews the material there, and Confirm places it.
 // The selection is owned by the screen (App.jsx) so the room can preview it.
 
+import { useState } from 'react'
 import { MATERIALS_BY_ID } from '../config/materials'
 import { SURFACES_BY_ID } from '../config/room'
 import { useGame } from '../state/store'
@@ -26,6 +27,7 @@ import { isFinished } from '../state/game'
 import { CATEGORIES_BY_ID } from '../config/categories'
 import { swatchStyle } from './swatch'
 import { Controls } from './Controls'
+import { MaterialInfo } from './MaterialInfo'
 import titleRuler from '../assets/hud/title-ruler.svg'
 import statusBg from '../assets/hud/status-bg.svg'
 import statusRuler from '../assets/hud/status-ruler.svg'
@@ -73,7 +75,9 @@ export function PlacePanel({ selection }) {
 function Materials({ selection }) {
   const game = useGame((s) => s.game)
   const several = game.materialIds.length > 1 // one: nothing to choose, App.jsx picks it
+  const [open, setOpen] = useState(null)
   return (
+    <>
     <div className="place__materials">
       {game.materialIds.map((id) => {
         const m = MATERIALS_BY_ID[id]
@@ -87,24 +91,34 @@ function Materials({ selection }) {
             </span>
           </>
         )
-        return several ? (
-          <button
-            key={id}
-            type="button"
-            className="place__card"
-            aria-pressed={id === selection.materialId}
-            data-chosen={id === selection.materialId}
-            onClick={() => selection.chooseMaterial(id)}
-          >
-            {body}
-          </button>
-        ) : (
-          <div key={id} className="place__card" data-chosen="true">
-            {body}
+        return (
+          <div key={id} className="place__item">
+            {several ? (
+              <button
+                type="button"
+                className="place__card"
+                aria-pressed={id === selection.materialId}
+                data-chosen={id === selection.materialId}
+                onClick={() => (id === selection.materialId ? setOpen(id) : selection.chooseMaterial(id))}
+              >
+                {body}
+              </button>
+            ) : (
+              <button type="button" className="place__card" data-chosen="true" onClick={() => setOpen(id)}>
+                {body}
+              </button>
+            )}
+            <button type="button" className="place__expand" aria-label={`More about ${m.label}`} onClick={() => setOpen(id)}>
+              <svg viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M 8 0 L 14 0 M 14 0 L 14 6 M 14 0 L 8 6 M 6 14 L 0 14 M 0 14 L 0 8 M 0 14 L 6 8" />
+              </svg>
+            </button>
           </div>
         )
       })}
     </div>
+    {open && <MaterialInfo material={MATERIALS_BY_ID[open]} onClose={() => setOpen(null)} />}
+    </>
   )
 }
 
