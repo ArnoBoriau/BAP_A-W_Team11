@@ -23,7 +23,7 @@ export const STEPS = [
   { id: 'live', title: 'Move your hand' },
   { id: 'pinch', title: 'Pinch to select' },
   { id: 'drag', title: 'Pinch and move to rotate' },
-  { id: 'zoom', title: 'Come closer to look closer' },
+  { id: 'zoom', title: 'Move closer to zoom' },
   { id: 'fist', title: 'Fist and move to drag' },
 ]
 
@@ -94,11 +94,11 @@ const GROUPS = {
 const FOCUS = {
   wait: ['tips', 'wrist'],
   live: ['tips', 'wrist'],
-  // The designs (Figma 1003:63797, 63972, 64322) show the plain hand with its
+  // The designs (Figma 1003:63797, 63972, 64147, 64322) show the plain hand with its
   // trail for the gestures: no boxes on it.
   pinch: [],
   drag: [],
-  zoom: ['tips', 'wrist'],
+  zoom: [],
   fist: [],
 }
 const BLINK = 0.06 // a box flickers on, as the tracker's do

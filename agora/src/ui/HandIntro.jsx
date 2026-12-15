@@ -8,7 +8,7 @@
 //                                  up from the start and waits for a hand)
 //   Pinch to select                thumb and index tap together, twice
 //   Pinch and move to rotate       pinched, it sweeps left and right
-//   Come closer to look closer     it comes towards you and back
+//   Move closer to zoom            it comes towards you and back
 //   Fist and move to drag          it closes and moves
 //
 // It only starts once the camera sees their hand: "Move your hand" waits until
