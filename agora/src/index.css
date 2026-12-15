@@ -3089,6 +3089,32 @@ kbd {
   animation-delay: 0.2s;
 }
 
+/* Over: no cut. The words dissolve first (blurring apart, rising), then the
+   drifting pixels and the dark under them fade into what comes next. */
+.interlude--switch[data-leaving='true'] {
+  animation: switch-let-go 0.6s 0.3s ease-in forwards;
+}
+
+.interlude--switch[data-leaving='true'] .interlude__title,
+.interlude--switch[data-leaving='true'] .meeting__start,
+.interlude--switch[data-leaving='true'] .logo {
+  animation: switch-words-go 0.45s ease-in forwards;
+}
+
+@keyframes switch-let-go {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes switch-words-go {
+  to {
+    opacity: 0;
+    filter: blur(0.6rem);
+    translate: 0 -1rem;
+  }
+}
+
 @keyframes notice-fade {
   from {
     opacity: 0;
