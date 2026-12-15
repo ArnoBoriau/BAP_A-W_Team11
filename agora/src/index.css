@@ -271,21 +271,40 @@ button.place__card {
   right: 1.6875rem;
   display: grid;
   place-items: center;
-  width: 2.125rem;
-  height: 2.125rem;
+  width: 3rem;
+  height: 3rem;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: #0e1111;
+  background: none;
   cursor: pointer;
 }
 
+.place__expand::before,
+.place__expand::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0.75rem 0, 100% 0, 100% calc(100% - 0.75rem), calc(100% - 0.75rem) 100%, 0 100%, 0 0.75rem);
+}
+
+.place__expand::before {
+  background: #ffffff;
+}
+
+.place__expand::after {
+  inset: 0.09375rem;
+  background: #0e1111;
+  clip-path: polygon(0.6875rem 0, 100% 0, 100% calc(100% - 0.6875rem), calc(100% - 0.6875rem) 100%, 0 100%, 0 0.6875rem);
+}
+
 .place__expand svg {
-  width: 0.875rem;
-  height: 0.875rem;
+  position: relative;
+  z-index: 1;
+  width: 1.25rem;
+  height: 1.25rem;
   fill: none;
   stroke: #ffffff;
-  stroke-width: 1.5;
+  stroke-width: 1.05;
 }
 
 .info {
