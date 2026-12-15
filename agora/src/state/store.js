@@ -39,6 +39,9 @@ const facts = {
   // When the particle ring under the house starts to fade in (performance.now()),
   // or null: not yet (scene/ParticleRing.jsx).
   ringAt: null,
+  // When the house starts to come up out of its platform (performance.now()):
+  // 0 = it's there, Infinity = not yet (scene/Room.jsx).
+  houseAt: 0,
   // What settle() saw last time, to tell joining from a handover.
   last: { people: false, together: false, replaced: false },
   // How far "we see you, hold on" is (0…1), written every frame by the
@@ -128,6 +131,7 @@ export const useGame = create((set, get) => {
     setIntro: (intro) => update({ intro }),
     setTransition: (transition) => update({ transition }),
     setRing: (ringAt) => update({ ringAt }),
+    setHouse: (houseAt) => update({ houseAt }),
     toggleFake: () => update((s) => ({ faked: !s.faked })),
     // What this player picked but didn't send yet: { round, materialId, surfaceId }
     // (the giver: the material they clicked last; the placer: the one they use).

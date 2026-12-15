@@ -276,6 +276,29 @@ function createIntroParticles(canvas) {
     })
   }
 
+  // Like follow, but built up, ring by ring: `project` (ring.js's ringBuilder)
+  // puts every particle on one of its rings, 0 the innermost. Over `seconds`
+  // one ring after the other leaves where it is (the hand) for its place, so
+  // the platform grows out of the hand from the inside to the outside.
+  function grow(project, label, seconds) {
+    let at = null
+    const from = clock()
+    set({
+      spring: 'flow',
+      current: 0.01,
+      label,
+      before: () => (at = project()),
+      target: (i, t) => {
+        if (!at) return
+        const slot = seconds / (at.rings + 0.5)
+        if (t - from < (at.ringOf(i, COUNT) + seed[i] * 0.3) * slot) return // not its ring's turn yet: it stays
+        const [x, y] = at(i, COUNT)
+        tx[i] = x / H
+        ty[i] = y / H
+      },
+    })
+  }
+
   // Out of where they are, away from (x, y) in CSS px, then on into the waves.
   function burst(x, y) {
     const cx = x / H
@@ -422,6 +445,7 @@ function createIntroParticles(canvas) {
     hand,
     polygon,
     follow,
+    grow,
     burst,
     sink,
     fadeOut,
