@@ -2853,14 +2853,18 @@ kbd {
   content: '';
   position: absolute;
   z-index: -1;
-  top: 0.08rem;
-  left: 50%;
-  width: 101.6rem;
-  height: 9.863rem;
-  border-radius: 50%;
-  background: #0e1111;
-  filter: blur(1.5625rem);
-  transform: translate(-50%, -50%);
+  right: 0;
+  bottom: -4.2625rem;
+  left: 0;
+  height: 19rem;
+  background: linear-gradient(
+    to top,
+    rgba(14, 17, 17, 0.9),
+    rgba(14, 17, 17, 0.72) 30%,
+    rgba(14, 17, 17, 0.35) 62%,
+    rgba(14, 17, 17, 0.1) 85%,
+    transparent
+  );
   pointer-events: none;
 }
 
@@ -2892,6 +2896,7 @@ kbd {
   line-height: 1.625rem;
   letter-spacing: -0.05em;
   text-align: center;
+  text-shadow: 0 0 0.6rem rgba(14, 17, 17, 0.9);
 }
 
 @keyframes fill {
