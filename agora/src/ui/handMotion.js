@@ -264,9 +264,16 @@ function drawFocus(ctx, pts, { box, marks, min, kind, label }, unit, u, alpha, t
   const cy = (Math.min(...ys) + Math.max(...ys)) / 2
   const hw = half(Math.min(...xs), Math.max(...xs))
   const hh = half(Math.min(...ys), Math.max(...ys))
-  const score = (0.95 + 0.04 * Math.abs(Math.sin(time * 0.9))).toFixed(2)
   ctx.globalAlpha = alpha
-  drawBox(ctx, cx - hw, cy - hh, hw * 2, hh * 2, KINDS[kind], u, label ? `${label} ${score}` : null)
+  // As in the design (Figma "Steps hand movements" 1003:63578): a plain white
+  // box with a small square on each corner, no label.
+  const [x, y, w, h] = [cx - hw, cy - hh, hw * 2, hh * 2]
+  const corner = Math.max(6 * u, Math.min(w, h) * 0.07)
+  ctx.lineWidth = 1.5 * u
+  ctx.strokeStyle = `rgba(${COLOR}, 0.95)`
+  ctx.fillStyle = `rgba(${COLOR}, 1)`
+  ctx.strokeRect(x, y, w, h)
+  for (const [px, py] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) ctx.fillRect(px - corner / 2, py - corner / 2, corner, corner)
   drawMarks(ctx, pts, marks, u)
   ctx.globalAlpha = 1
 }

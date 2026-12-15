@@ -1,9 +1,10 @@
 // The boxes a computer draws around what it recognises, over a camera view
 // (Figma BAP - Design, "Camera" 1003:63403), made like the particles'
 // tracker (particles/render/tracker.js and its drawBox), here for the active
-// hand, the bright one:
+// hand, the bright one, and for the head when no hand is in view:
 //
-//   the hand → one big white box with a square on each corner
+//   the hand (or the head) → one big white box with a square on each corner;
+//              with no hand a second, wider one under the head, for the body
 //   small and medium boxes → tiny detections like the particles' ones: a thin
 //              box with a tag; the medium ones a dot in the middle. Nearly all
 //              of them gather in clusters along the big box's edge, mostly
@@ -39,6 +40,9 @@ const between = ([a, b]) => rand(a, b)
 export function createTrackerBoxes() {
   let hand = null // the big box { x, y, w, h }, eased
   let handTarget = null
+  let body = null // the body's box, only while no hand is in view
+  let bodyTarget = null
+  let bodyShown = 0
   let lookAt = 0
   let last = 0
   let shown = 0
@@ -81,7 +85,8 @@ export function createTrackerBoxes() {
     return { anchor: 'hand', ox: ox + rand(-3, 3), oy: oy + rand(-3, 3) }
   }
 
-  // geometry: { hand: {x, y, w, h} | null, spots: { index: [x, y] } } in px.
+  // geometry: { hand: {x, y, w, h} | null (the hand, or the head), body: {x, y, w, h} | null,
+  // spots: { index: [x, y] } } in px.
   // Draws on ctx (the tile's, at its pixel size); `presence` 0…1.
   function draw(ctx, geometry, presence, dpr = 1) {
     const now = performance.now() / 1000
@@ -91,6 +96,8 @@ export function createTrackerBoxes() {
     if (shown < 0.02) {
       hand = null
       handTarget = null
+      body = bodyTarget = null
+      bodyShown = 0
       for (const slot of slots) slot.box = null
       return
     }
@@ -103,8 +110,12 @@ export function createTrackerBoxes() {
     if (looking) {
       lookAt = now
       if (geometry.hand) handTarget = { ...geometry.hand }
+      if (geometry.body) bodyTarget = { ...geometry.body }
     }
-    hand = follow(hand, handTarget, 1 - Math.exp(-dt * FOLLOW))
+    const ease = 1 - Math.exp(-dt * FOLLOW)
+    hand = follow(hand, handTarget, ease)
+    body = follow(body, bodyTarget, ease)
+    bodyShown += ((geometry.body ? 1 : 0) - bodyShown) * (1 - Math.exp(-dt * FADE))
 
     ctx.save()
     ctx.globalAlpha = shown
@@ -138,8 +149,12 @@ export function createTrackerBoxes() {
       drawBox(ctx, box.x, box.y, box.w * cell, box.h * cell, kind, u)
     }
 
-    // the big box on top
+    // the big boxes on top
     if (hand) big(ctx, hand, u, dpr)
+    if (body && bodyShown > 0.02) {
+      ctx.globalAlpha = shown * bodyShown
+      big(ctx, body, u, dpr)
+    }
     ctx.restore()
   }
 

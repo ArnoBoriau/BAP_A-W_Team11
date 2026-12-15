@@ -45,6 +45,7 @@ import { layer } from './introParticles'
 import { FADE_S, ringProjector } from '../scene/ring'
 import { SLAB, SLAB_H, SLAB_W } from './slab'
 import { Logo } from './Logo'
+import effectsBackground from '../assets/hud/waiting/effects-background.svg'
 
 const HAND_MS = 500 // a hand must be in view this long to start (not an arm swinging by)
 // Coming in (seconds from the end of the meeting). The backdrop covers the
@@ -228,6 +229,7 @@ function Sequence({ onDone }) {
   return (
     <div ref={root} className="hand-intro" role="status">
       <div className="hand-intro__backdrop">
+        <img className="hand-intro__markers" src={effectsBackground} alt="" />
         <Logo />
       </div>
       <div className="hand-intro__content">
