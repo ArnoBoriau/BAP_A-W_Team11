@@ -475,7 +475,7 @@ function drawDrift(canvas, t) {
   const unit = w / 1920
   for (const p of specks) {
     const span = p.to - p.from
-    const along = (((p.start + p.speed * t) % span) + span) % span
+    const along = (((p.start + p.speed * 0.7 * t) % span) + span) % span
     const x = p.from + along
     const edge = Math.min(1, along / 160, (span - along) / 160)
     const y = bandY(p.line, x) + p.off + Math.sin(t / p.period + p.phase) * p.sway
@@ -503,7 +503,7 @@ function drawDrift(canvas, t) {
       driftPaths[white > 0.4 && white >= blue * 0.6 ? 'white' : 'blue'][Math.ceil(lit * LEVELS)].rect(col * cell + gap, row * cell + gap, size, size)
     }
   }
-  ctx.globalAlpha = 0.4
+  ctx.globalAlpha = 0.27
   for (const color of ['blue', 'white']) {
     for (let l = 1; l <= LEVELS; l++) {
       ctx.fillStyle = rgb(PARTICLE[color], (FLOOR + (1 - FLOOR) * (l / LEVELS)) * (color === 'blue' ? 0.85 : 1))
