@@ -266,7 +266,7 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
 .archive-qr[data-shown='false'] { opacity: 0; }
 
 :root {
-  --qr: clamp(7rem, 11vw, 19rem);
+  --qr: clamp(5rem, 7.5vw, 13rem);
 }
 
 .hallway {
@@ -331,7 +331,7 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
 
 .hallway__stage {
   position: absolute;
-  inset: 12% 0 12% 0;
+  inset: 12% 0 2% 0;
 }
 
 .hallway__stage canvas {
@@ -384,7 +384,7 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   left: 50%;
   bottom: 2.6em;
   translate: -50% 0;
-  display: flex;
+  display: none;
   align-items: center;
   gap: 2.25em;
 }
@@ -457,26 +457,16 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   font-size: 1.0625em;
 }
 
-.hallway__scan {
-  position: absolute;
-  right: var(--edge);
-  bottom: calc(var(--edge) + var(--qr) + 0.9em);
-  width: var(--qr);
-  margin: 0;
-  color: #9ec5ff;
-  font-size: 1.0625em;
-  line-height: 1.3;
-  text-align: right;
-}
-
 .archive-qr[data-hallway='true'] {
   width: var(--qr);
 }
 
 @media (max-width: 700px), (pointer: coarse) {
-  .archive-qr[data-hallway='true'],
-  .hallway__scan {
+  .archive-qr[data-hallway='true'] {
     display: none;
+  }
+  .hallway__controls {
+    display: flex;
   }
 }
 

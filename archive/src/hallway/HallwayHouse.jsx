@@ -13,7 +13,7 @@ import { CLOSER, DOORS_CLOSE_SECONDS, DOORS_OPEN_SECONDS, LENGTH, POLAR, SPIN_SE
 const SPAN = Math.max(FOOTPRINT.width, FOOTPRINT.depth)
 const SHADOW_REACH = SPAN / 2 + 4
 const DISTANCE = 5 + 1.4 * SPAN
-const WIDE_FIT = 0.9
+const WIDE_FIT = 0.72
 const WIDE_ASPECT = 1.5
 const TALL = { closer: 1.05, polar: 0.95 }
 const INSIDE = 'floor-ground'

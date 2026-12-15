@@ -9,6 +9,7 @@ import { HallwayHouse } from './HallwayHouse'
 
 const IDLE_MS = 20000
 const FORCED = new URLSearchParams(location.search).has('tour')
+const PHONE = matchMedia('(max-width: 700px), (pointer: coarse)').matches
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches && !FORCED
 
 export function Hallway({ houses }) {
@@ -16,7 +17,7 @@ export function Hallway({ houses }) {
   const [index, setIndex] = useState(count - 1)
   const [driving, setDriving] = useState(false)
   const idle = useIdle(FORCED ? 1000 : IDLE_MS)
-  const auto = FORCED || !driving || idle
+  const auto = FORCED || !PHONE || !driving || idle
   const house = houses[Math.min(index, count - 1)]
 
   const next = useCallback(() => setIndex((i) => (i + 1) % count), [count])
@@ -62,8 +63,6 @@ export function Hallway({ houses }) {
           <Arrow />
         </button>
       </nav>
-
-      <p className="hallway__scan">Scan to browse every house</p>
     </main>
   )
 }
