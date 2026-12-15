@@ -4,7 +4,7 @@
 //
 //   the other hall plays with the computer → "Someone in the other hall builds alone. Step in?" (pulse + ring)
 //   nobody here, the other hall is         → "Someone in the other hall is waiting. Step in?" (pulse + ring)
-//   nobody here                            → "Step in, there’s a house to build" (ring)
+//   nobody here (the start)                → "Waiting for the other hall" + "Step in front of the screen…" (ring), lobby 0 / 2
 //   you're here, the other hall is empty   → "Waiting for the other hall" + "Another player
 //                                            is needed at the other end of the hall."
 //                                            (the computer joins after a while)
@@ -30,18 +30,24 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { layer } from './introParticles'
-import { BRIEF_MS } from '../state/GameState'
+import { BRIEF_MS, FALLBACK_MS } from '../state/GameState'
 import { useShallow } from 'zustand/react/shallow'
 import { useGame } from '../state/store'
 import { COLORS } from '../state/game'
 import { Pulse } from './Pulse'
 import { Logo } from './Logo'
+import cardLeft from '../assets/hud/waiting/lobby/card-left.svg'
+import cardRight from '../assets/hud/waiting/lobby/card-right.svg'
+import ring1 from '../assets/hud/waiting/lobby/ring1.png'
+import ring2 from '../assets/hud/waiting/lobby/ring2.png'
+import ring3 from '../assets/hud/waiting/lobby/ring3.png'
+import ring4 from '../assets/hud/waiting/lobby/ring4.png'
 
 // The meeting's start (seconds): the pulse's particles turn a moment, then form the cameras, then the tiles show.
 const MEET = { cameras: 0.9, shown: 2.1 }
 
 export function WaitingScreen() {
-  const { player, opponent, link, here, otherHere, computer, replaced, together, meter, meeting } = useGame(useShallow((s) => ({ player: s.player, opponent: s.opponent, link: s.link, here: s.here, otherHere: s.otherHere, computer: s.computer, replaced: s.replaced, together: s.together, meter: s.meter, meeting: s.meeting })))
+  const { player, opponent, link, peerOnline, peerHere, here, otherHere, computer, replaced, together, meter, meeting } = useGame(useShallow((s) => ({ player: s.player, opponent: s.opponent, link: s.link, here: s.here, peerOnline: s.peerOnline, peerHere: s.peerHere, otherHere: s.otherHere, computer: s.computer, replaced: s.replaced, together: s.together, meter: s.meter, meeting: s.meeting })))
   // The brief that was on last: it stays while the screen fades out, so the
   // text doesn't jump to "Waiting…" on the way out.
   const live = useGame((s) => s.brief)
@@ -98,10 +104,20 @@ export function WaitingScreen() {
   }, [meter])
 
   const open = !together || !!live
+  // The lobby card: real people at their screens (the computer isn't one).
+  const lobby = (here ? 1 : 0) + (link === 'open' && peerOnline && peerHere ? 1 : 0)
+  const other = replaced
+    ? ['Playing', 'Other hall · alone']
+    : peerHere && link === 'open'
+      ? ['Ready', 'Other hall · here']
+      : link !== 'open' && !computer
+        ? ['Offline', 'Other hall · no signal']
+        : ['Waiting', 'Other hall · empty']
   let title
   let line = null
   let showRing = false
   let pulsing = false
+  let countdown = false
 
   if (brief === 'computer') title = 'The computer steps in with you'
   else if (brief === 'arrived') title = 'You joined the other hall'
@@ -116,11 +132,15 @@ export function WaitingScreen() {
     showRing = true
     pulsing = true
   } else if (!here) {
-    title = 'Step in, there’s a house to build'
+    // Where it starts (and after a refresh): the lobby, still empty.
+    title = 'Waiting for the other hall'
+    line = 'Step in front of the screen, another player is needed at the other end of the hall.'
     showRing = true
+    countdown = true
   } else {
     title = 'Waiting for the other hall'
     line = 'Another player is needed at the other end of the hall.'
+    countdown = !computer
   }
 
   return (
@@ -148,10 +168,39 @@ export function WaitingScreen() {
       ) : (
         <>
           <Pulse ref={ring} progress={showRing} />
+          <div className="lobby" aria-label={`${lobby} of 2 players in the lobby`}>
+            <img className="lobby__frame" src={cardLeft} alt="" />
+            <p className="lobby__label">Players in lobby</p>
+            <p className="lobby__count">
+              {lobby} <span>/</span> <span>2</span>
+            </p>
+          </div>
+          <div className="hall">
+            <div className="hall__rings" aria-hidden="true">
+              <img src={ring1} alt="" />
+              <img src={ring2} alt="" />
+              <img src={ring3} alt="" />
+              <img src={ring4} alt="" />
+            </div>
+            <i className="hall__stem" aria-hidden="true" />
+            <div className="hall__card">
+              <img className="hall__frame" src={cardRight} alt="" />
+              <p className="hall__label">{other[0]}</p>
+              <p className="hall__value">{other[1]}</p>
+            </div>
+          </div>
           <div className="waiting__text">
             <h2 className="waiting__title">{title}</h2>
             {line && <p className="waiting__line">{line}</p>}
           </div>
+          {countdown && (
+            <div className="fallback" style={{ '--fallback': `${FALLBACK_MS}ms` }}>
+              <span className="fallback__bar" aria-hidden="true">
+                <i data-running={here} />
+              </span>
+              <p>Nobody joins? You play against the computer</p>
+            </div>
+          )}
         </>
       )}
     </div>

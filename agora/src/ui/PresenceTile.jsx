@@ -58,7 +58,7 @@ const myHand = () => (handInput.present && handInput.hand ? handInput.hand.flatM
 const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
-  const { player, computer, otherHere, setSeen, meter, meeting, transition } = useGame(useShallow((s) => ({ player: s.player, computer: s.computer, otherHere: s.otherHere, setSeen: s.setSeen, meter: s.meter, meeting: s.meeting, transition: s.transition })))
+  const { player, computer, otherHere, setSeen, meter, meeting, transition, together } = useGame(useShallow((s) => ({ player: s.player, computer: s.computer, otherHere: s.otherHere, setSeen: s.setSeen, meter: s.meter, meeting: s.meeting, transition: s.transition, together: s.together })))
   const them = computer ? 'Computer' : hallName(other(player))
   const remoteCanvas = useRef(null)
   const selfCanvas = useRef(null)
@@ -152,7 +152,7 @@ export function PresenceTile() {
   // In the meeting the computer gets the dot too: it has joined.
   const live = (otherHere && !computer) || (meeting && computer)
   return (
-    <section className="tile" data-meeting={meeting} data-dissolved={transition === 'in' || transition === 'meet'} aria-label="The other hall, abstracted">
+    <section className="tile" data-meeting={meeting} data-dissolved={transition === 'in' || transition === 'meet'} data-waiting={!together && !meeting} aria-label="The other hall, abstracted">
       <div className="tile__viewfinder" aria-hidden="true">
         <span className="tile__caption">CAM 01 · You</span>
         <span className="tile__caption tile__caption--remote">CAM 02 · {them}</span>
