@@ -22,7 +22,7 @@ Both screens wait until both players stand in front of them (close, facing the s
 moment). The other screen pulses to call its player over. Testing alone? Press **P** in a window to
 pretend someone is there.
 
-No second person? Stand at one screen and wait 6 s: the computer joins as the other hall. Close the
+No second person? Stand at one screen and wait 15 s: the computer joins as the other hall. Close the
 other window mid-game and the computer takes over; open it again and that person takes over back.
 
 Hands: hold up one hand, pinch to press a button or pick a part, pinch and move to rotate, make a fist

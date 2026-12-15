@@ -1439,11 +1439,11 @@ kbd {
   width: 0;
   height: 0;
   pointer-events: none;
-  --beat: 3.6s;
+  --beat: 2.8s;
 }
 
 .waiting[data-pulsing='true'] .pulse {
-  --beat: 1.8s;
+  --beat: 1.4s;
 }
 
 .pulse img {
@@ -1473,8 +1473,8 @@ kbd {
     scale: 1;
   }
   50% {
-    opacity: 0.35;
-    scale: 1.04;
+    opacity: 0.15;
+    scale: 1.08;
   }
 }
 
@@ -1482,11 +1482,44 @@ kbd {
   0%,
   100% {
     opacity: 0;
-    scale: 0.9;
+    scale: 0.8;
+    filter: brightness(1);
   }
   50% {
     opacity: 1;
-    scale: 1;
+    scale: 1.06;
+    filter: brightness(1.5) drop-shadow(0 0 2.5rem rgba(0, 114, 182, 0.9));
+  }
+}
+
+/* Ripples leaving the target with every beat. */
+.pulse::before,
+.pulse::after {
+  content: '';
+  position: absolute;
+  left: -15rem;
+  top: -15rem;
+  width: 30rem;
+  height: 30rem;
+  border: 0.125rem solid #4da6dc;
+  border-radius: 50%;
+  box-shadow: 0 0 2rem rgba(77, 166, 220, 0.6), inset 0 0 2rem rgba(77, 166, 220, 0.4);
+  opacity: 0;
+  animation: pulse-ripple var(--beat) ease-out infinite;
+}
+
+.pulse::after {
+  animation-delay: calc(var(--beat) / 2);
+}
+
+@keyframes pulse-ripple {
+  0% {
+    opacity: 0.9;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
   }
 }
 
@@ -1535,7 +1568,9 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .pulse__calm,
   .pulse__lit,
-  .pulse__turn {
+  .pulse__turn,
+  .pulse::before,
+  .pulse::after {
     animation-duration: 8s;
   }
 }
