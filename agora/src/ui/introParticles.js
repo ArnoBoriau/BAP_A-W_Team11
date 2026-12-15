@@ -210,18 +210,18 @@ function createIntroParticles(canvas) {
 
   // A hand: its 21 points in CSS px (handOnScreen in handMotion.js). Most
   // particles on its bones, some round its joints, a few loose round it.
-  function hand(points, { spawn = false } = {}) {
+  function hand(points, { spawn = false, fadeIn = false, label = 'Hand', loose = true } = {}) {
     const palm = Math.hypot(points[9][0] - points[0][0], points[9][1] - points[0][1])
     const centre = [0, 5, 9, 17].reduce((c, k) => [c[0] + points[k][0] / 4, c[1] + points[k][1] / 4], [0, 0])
     fix((i) => {
       const s = seed[i]
-      if (s < 0.78) {
+      if (s < (loose ? 0.78 : 0.84)) {
         const [a, b] = BONES[i % BONES.length]
         const f = along[i]
         const j = (Math.random() - 0.5) * palm * 0.05
         return [points[a][0] + (points[b][0] - points[a][0]) * f + j, points[a][1] + (points[b][1] - points[a][1]) * f + j]
       }
-      if (s < 0.94) {
+      if (!loose || s < 0.94) {
         const [x, y] = points[i % points.length]
         const a = along[i] * TAU
         const r = palm * 0.09
@@ -232,8 +232,8 @@ function createIntroParticles(canvas) {
       return [centre[0] + Math.cos(a) * r, centre[1] + Math.sin(a) * r * 1.2]
     }, spawn)
     // tight either way: they have to land on the fingers, or it's a blob
-    set({ spring: 'tight', current: 0.01, fade: 0.2, label: 'Hand' })
-    if (spawn) shown = 1
+    set({ spring: 'tight', current: 0.01, fade: fadeIn ? 0.3 : 0.2, label })
+    if (spawn) shown = fadeIn ? 0 : 1 // fadeIn: they appear as the drawn hand fades out
   }
 
   // A polygon in CSS px (the picker's material slab), filled on the grid,

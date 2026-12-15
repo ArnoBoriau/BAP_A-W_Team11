@@ -127,7 +127,8 @@ export function addSteps(tl, titles, pose, dashes = [], shown = false) {
     if (shown && i === 0) tl.set(titles[i], { opacity: 1, y: 0 }, step.id)
     else tl.fromTo(titles[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, step.id)
     tl.add(MOTIONS[step.id](pose).timeScale(SPEED), `${step.id}+=${READ}`)
-    tl.to(titles[i], { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' }, `>${HOLD}`)
+    // the last title goes slowest: the hand turns to particles right after it
+    tl.to(titles[i], { opacity: 0, y: -12, duration: i === STEPS.length - 1 ? 0.7 : 0.45, ease: 'sine.inOut' }, `>${HOLD}`)
   })
   return tl
 }

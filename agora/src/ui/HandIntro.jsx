@@ -66,6 +66,9 @@ const OUT = {
   slabShows: 3.1, // …and the slab fades in where they are
 }
 
+// Going out to the material picker (seconds from the end of the last step).
+const OUT_PICKER = { handGoes: 0.2, shape: 0.65, backdrop: 1.0, backdropFor: 0.8, head: 1.3, cards: 1.45, slabShows: 2.0, detail: 2.3, send: 2.55, end: 3.1 }
+
 export function HandIntro() {
   const { here, together, brief, setIntro } = useGame(useShallow((s) => ({ here: s.here, together: s.together, brief: s.brief, setIntro: s.setIntro })))
   // Arrivals so far, and the last one whose intro has run its course.
@@ -139,13 +142,44 @@ function Sequence({ onDone }) {
     function goOut(drawn) {
       const s = store()
       store().setTransition('out')
+
+      // To the material picker (the giver), in particles, no cuts and no bursts:
+      //   the drawn hand turns into its particles (they come up over it, then it
+      //   goes), and
+      //   those particles simply flow from the hand's shape into the picker's
+      //   middle shape, where the hand was. The backdrop dissolves into the
+      //   picker's own meanwhile, the title and cards come up, the real shape
+      //   fades in where the particles are, and the rest follows.
+      const preview = document.querySelector('.pick__preview')
+      const slab = preview?.querySelector('.pick__slab')
+      if (!(s.role === 'placer' || isFinished(s.game)) && slab) {
+        const T = OUT_PICKER
+        const pick = (selector) => [...document.querySelectorAll(selector)]
+        const rise = { opacity: 0, y: 24, duration: 0.9, ease: 'power2.out', clearProps: 'opacity,transform' }
+        particles.hand(handOnScreen(canvas.current, pose), { spawn: true, fadeIn: true, label: null, loose: false }) // no tracker boxes, no loose particles round it
+        // the particles come up over the drawn hand first, then the drawn one goes: never a dip in between
+        gsap.to(drawn, { opacity: 0, duration: 0.7, ease: 'sine.inOut', delay: T.handGoes, overwrite: 'auto', immediateRender: false })
+        gsap.to(root.current.querySelector('.hand-intro__backdrop'), { opacity: 0, duration: T.backdropFor, ease: 'power1.inOut', delay: T.backdrop })
+        gsap.from(pick('.pick__head'), { ...rise, delay: T.head })
+        gsap.from(pick('.pick__card'), { ...rise, y: 0, x: -36, stagger: 0.14, delay: T.cards })
+        // the shape isn't there until the particles make it
+        gsap.set(preview, { opacity: 0 })
+        gsap.delayedCall(T.shape, () => {
+          const r = slab.getBoundingClientRect()
+          particles.polygon(SLAB.map(([x, y]) => [r.left + (x / SLAB_W) * r.width, r.top + (y / SLAB_H) * r.height]), null)
+        })
+        gsap.delayedCall(T.slabShows, () => particles.fadeOut(1.6))
+        gsap.to(preview, { opacity: 1, duration: 1.1, ease: 'power1.inOut', delay: T.slabShows, clearProps: 'opacity' })
+        gsap.from(pick('.pick__detail'), { opacity: 0, duration: 1, ease: 'power1.out', clearProps: 'opacity', delay: T.detail })
+        gsap.from(pick('.pick__send'), { ...rise, delay: T.send })
+        gsap.delayedCall(T.end, end)
+        return
+      }
       particles.hand(handOnScreen(canvas.current, pose), { spawn: true })
       gsap.to(drawn, { opacity: 0, duration: 0.35, ease: 'power1.in' })
       gsap.delayedCall(OUT.burst, () => particles.burst(...handCentre()))
       gsap.to(root.current.querySelector('.hand-intro__backdrop'), { opacity: 0, duration: OUT.backdropFor, ease: 'power1.inOut', delay: OUT.backdrop })
 
-      const preview = document.querySelector('.pick__preview')
-      const slab = preview?.querySelector('.pick__slab')
       if (s.role === 'placer' || isFinished(s.game)) {
         gsap.delayedCall(OUT.sink, () => particles.sink())
         gsap.delayedCall(OUT.ring, () => particles.follow(ringProjector, 'Platform'))
