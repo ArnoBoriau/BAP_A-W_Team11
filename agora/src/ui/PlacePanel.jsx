@@ -155,18 +155,18 @@ function Title({ text }) {
 // misses it. It comes with the reveal of your last material (ui/Interlude.jsx),
 // lower then so the placement in the middle stays visible, and glides up to
 // the middle when the reveal ends.
-export function WaitingBar() {
+export function WaitingBar({ arriving = false }) {
   return (
     <div className="place__action place__action--waiting">
-      <Waiting />
+      <Waiting arriving={arriving} />
     </div>
   )
 }
 
-function Waiting() {
+function Waiting({ arriving }) {
   return (
     <p className="place__waiting" role="status" style={{ backgroundImage: `url("${statusBg}")` }}>
-      Waiting for a material from the other hall ...
+      {arriving ? 'Your material from the other hall is on the way ...' : 'Waiting for a material from the other hall ...'}
     </p>
   )
 }

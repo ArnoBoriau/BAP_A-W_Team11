@@ -48,7 +48,7 @@ import { useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { GAME_CHANNEL, other } from './game'
 import { saveHouse } from './saveHouse'
-import { computerMove, CHOOSE_MS, PLACE_MS, THINK_MS } from './computer'
+import { computerMove, CHOOSE_MS, FIRST_CHOOSE_MS, PLACE_MS, THINK_MS } from './computer'
 import { connectWire, lastPreview, useGame } from './store'
 import { createTransport } from '../net/transport'
 import { knowsMaterials } from '../net/materials'
@@ -174,7 +174,7 @@ export function GameSync() {
     const action = computerMove(game, opponent)
     if (!action) return
     const [min, max] =
-      game.phase === 'place' ? PLACE_MS : game.phase === 'material' && game.lastMove ? CHOOSE_MS : THINK_MS
+      game.phase === 'place' ? PLACE_MS : game.phase === 'material' ? (game.lastMove ? CHOOSE_MS : FIRST_CHOOSE_MS) : THINK_MS
     const timer = setTimeout(
       () => useGame.getState().dispatch({ ...action, at: now(), computer: opponent }),
       min + Math.random() * (max - min),

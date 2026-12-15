@@ -35,7 +35,7 @@ const IDLE_MS = 500 // behind the waiting screen: a frame now and then keeps the
 // active: false = not shown at all (the giver's turn): no frames. idle: hidden
 // behind the waiting screen: a frame every IDLE_MS, so the model, textures and
 // shaders are ready when it opens, without the cost of 60 frames a second.
-export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, hint = false, active = true, idle = false, sidePanel = true, anchors = [], snap = false, transparent = false }) {
+export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, hint = false, active = true, idle = false, sidePanel = true, anchors = [], snap = false, transparent = false, settleKey = null, settling = false }) {
   return (
     <Canvas
       frameloop={!active ? 'never' : idle ? 'demand' : 'always'}
@@ -73,12 +73,12 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
         />
       </Suspense>
 
-      <CameraRig surfaces={SURFACES} selectedId={focusId} view={view} snap={snap} />
+      <CameraRig surfaces={SURFACES} selectedId={focusId} view={view} snap={snap} settleKey={settleKey} settling={settling} />
       {anchors.map((anchor) => (
         <RevealAnchor key={anchor.name} surfaceId={anchor.surfaceId} name={anchor.name} />
       ))}
       <Readout />
-      <HandControls onSelect={onSelect} />
+      {!settling && <HandControls onSelect={onSelect} />}
       {sidePanel && <PanelOffset />}
     </Canvas>
   )

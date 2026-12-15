@@ -36,6 +36,8 @@ import { DevScreen } from './ui/DevScreen'
 import { Interlude } from './ui/Interlude'
 import { Callout } from './ui/Callout'
 import { HudEffects } from './ui/HudEffects'
+import { useArrivalHold } from './ui/useArrivalHold'
+import { useSettle } from './ui/useSettle'
 import { hudTargets } from './ui/hudTargets'
 import { useInterlude } from './ui/useInterlude'
 import { Notices } from './ui/Notices'
@@ -74,13 +76,18 @@ function PlayerScreen({ player }) {
   const { game, role, playing, transition, toggleFake, preview } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, transition: s.transition, toggleFake: s.toggleFake, preview: s.preview })))
   const finished = isFinished(game)
   const step = useInterlude(game, player) // 'reveal' | 'switch' | null, after each placement
-  const placing = !finished && role === 'placer' && game.phase === 'place'
+  const arrived = !finished && role === 'placer' && game.phase === 'place'
   // Once the house is finished, both see it. While revealing what the other
   // hall did with your materials, you see the room too.
   const giving = !finished && role === 'giver' && step !== 'reveal'
   // Designing next, but the other hall is still choosing: say so, from the
   // reveal on (not only once it's over).
-  const awaiting = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch'
+  const waitingFor = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch'
+  const held = useArrivalHold(waitingFor && step !== 'reveal', arrived, game.round)
+  const placing = arrived && !held
+  const awaiting = waitingFor || held
+  const settleKey = awaiting && !step ? game.round : null
+  const settling = useSettle(settleKey)
 
   // What the placer is trying: one of the materials they got, and a place for
   // it. Local until they apply it, and only for this turn (tied to the round,
@@ -189,6 +196,8 @@ function PlayerScreen({ player }) {
           hint={hint}
           snap={step === 'reveal'}
           transparent={!step}
+          settleKey={settleKey}
+          settling={settling}
           anchors={anchors}
         />
       </div>
@@ -208,7 +217,7 @@ function PlayerScreen({ player }) {
         </div>
       )}
       <Interlude step={step} />
-      {awaiting && step !== 'reveal' && <WaitingBar />}
+      {awaiting && step !== 'reveal' && <WaitingBar arriving={held} />}
       <Notices placing={placing} />
       <WaitingScreen />
       <HandReminder active={live} />

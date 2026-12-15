@@ -10,6 +10,7 @@ import { CameraControls } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { AREAS_BY_ID, OUTSIDE, OUTSIDE_ID, VIEWS_BY_ID } from '../config/room'
+import { SETTLE_MS } from '../ui/useSettle'
 import { BOUNDS, MAX_DISTANCE, MIN_DISTANCE, framing } from './framing'
 
 const WALL_POLAR = 1.05 // radians from straight up
@@ -38,7 +39,7 @@ function goHome(c, fit, animate) {
 }
 
 // view: { id, n } (n: pressed again, so the same view glides back too) or null
-export function CameraRig({ surfaces, selectedId, view, snap = false }) {
+export function CameraRig({ surfaces, selectedId, view, snap = false, settleKey = null, settling = false }) {
   const controls = useRef()
   const aim = view ? `view:${view.id}:${view.n}` : selectedId
   const previousAim = useRef(aim)
@@ -89,6 +90,24 @@ export function CameraRig({ surfaces, selectedId, view, snap = false }) {
     }
   }, [aim, view, selectedId, surfaces, fit, snap])
 
+  useEffect(() => {
+    const c = controls.current
+    if (!c || settleKey === null) return
+    c.smoothTime = 1.1
+    if (Math.abs(c.azimuthAngle - START.azimuth) < 0.05) {
+      c.rotateTo(START.azimuth + 0.45, START.polar - 0.1, false)
+      dollyTo(c, HOME_DISTANCE * fit * 1.3, false)
+    }
+    goHome(c, fit, true)
+    const timer = setTimeout(() => {
+      c.smoothTime = 0.35
+    }, SETTLE_MS)
+    return () => {
+      clearTimeout(timer)
+      c.smoothTime = 0.35
+    }
+  }, [settleKey, fit])
+
   // Pinching a trackpad is a wheel with ctrl, which the controls zoom differently
   // (the lens, to the middle): pass it on as a normal wheel.
   useEffect(() => {
@@ -107,6 +126,7 @@ export function CameraRig({ surfaces, selectedId, view, snap = false }) {
     <CameraControls
       ref={controls}
       makeDefault
+      enabled={!settling}
       dollyToCursor
       minDistance={MIN_DISTANCE}
       maxDistance={MAX_DISTANCE}
