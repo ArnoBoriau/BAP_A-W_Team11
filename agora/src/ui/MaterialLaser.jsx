@@ -220,9 +220,11 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
             ))}
           </dl>
         </div>
-        <span className="laser__trace laser__hud">
-          <i />
-        </span>
+        <svg className="laser__trace laser__hud" viewBox="0 0 101.29 22" aria-hidden="true">
+          <path d="M0 0 L35.34 0 L101.29 22" />
+          <rect x="-3.5" y="-3" width="6" height="6" />
+          <rect x="97.29" y="18" width="8" height="8" />
+        </svg>
         <canvas className="laser__pixels" />
         <div className="laser__solid">
           {materials.map((m) => (
@@ -416,7 +418,7 @@ function drawDrift(canvas, t) {
       driftPaths[white > 0.4 && white >= blue * 0.6 ? 'white' : 'blue'][Math.ceil(lit * LEVELS)].rect(col * cell + gap, row * cell + gap, size, size)
     }
   }
-  ctx.globalAlpha = 0.7
+  ctx.globalAlpha = 0.4
   for (const color of ['blue', 'white']) {
     for (let l = 1; l <= LEVELS; l++) {
       ctx.fillStyle = rgb(PARTICLE[color], (FLOOR + (1 - FLOOR) * (l / LEVELS)) * (color === 'blue' ? 0.85 : 1))
