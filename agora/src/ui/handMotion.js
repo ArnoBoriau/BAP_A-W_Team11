@@ -115,9 +115,11 @@ export function handOnScreen(canvas, pose) {
 // The five steps on `tl`, one after the other: each title comes in, the hand
 // shows it, the title goes. `titles`: one element per step, in STEPS order.
 // `dashes`: optional, one element per step, lit (data-on) for the step that plays.
+// from: the step to start at (0: all five).
 // shown: the first title is already up (it waited for a hand): no fade-in for it.
-export function addSteps(tl, titles, pose, dashes = [], shown = false, onStep = null) {
+export function addSteps(tl, titles, pose, dashes = [], shown = false, onStep = null, from = 0) {
   STEPS.forEach((step, i) => {
+    if (i < from) return // (the reminder starts at "Pinch to select")
     tl.addLabel(step.id, '-=0.1')
     tl.set(pose, { focus: step.id }, step.id)
     if (onStep) tl.call(onStep, [i], step.id)
