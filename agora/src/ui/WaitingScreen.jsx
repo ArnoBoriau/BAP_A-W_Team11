@@ -3,7 +3,7 @@
 // with the ring or the dots when it waits on something:
 //
 //   the other hall plays with the computer → "Someone in the other hall builds alone. Step in?" (pulse + ring)
-//   nobody here, the other hall is         → "Someone in the other hall is waiting. Step in?" (pulse + ring)
+//   nobody here, the other hall is         → "Waiting for you" + "Someone in the other hall is waiting…" (pulse + ring)
 //   nobody here (the start)                → "Waiting for the other hall" + "Step in front of the screen…" (ring), lobby 0 / 2
 //   you're here, the other hall is empty   → "Waiting for the other hall" + "Another player
 //                                            is needed at the other end of the hall."
@@ -112,7 +112,7 @@ export function WaitingScreen() {
   const other = replaced
     ? ['Playing', 'Other hall · alone']
     : peerHere && link === 'open'
-      ? ['Ready', 'Other hall · here']
+      ? ['Ready', 'Other hall · person']
       : link !== 'open' && !computer
         ? ['Offline', 'Other hall · no signal']
         : ['Waiting', 'Other hall · empty']
@@ -131,7 +131,9 @@ export function WaitingScreen() {
     pulsing = !here
   } else if (!computer && link !== 'open' && here) title = 'The other hall is out of reach for now'
   else if (!here && otherHere && !computer) {
-    title = 'Someone in the other hall is waiting. Step in?'
+    // a person stands in the other hall and waits for you
+    title = 'Waiting for you'
+    line = 'Someone in the other hall is waiting. Step in front of the screen.'
     showRing = true
     pulsing = true
   } else if (!here) {

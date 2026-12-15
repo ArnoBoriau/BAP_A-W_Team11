@@ -46,22 +46,23 @@
 
 import { useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { GAME_CHANNEL, other } from './game'
+import { GAME_CHANNEL, isFinished, newHouseId, newSeed, other } from './game'
 import { saveHouse } from './saveHouse'
 import { computerMove, CHOOSE_MS, FIRST_CHOOSE_MS, PLACE_MS, THINK_MS } from './computer'
-import { connectWire, lastPreview, useGame } from './store'
+import { connectWire, lastPreview, sendOnWire, useGame } from './store'
 import { createTransport } from '../net/transport'
 import { knowsMaterials } from '../net/materials'
 
 const STALE_MS = 3000
 export const FALLBACK_MS = 10000 // alone this long, the computer joins
 export const BRIEF_MS = 10000 // the meeting: "The other hall has joined"
+export const FINISH_MS = 20000 // a finished house stays this long (the last reveal included), then a new house starts
 const NOTICE_MS = 4000 // "Hall B left, the computer takes over"
 
 const now = () => new Date().toISOString()
 
 export function GameSync() {
-  const { player, opponent, game, computer, replaced, here, people, playing, brief, meeting, notice } = useGame(
+  const { player, opponent, game, computer, replaced, here, people, playing, brief, meeting, notice, peerHere, peerOnline } = useGame(
     useShallow((s) => ({
       player: s.player,
       opponent: s.opponent,
@@ -74,6 +75,8 @@ export function GameSync() {
       brief: s.brief,
       meeting: s.meeting,
       notice: s.notice,
+      peerHere: s.peerHere,
+      peerOnline: s.peerOnline,
     })),
   )
 
@@ -90,6 +93,40 @@ export function GameSync() {
     const timer = setTimeout(() => useGame.getState().update({ brief: null }), BRIEF_MS)
     return () => clearTimeout(timer)
   }, [meeting, brief])
+
+  // Starting over with a new house, in both windows (the same seed and house).
+  // lobby: everybody has gone, so the next visitors begin from the waiting
+  // screen: no computer, no brief. Otherwise (a finished house) the players
+  // stay, only the house is new.
+  // One window decides, so the two don't deal different houses: player A's,
+  // or the only one there is.
+  const leads = player === 'A' || !peerOnline
+  const finished = isFinished(game)
+  const fresh = game.round === 1 && game.phase === 'material' && game.moves.length === 0
+  useEffect(() => {
+    if (!leads) return
+    const startOver = (lobby) => {
+      const { game, update, dispatch, player } = useGame.getState()
+      const seed = newSeed()
+      const houseId = newHouseId()
+      const version = game.version + 1
+      dispatch({ type: 'reset', seed, houseId, version })
+      if (lobby) update({ computer: false, brief: null, notice: null })
+      sendOnWire({ from: player, type: 'reset', here: useGame.getState().here, computer: useGame.getState().computer, seed, houseId, version, lobby })
+    }
+    // Everybody has walked away: the game starts again from the waiting screen.
+    if (!here && !peerHere && (computer || !fresh)) {
+      startOver(true)
+      return
+    }
+    // The house is finished (and saved: saveHouse runs on every placement): a new one after a while.
+    if (!finished) return
+    const timer = setTimeout(() => {
+      saveHouse(useGame.getState().game)
+      startOver(false)
+    }, FINISH_MS)
+    return () => clearTimeout(timer)
+  }, [leads, here, peerHere, computer, fresh, finished, game.houseId])
 
   useEffect(() => {
     if (!notice) return
@@ -122,6 +159,11 @@ export function GameSync() {
           return
         }
         otherSeenAt = performance.now()
+        // The other window starts over (everybody left, or the house is finished).
+        if (msg.type === 'reset') {
+          dispatch({ type: 'reset', seed: msg.seed, houseId: msg.houseId, version: msg.version })
+          if (msg.lobby) update({ computer: false, brief: null, notice: null })
+        }
         update({
           peerOnline: true,
           peerComputer: !!msg.computer,

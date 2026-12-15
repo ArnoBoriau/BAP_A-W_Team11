@@ -258,7 +258,8 @@ export function reducer(game, action) {
     case 'reset':
       return {
         ...initialGame,
-        version: game.version + 1,
+        // the windows reset together: the same version, so neither one's next move is ignored
+        version: Math.max(game.version + 1, action.version ?? 0),
         seed: action.seed ?? newSeed(),
         houseId: action.houseId ?? newHouseId(),
       }
