@@ -116,12 +116,14 @@ export function handOnScreen(canvas, pose) {
 // The five steps on `tl`, one after the other: each title comes in, the hand
 // shows it, the title goes. `titles`: one element per step, in STEPS order.
 // `dashes`: optional, one element per step, lit (data-on) for the step that plays.
-export function addSteps(tl, titles, pose, dashes = []) {
+// shown: the first title is already up (it waited for a hand): no fade-in for it.
+export function addSteps(tl, titles, pose, dashes = [], shown = false) {
   STEPS.forEach((step, i) => {
     tl.addLabel(step.id, '-=0.1')
     tl.set(pose, { focus: step.id }, step.id)
     dashes.forEach((dash, j) => tl.set(dash, { attr: { 'data-on': String(j === i) } }, step.id))
-    tl.fromTo(titles[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, step.id)
+    if (shown && i === 0) tl.set(titles[i], { opacity: 1, y: 0 }, step.id)
+    else tl.fromTo(titles[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, step.id)
     tl.add(MOTIONS[step.id](pose).timeScale(SPEED), `${step.id}+=${READ}`)
     tl.to(titles[i], { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' }, `>${HOLD}`)
   })
@@ -252,10 +254,9 @@ function drawMarks(ctx, pts, marks, u) {
   for (const i of marks) drawBox(ctx, pts[i][0] - size / 2, pts[i][1] - size / 2, size, size, KINDS.small, u)
 }
 
-// A focus group at `alpha`: the tracker's box (large: with its label and a
-// score that flickers a little, as it does on the particles screen) round its
+// A focus group at `alpha`: a box (corner squares, as in the design) round its
 // points, at least `min` palm lengths, and small boxes on its marks.
-function drawFocus(ctx, pts, { box, marks, min, kind, label }, unit, u, alpha, time) {
+function drawFocus(ctx, pts, { box, marks, min }, unit, u, alpha) {
   const xs = box.map((i) => pts[i][0])
   const ys = box.map((i) => pts[i][1])
   const pad = unit * 0.14

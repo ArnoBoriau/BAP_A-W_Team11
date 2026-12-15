@@ -148,9 +148,10 @@ export function WaitingScreen() {
 
   // While the meeting is up the lobby fades out as it was, it doesn't turn
   // into the next state's texts on the way.
-  const frozen = useRef(null)
-  if (!brief) frozen.current = { title, line, showRing, countdown }
-  const scene = frozen.current ?? { title, line, showRing, countdown }
+  const [scene, setScene] = useState({ title, line, showRing, countdown })
+  if (!brief && (scene.title !== title || scene.line !== line || scene.showRing !== showRing || scene.countdown !== countdown)) {
+    setScene({ title, line, showRing, countdown })
+  }
 
   return (
     <div
@@ -203,12 +204,14 @@ export function WaitingScreen() {
       {brief && (
         <div className="meeting" key={meetings}>
           <img className="meeting__backdrop" src={effectsBackground} alt="" />
-          <h2 className="meeting__title">{title}</h2>
-          <div className="meeting__start">
-            <span className="meeting__bar" aria-hidden="true">
-              <i data-running={meeting} />
-            </span>
-            <p>The challenge starts in a moment</p>
+          <div className="meeting__text">
+            <h2 className="meeting__title">{title}</h2>
+            <div className="meeting__start">
+              <span className="meeting__bar" aria-hidden="true">
+                <i data-running={meeting} />
+              </span>
+              <p>The challenge starts in a moment</p>
+            </div>
           </div>
         </div>
       )}

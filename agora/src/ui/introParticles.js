@@ -153,7 +153,7 @@ function createIntroParticles(canvas) {
   // Cameras: rects in CSS px, each filled with particles on the grid, its
   // edge drawn, more where the camera's picture is light (`images`, the
   // tiles' canvases, if they can be read).
-  function cameras(rects, images = [], { spawn = false } = {}) {
+  function cameras(rects, images = [], { spawn = false, fadeIn = false } = {}) {
     const looks = images.map(readable)
     const areas = rects.map((r) => r.width * r.height)
     const total = areas.reduce((a, b) => a + b, 0) || 1
@@ -188,13 +188,13 @@ function createIntroParticles(canvas) {
       }
       return [snap((r.left + u * r.width) / H) * H, snap((r.top + v * r.height) / H) * H]
     }, spawn)
-    set({ spring: spawn ? 'tight' : 'flow', current: 0.03, fade: 0.2, label: 'Visitor' })
-    if (spawn) shown = 1
+    set({ spring: spawn ? 'tight' : 'flow', current: 0.03, fade: fadeIn ? 0.25 : 0.2, label: 'Visitor' })
+    if (spawn) shown = fadeIn ? 0 : 1 // fadeIn: they appear as the cameras fade out
   }
 
   // Waves across the whole screen, flowing to the right.
   function waves() {
-    set({ spring: 'flow', current: 0.25, target: waveAt, label: null })
+    set({ spring: 'flow', current: 0.25, target: waveAt, label: null, fade: 0.5 })
   }
 
   function waveAt(i, t) {

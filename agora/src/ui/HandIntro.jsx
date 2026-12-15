@@ -4,13 +4,14 @@
 // one, what your hand can do. The game starts when it's over. One title each, in this order
 // (the designers asked to keep it):
 //
-//   Move your hand                 the hand follows your own hand, live
+//   Move your hand                 the hand follows your own hand, live (its title is
+//                                  up from the start and waits for a hand)
 //   Pinch to choose                thumb and index tap together, twice
 //   Pinch and move to turn around  pinched, it sweeps left and right
 //   Come closer to look closer     it comes towards you and back
 //   Make a fist to move along      it closes and moves
 //
-// It only starts once the camera sees their hand: "Raise your hand" waits until
+// It only starts once the camera sees their hand: "Move your hand" waits until
 // then, so we know they're paying attention. (A click starts it too, for testing
 // with the mouse, and so does a hand tracker that doesn't work.)
 //
@@ -52,7 +53,7 @@ const HAND_MS = 500 // a hand must be in view this long to start (not an arm swi
 // screen at once, so the picker or the house never shows in between. The
 // cameras glide back to their corner meanwhile (index.css .tile: 0.6 s delay
 // + 0.9 s), hidden, so they don't cross the particles or the hand.
-const IN = { waves: 0.7, tiles: 2.2, hand: 2.1, drawn: 3.6, drawnFor: 0.9 }
+const IN = { backdrop: 1, drawn: 1.2, drawnFor: 1.5 }
 // Going out (seconds from the end of the last step).
 const OUT = {
   burst: 0.7, // the particle hand holds this long once the drawn one has gone
@@ -104,29 +105,22 @@ function Sequence({ onDone }) {
       return [0, 5, 9, 17].reduce((c, k) => [c[0] + pts[k][0] / 4, c[1] + pts[k][1] / 4], [0, 0])
     }
 
-    // In: the cameras, still in the middle where the meeting had them, turn to particles.
-    const cams = [...document.querySelectorAll('.tile__cam')]
-    particles.cameras(
-      cams.map((cam) => cam.getBoundingClientRect()),
-      cams.map((cam) => cam.querySelector('canvas')).filter(Boolean),
-      { spawn: true },
-    )
-    store().setTransition('in')
+    // In: the cameras glide up to their corner (index.css .tile) and stay in
+    // view, the backdrop fades in, then the drawn hand fades in. No particles.
     store().setRing(null) // the ring isn't there until the particles make it
 
     let start
     let ended = false
     const ctx = gsap.context((self) => {
-      const [waitTitle, ...titles] = self.selector('.hand-intro__title')
+      const titles = self.selector('.hand-intro__title')
       const drawn = self.selector('.hand-intro__hand, .hand-intro__dashes')
-      gsap.delayedCall(IN.waves, () => particles.waves())
-      gsap.delayedCall(IN.tiles, () => store().setTransition(null))
-      gsap.delayedCall(IN.hand, () => particles.hand(handOnScreen(canvas.current, pose)))
-      // The drawn hand where the particles made it, as they fade.
-      gsap.delayedCall(IN.drawn, () => particles.fadeOut(IN.drawnFor * 1.5))
-      gsap.from(drawn, { opacity: 0, duration: IN.drawnFor, ease: 'power1.inOut', delay: IN.drawn })
-      // Waiting for a hand: the drawn one waves.
-      const ask = gsap.fromTo(waitTitle, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', delay: IN.drawn + 0.4 })
+      // The meeting's screen is still there, opaque: the intro's backdrop (the
+      // same markers, glow and logo) fades in over it, never a cut.
+      gsap.from(self.selector('.hand-intro__backdrop'), { opacity: 0, duration: IN.backdrop, ease: 'power1.inOut' })
+      // The drawn hand just fades in, softly, once the backdrop is there (its boxes flicker on as they do on the tracker).
+      gsap.from(drawn, { opacity: 0, y: 14, duration: IN.drawnFor, ease: 'power2.out', delay: IN.drawn })
+      // Waiting for a hand: "Move your hand" is up already, the drawn one waves.
+      const ask = gsap.fromTo(titles[0], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', delay: IN.drawn + 0.4 })
       const wave = gsap.to(pose, { tilt: 0.12, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: -1 })
 
       // Then the steps, and out.
@@ -136,8 +130,7 @@ function Sequence({ onDone }) {
         wave.kill()
         tl.play()
       }
-      tl.to(waitTitle, { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' })
-      addSteps(tl, titles, pose, self.selector('.hand-intro__dash'))
+      addSteps(tl, titles, pose, self.selector('.hand-intro__dash'), true)
       tl.call(() => ctx.add(() => goOut(drawn)))
     }, root)
     gsap.ticker.add(draw)
@@ -235,7 +228,6 @@ function Sequence({ onDone }) {
       <div className="hand-intro__content">
         <canvas ref={canvas} className="hand-intro__hand" aria-hidden="true" />
         <div className="hand-intro__titles">
-          <h2 className="hand-intro__title">Raise a hand to step in</h2>
           {STEPS.map((step) => (
             <h2 key={step.id} className="hand-intro__title">
               {step.title}
