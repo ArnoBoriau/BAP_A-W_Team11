@@ -3,16 +3,19 @@
    The 3D canvas isn't affected, so clicking surfaces stays exact. */
 /* The root size follows the screen: 16px on a 1920 × 1080 screen (1rem =
    1/120 of the width, or 1/67.5 of the height, whichever is smaller), 32px on
-   a 4K TV. So the layout is the same on both, just sharper on 4K. Never under
-   14px, so a laptop window stays readable. */
+   a 4K TV. So the layout is the same on both, just sharper on 4K. No minimum:
+   the screens are laid out on a 120 × 67.5 rem frame, a floor would push them
+   past the edges of a small window. */
 html {
-  font-size: max(14px, min(0.8333vw, 1.4815vh));
+  font-size: min(0.8333vw, 1.4815vh);
 }
 
 :root {
-  /* The screen edge everything lines up on: 48 px all round at 1080p. */
-  --edge-x: 3rem;
-  --edge-y: 3rem;
+  /* The screen edge everything lines up on: 48 px all round at 1080p. On a screen
+     that isn't 16:9 the 120 × 67.5 rem frame the design is drawn on sits in the
+     middle, with bars above/below or left/right: the edge is the frame's. */
+  --edge-x: calc(3rem + max(0px, (100vw - 120rem) / 2));
+  --edge-y: calc(3rem + max(0px, (100vh - 67.5rem) / 2));
   /* A@W's black box with our concept's palette (same tokens as BAP11_blog):
      near-black, off-white text, thin rules, and one blue for what needs attention.
      The type is the designers' (Figma, BAP - Design): Michroma for titles, in
@@ -2547,10 +2550,11 @@ kbd {
    its places are px of the design's frame, as rem). */
 .laser__morph {
   position: absolute;
-  left: 0;
-  top: 0;
+  left: 50%;
+  top: 50%;
   width: 120rem;
   height: 67.5rem;
+  translate: -50% -50%; /* the same frame as the picker's (.pick__stage) on any screen */
 }
 
 .laser__morph svg {
