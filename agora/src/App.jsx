@@ -182,7 +182,7 @@ function PlayerScreen({ player }) {
   return (
     <main className="app">
       <div className="viewport" inert={!lookable || giving} hidden={giving}>
-        {!step && <HudEffects />}
+        {(!step || step === 'reveal') && <HudEffects bare={!!step} />}
         <RoomScene
           active={!giving}
           idle={!playing && transition !== 'out'} // the intro's particles go to the house: draw it fully
@@ -195,7 +195,7 @@ function PlayerScreen({ player }) {
           canSelect={canSelect}
           hint={hint}
           snap={step === 'reveal'}
-          transparent={!step}
+          transparent={!step || step === 'reveal'}
           settleKey={settleKey}
           settling={settling}
           anchors={anchors}
