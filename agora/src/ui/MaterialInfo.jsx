@@ -15,7 +15,7 @@ const CATEGORY_NOTES = {
   glass: 'Brings daylight inside.',
   metals: 'Strong and long-lasting, cool to the touch.',
   plastics: 'Light, versatile and easy to shape.',
-  bioplastics: 'Made from renewable, plant-based sources.',
+  bioplastics: 'Made from renewable plant sources.',
   natural: 'Grown or harvested, with little processing.',
 }
 
@@ -80,7 +80,7 @@ function describe(material) {
   const note = CATEGORY_NOTES[material.category]
   let second = null
   if (params.mirror) second = 'Mirror-like: it reflects the house.'
-  else if (material.through || params.transmission > 0) second = 'Transparent: it lets the light through.'
+  else if (material.through || params.transmission > 0) second = 'Transparent: lets light through.'
   else if (metalness >= 0.5) second = 'A metal that catches the light.'
   else if (clearcoat > 0) second = 'With a glossy layer on top.'
   return [first, note, second].filter(Boolean).join('\n')
