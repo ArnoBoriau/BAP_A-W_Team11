@@ -21,10 +21,10 @@ import { COLOR, KINDS, drawBox } from '../particles/render/tracker'
 
 export const STEPS = [
   { id: 'live', title: 'Move your hand' },
-  { id: 'pinch', title: 'Pinch to choose' },
-  { id: 'drag', title: 'Pinch and move to turn around' },
+  { id: 'pinch', title: 'Pinch to select' },
+  { id: 'drag', title: 'Pinch and move to rotate' },
   { id: 'zoom', title: 'Come closer to look closer' },
-  { id: 'fist', title: 'Make a fist to move along' },
+  { id: 'fist', title: 'Fist and move to drag' },
 ]
 
 // The pace: calm, for people who have never used their hands like this.
@@ -94,10 +94,12 @@ const GROUPS = {
 const FOCUS = {
   wait: ['tips', 'wrist'],
   live: ['tips', 'wrist'],
-  pinch: ['pinch'],
-  drag: ['pinch'],
+  // The designs (Figma 1003:63797, 63972, 64322) show the plain hand with its
+  // trail for the gestures: no boxes on it.
+  pinch: [],
+  drag: [],
   zoom: ['tips', 'wrist'],
-  fist: ['fist', 'wrist'],
+  fist: [],
 }
 const BLINK = 0.06 // a box flickers on, as the tracker's do
 // A few loose dots round the hand, in palm lengths from its centre: the

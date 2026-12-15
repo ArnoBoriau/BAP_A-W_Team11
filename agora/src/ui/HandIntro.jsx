@@ -6,10 +6,10 @@
 //
 //   Move your hand                 the hand follows your own hand, live (its title is
 //                                  up from the start and waits for a hand)
-//   Pinch to choose                thumb and index tap together, twice
-//   Pinch and move to turn around  pinched, it sweeps left and right
+//   Pinch to select                thumb and index tap together, twice
+//   Pinch and move to rotate       pinched, it sweeps left and right
 //   Come closer to look closer     it comes towards you and back
-//   Make a fist to move along      it closes and moves
+//   Fist and move to drag          it closes and moves
 //
 // It only starts once the camera sees their hand: "Move your hand" waits until
 // then, so we know they're paying attention. (A click starts it too, for testing
