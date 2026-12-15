@@ -25,5 +25,15 @@ export function ArchiveQr() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  return <img className="archive-qr" src={qr} alt="QR code to this website" data-shown={shown} data-hallway={hallway} aria-hidden={!shown} />
+  return (
+    <div className="archive-qr" data-shown={shown} data-hallway={hallway} aria-hidden={!shown}>
+      <svg className="pop" viewBox="0 0 190 265" preserveAspectRatio="none" aria-hidden="true">
+        <path className="pop__ring" d="M-9 12.3 L12.3 -9 H199 V252.7 L177.7 274 H-9 Z" />
+        <path className="pop__frame" d="M0 16 L16 0 H190 V249 L174 265 H0 Z" />
+      </svg>
+      <p className="archive-qr__title">Scan it</p>
+      <img src={qr} alt="QR code to this website" />
+      <p className="archive-qr__hint">Browse every house</p>
+    </div>
+  )
 }

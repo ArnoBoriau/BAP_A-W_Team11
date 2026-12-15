@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react'
 import { dateOf, timeOf } from '../data/houses'
 import { useIdle } from '../useIdle'
-import { Drift } from '../ui/Drift'
 import fxLines from '../assets/hallway/fx-lines.svg'
 import fxDots from '../assets/hallway/fx-dots.svg'
 import glow from '../assets/hallway/glow.svg'
+import effects from '../assets/hallway/effects.svg'
+import { Glitch } from './Glitch'
 import { HallwayHouse } from './HallwayHouse'
 
 const IDLE_MS = 20000
@@ -16,6 +17,7 @@ export function Hallway({ houses }) {
   const count = houses.length
   const [index, setIndex] = useState(count - 1)
   const [driving, setDriving] = useState(false)
+  const [title, setTitle] = useState(true)
   const idle = useIdle(FORCED ? 1000 : IDLE_MS)
   const auto = FORCED || !PHONE || !driving || idle
   const house = houses[Math.min(index, count - 1)]
@@ -27,22 +29,29 @@ export function Hallway({ houses }) {
   }
 
   return (
-    <main className="hallway">
+    <main className="hallway" data-title={title}>
       <div className="hallway__backdrop" aria-hidden="true">
         <i className="hallway__vignette" />
         <i className="hallway__band" />
         <img className="hallway__fx" src={fxLines} alt="" />
         <img className="hallway__fx" src={fxDots} alt="" />
         <img className="hallway__glow" src={glow} alt="" />
-        <Drift />
+        <div className="hallway__effects" style={{ backgroundImage: `url("${effects}")` }} />
+        <Glitch />
       </div>
 
       <div className="hallway__stage">
-        <HallwayHouse house={house} count={count} auto={auto} still={STILL} onNext={next} />
+        <HallwayHouse house={house} count={count} auto={auto} still={STILL} onNext={next} onTitle={setTitle} />
       </div>
 
       <p className="hallway__logo" aria-hidden="true">
-        agora<span>.</span>
+        <svg className="pop" viewBox="0 0 200 72" preserveAspectRatio="none">
+          <path className="pop__ring" d="M-7 9.1 L9.1 -7 H207 V62.9 L190.9 79 H-7 Z" />
+          <path className="pop__frame" d="M0 12 L12 0 H200 V60 L188 72 H0 Z" />
+        </svg>
+        <span className="hallway__word">
+          agora<span>.</span>
+        </span>
       </p>
       <header className="hallway__head">
         <h1>Take back your design time</h1>

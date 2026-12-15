@@ -255,18 +255,74 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   right: var(--edge);
   bottom: var(--edge);
   z-index: 10;
-  width: min(16rem, 50vw);
+  box-sizing: border-box;
+  width: min(17rem, 54vw);
+  padding: 0.8rem;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  isolation: isolate;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.pop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pop__frame {
+  fill: #0e1111;
+  stroke: #d1e3ff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.pop__ring {
+  fill: none;
+  stroke: #9ec5ff;
+  stroke-opacity: 0.5;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.archive-qr img {
+  display: block;
+  width: 100%;
   aspect-ratio: 1;
+  box-sizing: border-box;
   padding: 0.75rem;
   background: #ffffff;
   image-rendering: pixelated;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+}
+
+.archive-qr__title,
+.archive-qr__hint {
+  margin: 0;
+  text-align: center;
+}
+
+.archive-qr__title {
+  color: #ffffff;
+  font-family: 'Michroma', system-ui, sans-serif;
+  font-size: 16cqw;
+  line-height: 1.1;
+}
+
+.archive-qr__hint {
+  color: #dcebff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8cqw;
 }
 .archive-qr[data-shown='false'] { opacity: 0; }
 
 :root {
-  --qr: clamp(5rem, 7.5vw, 13rem);
+  --qr: clamp(6rem, 9vw, 16rem);
 }
 
 .hallway {
@@ -322,16 +378,32 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   height: 114%;
 }
 
-.hallway__drift {
+.hallway__effects,
+.hallway__glitch {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
+.hallway__effects {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  animation: hallway-shimmer 5s steps(1) infinite;
+}
+
+@keyframes hallway-shimmer {
+  0% { opacity: 1; transform: translate(0, 0); }
+  18% { opacity: 0.8; transform: translate(0.0625em, -0.125em); }
+  34% { opacity: 1; transform: translate(-0.0625em, 0.0625em); }
+  52% { opacity: 0.7; transform: translate(0, 0.125em); }
+  71% { opacity: 0.95; transform: translate(0.0625em, 0); }
+  86% { opacity: 0.8; transform: translate(-0.0625em, -0.0625em); }
+}
+
 .hallway__stage {
   position: absolute;
-  inset: 12% 0 2% 0;
+  inset: 0;
 }
 
 .hallway__stage canvas {
@@ -340,16 +412,28 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
 
 .hallway__logo {
   position: absolute;
-  left: 1.356em;
-  top: 0.855em;
+  left: calc(var(--edge) * 0.6);
+  top: calc(var(--edge) * 0.6);
   margin: 0;
+  padding: 0.3em 0.75em 0.5em;
+  isolation: isolate;
   font-family: var(--font-display);
   font-size: 2.5em;
   letter-spacing: -0.05em;
-  line-height: normal;
+  line-height: 1;
 }
 
-.hallway__logo span {
+.hallway__head {
+  transition: opacity 0.9s ease 0.15s;
+}
+
+.hallway[data-title='false'] .hallway__head {
+  opacity: 0;
+  transition-duration: 0.25s;
+  transition-delay: 0s;
+}
+
+.hallway__word span {
   color: var(--accent);
 }
 
@@ -368,14 +452,14 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   font-family: var(--font-display);
   font-size: min(4.9em, 6.4vw);
   font-weight: 400;
-  letter-spacing: -0.1em;
+  letter-spacing: 0.01em;
   line-height: 1.1;
 }
 
 .hallway__head p {
-  margin: 0.4em 0 0;
-  color: #9ec5ff;
-  font-size: 1.625em;
+  margin: 1.4em 0 0;
+  color: #dcebff;
+  font-size: 1.5em;
   line-height: 1.25;
 }
 
@@ -458,7 +542,7 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
 }
 
 .archive-qr[data-hallway='true'] {
-  width: var(--qr);
+  width: calc(var(--qr) + 1.6rem);
 }
 
 @media (max-width: 700px), (pointer: coarse) {
@@ -478,14 +562,14 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
     font-size: min(5.125em, 7.6vw);
   }
   .hallway__head p {
-    font-size: min(1.625em, 3.6vw);
+    font-size: min(1.5em, 3.4vw);
   }
   .hallway__stage {
-    inset: 28% 0 18% 0;
+    inset: 0;
   }
   .hallway__logo {
-    left: 0.6em;
-    top: 0.5em;
+    left: 0.2em;
+    top: 0.2em;
     font-size: 2em;
   }
   .hallway__controls {

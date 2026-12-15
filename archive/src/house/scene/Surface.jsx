@@ -18,7 +18,8 @@ import { SceneryParts } from './Scenery'
 import { Doors, isLeaf } from './Doors'
 import { outlineEdges } from './plasterMaterial'
 import { BLOCK, raycastIf } from './pointer'
-import { OUTSIDE_ID, focusLevelOf, visibleIn } from '../config/room'
+import { FOOTPRINT, OUTSIDE_ID, focusLevelOf, visibleIn } from '../config/room'
+import { cutaway } from './cutaway'
 import { handHover } from '../hands/handTracker'
 
 export const CUT_HEIGHT = 0.12 // fraction of wall height left when cut away
@@ -174,10 +175,25 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
   }, [attached, attachedNames])
   const base = fold?.base ?? 0
   const foldRef = useRef()
+  const waiting = useRef({ target: 1, left: 0 })
+  const order = useMemo(() => {
+    const centre = geometry.boundingBox.getCenter(new THREE.Vector3())
+    const right = FOOTPRINT.centre[0] + FOOTPRINT.width / 2
+    return Math.min(1, Math.max(0, (right - centre.x) / FOOTPRINT.width))
+  }, [geometry])
 
   useFrame(({ camera }, delta) => {
     if (!fold || !foldRef.current) return
     const target = foldTarget(fold, level, focusRoomId, camera)
+    const wait = waiting.current
+    if (target !== wait.target) {
+      wait.target = target
+      wait.left = cutaway.spread * order
+    }
+    if (wait.left > 0) {
+      wait.left -= delta
+      return
+    }
     const before = foldRef.current.scale.y
     foldRef.current.scale.y = THREE.MathUtils.damp(before, target, 8, delta)
     if (Math.abs(foldRef.current.scale.y - before) > MOVED) markMoving() // it folds: so do its shadows
