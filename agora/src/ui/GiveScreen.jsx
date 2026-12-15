@@ -60,9 +60,10 @@ const at = (x, y, w, h) => ({ left: rem(x), top: rem(y), ...(w != null && { widt
 // frame: MaterialLaser.jsx draws that part, over it).
 const HOLD = 1.1
 
-export function GiveScreen() {
+export function GiveScreen({ sent = false }) {
   const game = useGame((s) => s.game)
-  const picking = game.phase === 'material'
+  // sent: it was placed already, but "on its way" stays a moment (App.jsx)
+  const picking = game.phase === 'material' && !sent
   // the game as it was when you sent: the picker lets go from it, not from the new turn
   const [held, setHeld] = useState(game)
   const [was, setWas] = useState(picking)
@@ -410,7 +411,7 @@ function Meter({ label, icon, lit, style }) {
 // creeps on, slowly, for as long as the other hall takes.
 function Sent() {
   const game = useGame((s) => s.game)
-  const one = game.materialIds.length === 1
+  const one = (game.lastMove?.materialIds ?? game.materialIds).length === 1
   const [startedAt] = useState(() => laserStart(game.sentAt))
   const [wait] = useState(() => Math.max(0, startedAt + LASER.out.total * 1000 - performance.now()))
   const [over, setOver] = useState(wait === 0)

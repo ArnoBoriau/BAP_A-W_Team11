@@ -84,17 +84,18 @@ function PlayerScreen({ player }) {
   const arrived = !finished && role === 'placer' && game.phase === 'place' && !step
   // Once the house is finished, both see it. While revealing what the other
   // hall did with your materials, you see the room too.
-  const giving = !finished && role === 'giver' && step !== 'reveal'
+  const sentHold = step === 'sent' // the other hall was quick: "on its way" stays up a moment (useInterlude.js)
+  const giving = !finished && (role === 'giver' || sentHold) && step !== 'reveal'
   // Designing next, but the other hall is still choosing: say so, from the
   // reveal on (not only once it's over).
-  const waitingFor = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch'
+  const waitingFor = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch' && !sentHold
   const held = useArrivalHold((waitingFor && step !== 'reveal') || arrived, arrived, game.round)
   const placing = arrived && !held
   const card = useDesignCard(placing && !game.lastMove, game.sentAt) // "It's your turn to design", in the first turn once the material is in (later: after the reveal)
-  const shown = step ?? (card ? 'switch' : null)
+  const shown = sentHold ? null : (step ?? (card ? 'switch' : null))
   const awaiting = waitingFor || held
   // Where the two glitch lines are: the design puts them elsewhere on each screen.
-  const glitchPlace = !together || meeting ? 'lobby' : intro ? `step${introStep}` : shown === 'switch' || (!finished && role === 'giver' && game.phase === 'place') ? 'switch' : 'game'
+  const glitchPlace = !together || meeting ? 'lobby' : intro ? `step${introStep}` : shown === 'switch' || (!finished && role === 'giver' && game.phase === 'place') || sentHold ? 'switch' : 'game'
   const settleKey = awaiting && !step ? game.round : null
   const settling = useSettle(settleKey)
 
@@ -213,7 +214,7 @@ function PlayerScreen({ player }) {
       {!shown && (
         <div className="contents" inert={!live}>
           {giving ? (
-            <GiveScreen />
+            <GiveScreen sent={sentHold} />
           ) : (
             <>
               {hints && targets.facade && <Callout label="Facade empty" name="facade" run={370} drop={100} scale={1.1} />}

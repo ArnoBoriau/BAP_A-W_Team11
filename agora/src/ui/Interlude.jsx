@@ -40,7 +40,7 @@ function Countdown() {
 export function Interlude({ step }) {
   const role = useGame((s) => s.role)
   const finished = useGame((s) => isFinished(s.game))
-  if (!step) return null
+  if (!step || step === 'sent') return null // 'sent' is the giver's own screen, still on (GiveScreen.jsx)
   const next = role === 'placer' ? 'It’s your turn to design' : `It’s your turn to choose ${PICKS === 1 ? 'a material' : 'materials'} for the other hall`
 
   if (step === 'reveal') {
