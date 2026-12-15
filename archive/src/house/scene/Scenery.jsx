@@ -14,6 +14,7 @@ import { LEVELS, SCENERY, focusLevelOf, visibleIn } from '../config/room'
 import { CUT_HEIGHT } from './Surface'
 import { BLOCK, raycastIf } from './pointer'
 import { createPlasterMaterial } from './plasterMaterial'
+import { MOVED, markMoving } from './shadows'
 
 // One look for all scenery, shared (lives as long as the page).
 const PLASTER = createPlasterMaterial()
@@ -45,7 +46,10 @@ function WallTops({ geometries, down, solid }) {
   const ref = useRef()
   const base = useMemo(() => Math.min(...geometries.map((g) => g.boundingBox.min.y)), [geometries])
   useFrame((_, delta) => {
-    if (ref.current) ref.current.scale.y = THREE.MathUtils.damp(ref.current.scale.y, down ? CUT_HEIGHT : 1, 8, delta)
+    if (!ref.current) return
+    const before = ref.current.scale.y
+    ref.current.scale.y = THREE.MathUtils.damp(before, down ? CUT_HEIGHT : 1, 8, delta)
+    if (Math.abs(ref.current.scale.y - before) > MOVED) markMoving()
   })
   return (
     <group position-y={base}>

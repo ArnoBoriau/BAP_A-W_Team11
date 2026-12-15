@@ -54,8 +54,15 @@ const fromRow = (row) => ({
   startedAt: new Date(row.started_at),
   updatedAt: new Date(row.updated_at),
   // a part or material that agora no longer has can't be drawn
-  moves: row.moves.filter((m) => SURFACES_BY_ID[m.surfaceId] && MATERIALS_BY_ID[m.materialId]),
+  moves: row.moves
+    .map((m) => ({ ...m, surfaceId: surfaceNow(m.surfaceId) }))
+    .filter((m) => SURFACES_BY_ID[m.surfaceId] && MATERIALS_BY_ID[m.materialId]),
 })
+
+// An older model split each façade into flat stretches (Facade_West_Ground_2);
+// the house now has one per side and storey (Facade_West_Ground). A move on a
+// stretch goes on the whole façade.
+const surfaceNow = (id) => (SURFACES_BY_ID[id] ? id : id.replace(/^(Facade_[A-Za-z]+_[A-Za-z]+)_\d+$/, '$1'))
 
 // What the house looks like after its first `step` moves, the same way the
 // game does it (agora state/game.js applyPlacement): { config, glazing }.

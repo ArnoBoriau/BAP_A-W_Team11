@@ -1,6 +1,9 @@
-# WebSockets test
+# WebSockets
 
-Two clients (A and B) on the same machine send the numbers 1–5 to each other through a local WebSocket server.
+**The question:** how do two windows (or two computers) talk to each other through a small server?
+
+Two pages, A and B, send the numbers 1 to 5 to each other through a local WebSocket server. The
+server passes every message on to the other side.
 
 ```
 [ A ] ──ws://localhost:8080──► [ server.js ] ◄──ws://localhost:8080── [ B ]
@@ -8,21 +11,14 @@ Two clients (A and B) on the same machine send the numbers 1–5 to each other t
 
 ## Run
 
+New to Node.js, npm or the terminal? Read [the prerequisites](../../PREREQUISITES.md) first.
+
 ```bash
 npm install
 npm start
 ```
 
-Then open in two separate windows:
+Open `http://localhost:8080/a` and `http://localhost:8080/b` in two windows. Click 1–5 (or
+press the keys) in one and the other shows the number.
 
-- http://localhost:8080/a
-- http://localhost:8080/b
-
-Click 1–5 (or press keys 1–5) in one window and the other window shows the number.
-
-## How it works
-
-- `server.js` serves the pages over HTTP and runs a WebSocket server on the same port. Every message it gets is forwarded to all *other* connected clients.
-- `public/client.html` connects with `new WebSocket("ws://localhost:8080")` and sends `{ "from": "A", "value": 3 }`.
-
-Any other program can join the same way: connect to `ws://localhost:8080` and send/receive that JSON. To use it from another device on the same Wi-Fi, replace `localhost` with this Mac's IP address.
+**Ended up in:** the relay that connects the two computers in the game (`relay.js`).
