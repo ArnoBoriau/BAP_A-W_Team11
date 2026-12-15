@@ -1091,8 +1091,8 @@ a:focus-visible {
   bottom: 0;
 }
 
-/* The viewfinder around both cameras: corner brackets 12 px out, captions
-   over them. Gone in the meeting, where the cameras leave the corner. */
+/* The viewfinder around both cameras: corner brackets 12 px out.
+   Gone in the meeting, where the cameras leave the corner. */
 .tile__viewfinder {
   position: absolute;
   inset: -0.75rem;
@@ -1133,30 +1133,6 @@ a:focus-visible {
   right: 0;
   bottom: 0;
   border-width: 0 1.6px 1.6px 0;
-}
-
-/* "CAM 01 · YOU" over each camera, "● LIVE" over the right edge. */
-.tile__caption {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 0.75rem;
-  color: #8798ad;
-  font-family: var(--font-text);
-  font-size: 0.5rem;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.tile__caption--remote {
-  left: calc(0.75rem + 15.3125rem + 0.8125rem);
-}
-
-.tile__caption--live {
-  left: auto;
-  right: 0.75rem;
-  color: #7cffb2;
 }
 
 @media (max-width: 640px) {
@@ -2683,23 +2659,6 @@ kbd {
   pointer-events: none;
 }
 
-/* What the other hall did with your material: the room, with the title
-   above and a bar below that runs out. */
-.interlude--reveal {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 7.5rem 19.75rem 2.125rem 3.375rem; /* under the logo, lined up with it */
-}
-
-/* The material, next to the line that says where it went. */
-.interlude__swatch {
-  flex: none;
-  width: 6rem;
-  height: 6rem;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
 .interlude__title {
   margin: 0;
   font-size: 2.25rem;
@@ -2713,36 +2672,163 @@ kbd {
 .interlude--reveal::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 20rem;
-  background: linear-gradient(rgba(14, 17, 17, 0.85), transparent);
+  top: 5.701rem;
+  left: -6.526rem;
+  width: 75.36rem;
+  height: 12.67rem;
+  border-radius: 50%;
+  background: #0e1111;
+  filter: blur(7.8rem);
   pointer-events: none;
 }
 
-.interlude__top {
-  position: relative;
-  /* clear of the camera tiles, top right */
-  max-width: 72rem;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
+.reveal__title {
+  position: absolute;
+  top: 8.225rem;
+  left: 3.375rem;
+  max-width: 68.3rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 3.25rem;
+  font-weight: 400;
+  line-height: 1.1437;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  text-shadow: 0 0 1.5rem rgba(14, 17, 17, 0.75), 0 0 0.4rem rgba(14, 17, 17, 0.55);
 }
 
-.interlude__bar {
-  position: relative;
-  align-self: center;
-  width: 18rem;
-  height: 4px;
-  background: var(--line-strong);
+.reveal__numbers {
+  position: absolute;
+  top: 17.68rem;
+  margin: 0;
+  color: rgba(135, 152, 173, 0.85);
+  font-family: var(--font-text);
+  font-size: 0.4423rem;
+  line-height: 1.0319rem;
+  letter-spacing: 0.06em;
+  white-space: pre;
 }
 
-.interlude__bar::after {
+.reveal__numbers--left {
+  left: 2.95rem;
+}
+
+.reveal__numbers--right {
+  right: 4.175rem;
+}
+
+.reveal__callout {
+  position: absolute;
+  top: var(--y, 50%);
+  left: var(--x, 50%);
+  width: 0;
+  height: 0;
+  animation: notice-fade 0.6s ease-out 0.8s backwards;
+}
+
+.reveal__target {
+  position: absolute;
+  top: -1.03125rem;
+  left: -1.03125rem;
+  width: 2.0625rem;
+  height: 2.0625rem;
+  overflow: visible;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.6px;
+}
+
+.reveal__target circle {
+  fill: #ffffff;
+  stroke: none;
+}
+
+.reveal__line {
+  position: absolute;
+  top: 0;
+  left: -25.318rem;
+  width: 25.318rem;
+  height: 6.7125rem;
+  overflow: visible;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.2px;
+}
+
+.reveal__line path {
+  vector-effect: non-scaling-stroke;
+}
+
+.reveal__tag {
+  position: absolute;
+  isolation: isolate;
+  top: 5.25rem;
+  left: -36.7438rem;
+  width: 11.5688rem;
+  height: 2.9188rem;
+  margin: 0;
+  padding: 0.925rem 0 0 1.8188rem;
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3125rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.reveal__tag svg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #0072b6;
+}
+
+.reveal__tag path {
+  fill: #02070d;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.reveal__timer {
+  position: absolute;
+  right: 0;
+  bottom: 4.2625rem;
+  left: 0;
+}
+
+.reveal__bar {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  width: 42.28rem;
+  height: 0.2375rem;
+  margin-left: -21.14rem;
+  background: #d0e3ff;
+}
+
+.reveal__bar::after {
   content: '';
   display: block;
   height: 100%;
-  background: var(--accent-text);
+  background: #4da6dc;
   transform-origin: left;
   animation: fill var(--duration) linear forwards;
+}
+
+.reveal__timer p {
+  margin: 0;
+  color: #d8e8ff;
+  font-family: var(--font-text);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.625rem;
+  letter-spacing: -0.05em;
+  text-align: center;
 }
 
 @keyframes fill {
@@ -2776,12 +2862,6 @@ kbd {
 @keyframes notice-fade {
   from {
     opacity: 0;
-  }
-}
-
-@media (max-width: 900px) {
-  .interlude--reveal {
-    padding: 12.5rem 1rem 1.5rem;
   }
 }
 

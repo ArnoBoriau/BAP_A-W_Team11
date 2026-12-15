@@ -17,7 +17,7 @@
 // material picker (no room), the placer gets the room. Roles swap per turn.
 // Nobody in the other hall: the computer plays it (state/GameState.jsx).
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PLAYERS, applyPlacement, fits, hallName, isFinished } from './state/game'
 import { MATERIALS_BY_ID } from './config/materials'
 import { SURFACES_BY_ID, viewOf } from './config/room'
@@ -71,6 +71,7 @@ function PlayerScreen({ player }) {
   const { game, role, playing, transition, toggleFake, preview } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, transition: s.transition, toggleFake: s.toggleFake, preview: s.preview })))
   const finished = isFinished(game)
   const step = useInterlude(game, player) // 'reveal' | 'switch' | null, after each placement
+  const anchorRef = useRef(null)
   const placing = !finished && role === 'placer' && game.phase === 'place'
   // Once the house is finished, both see it. While revealing what the other
   // hall did with your materials, you see the room too.
@@ -174,6 +175,7 @@ function PlayerScreen({ player }) {
           onSelect={placing && live ? selection.chooseSurface : undefined}
           canSelect={canSelect}
           hint={hint}
+          anchor={step === 'reveal' ? { surfaceId: game.lastMove.surfaceId, target: anchorRef } : null}
         />
       </div>
       {!step && (
@@ -188,7 +190,7 @@ function PlayerScreen({ player }) {
           )}
         </div>
       )}
-      <Interlude step={step} />
+      <Interlude step={step} anchorRef={anchorRef} />
       {awaiting && <WaitingBar reveal={step === 'reveal'} />}
       <Notices placing={placing} />
       <WaitingScreen />

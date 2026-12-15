@@ -40,7 +40,7 @@
 import { useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useGame } from '../state/store'
-import { COLORS, hallName, other } from '../state/game'
+import { COLORS, other } from '../state/game'
 import { startTracking } from '../presence/tracking'
 import { createPoseLink } from '../presence/poseLink'
 import { createFigure } from '../presence/figure'
@@ -59,7 +59,6 @@ const CROSSFADE = 2 // person ↔ computer (1/s)
 
 export function PresenceTile() {
   const { player, computer, otherHere, setSeen, meter, meeting, transition, together } = useGame(useShallow((s) => ({ player: s.player, computer: s.computer, otherHere: s.otherHere, setSeen: s.setSeen, meter: s.meter, meeting: s.meeting, transition: s.transition, together: s.together })))
-  const them = computer ? 'Computer' : hallName(other(player))
   const remoteCanvas = useRef(null)
   const selfCanvas = useRef(null)
   const computerRef = useRef(computer)
@@ -154,9 +153,6 @@ export function PresenceTile() {
   return (
     <section className="tile" data-meeting={meeting} data-dissolved={transition === 'in' || transition === 'meet'} data-waiting={!together && !meeting} aria-label="The other hall, abstracted">
       <div className="tile__viewfinder" aria-hidden="true">
-        <span className="tile__caption">CAM 01 · You</span>
-        <span className="tile__caption tile__caption--remote">CAM 02 · {them}</span>
-        <span className="tile__caption tile__caption--live">● Live</span>
         {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((corner) => (
           <span key={corner} className={`tile__bracket tile__bracket--${corner}`} />
         ))}
