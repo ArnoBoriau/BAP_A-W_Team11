@@ -1,11 +1,11 @@
 // Between two turns, on each screen, before the roles swap. One title each:
 //
-//   the giver   → 'reveal': the room, where the other hall put your material:
+//   the giver   → 'reveal' (after the last move only): the room, where the other hall put your material:
 //                 "This is what the other hall changed with your material", a
 //                 call-out on the part, which is outlined in the house
 //                 (App.jsx) while the camera turns to it. A bar runs out;
 //                 then straight on: they already see the house they design in
-//   the placer  → 'switch': "Now you choose for the other hall", big, with
+//   the placer  → 'switch': "It’s your turn to choose a material for the other hall", big, with
 //                 the meeting's bar under it running out while the screen
 //                 changes (from the house to the picker), over the particles
 //                 of the move just placed, the same pixels as the particles
@@ -30,7 +30,7 @@ const NUMBERS = {
 export function Interlude({ step }) {
   const { game, role } = useGame(useShallow((s) => ({ game: s.game, role: s.role })))
   if (!step) return null
-  const next = role === 'placer' ? 'Now you place what they send' : `Now you choose ${PICKS === 1 ? '' : 'materials '}for the other hall`
+  const next = role === 'placer' ? 'It’s your turn to design' : `It’s your turn to choose ${PICKS === 1 ? 'a material' : 'materials'} for the other hall`
 
   if (step === 'reveal') {
     return (

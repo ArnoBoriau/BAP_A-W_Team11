@@ -39,12 +39,13 @@ import { HudEffects } from './ui/HudEffects'
 import { useArrivalHold } from './ui/useArrivalHold'
 import { useSettle } from './ui/useSettle'
 import { hudTargets } from './ui/hudTargets'
-import { useInterlude } from './ui/useInterlude'
+import { useDesignCard, useInterlude } from './ui/useInterlude'
 import { Notices } from './ui/Notices'
 import { HandInput } from './hands/HandInput'
 import { LoadingScreen } from './ui/LoadingScreen'
 import { HandIntro } from './ui/HandIntro'
 import { ParticleLayer } from './ui/ParticleLayer'
+import { GlitchLines } from './ui/GlitchLines'
 import { PerfMeter } from './ui/PerfMeter'
 import { HandReminder } from './ui/HandReminder'
 
@@ -85,6 +86,8 @@ function PlayerScreen({ player }) {
   const waitingFor = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch'
   const held = useArrivalHold(waitingFor && step !== 'reveal', arrived, game.round)
   const placing = arrived && !held
+  const card = useDesignCard(placing, game.sentAt) // "It's your turn to design", once the material is in
+  const shown = step ?? (card ? 'switch' : null)
   const awaiting = waitingFor || held
   const settleKey = awaiting && !step ? game.round : null
   const settling = useSettle(settleKey)
@@ -177,12 +180,12 @@ function PlayerScreen({ player }) {
   // (not select a part: that waits for the panel). The room stays mounted
   // (paused) while giving, so swapping roles doesn't rebuild the scene; the
   // giver just never sees it.
-  const live = playing && !step
-  const lookable = playing && step !== 'switch'
+  const live = playing && !shown
+  const lookable = playing && shown !== 'switch'
   return (
     <main className="app">
       <div className="viewport" inert={!lookable || giving} hidden={giving}>
-        {(!step || step === 'reveal') && <HudEffects bare={!!step} />}
+        {(!shown || shown === 'reveal') && <HudEffects bare={!!shown} />}
         <RoomScene
           active={!giving}
           idle={!playing && transition !== 'out'} // the intro's particles go to the house: draw it fully
@@ -195,13 +198,13 @@ function PlayerScreen({ player }) {
           canSelect={canSelect}
           hint={hint}
           snap={step === 'reveal'}
-          transparent={!step || step === 'reveal'}
+          transparent={!shown || shown === 'reveal'}
           settleKey={settleKey}
           settling={settling}
           anchors={anchors}
         />
       </div>
-      {!step && (
+      {!shown && (
         <div className="contents" inert={!live}>
           {giving ? (
             <GiveScreen />
@@ -216,13 +219,14 @@ function PlayerScreen({ player }) {
           )}
         </div>
       )}
-      <Interlude step={step} />
+      <Interlude step={shown} />
       {awaiting && step !== 'reveal' && <WaitingBar arriving={held} />}
       <Notices placing={placing} />
       <WaitingScreen />
       <HandReminder active={live} />
       <HandIntro />
       <ParticleLayer />
+      <GlitchLines />
       <PresenceTile />
       <HandInput />
       <LoadingScreen />

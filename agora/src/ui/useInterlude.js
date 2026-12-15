@@ -3,7 +3,8 @@
 //   the placer → 'switch' (from the house to the picker)
 // Only local timing: the game itself has already moved on.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { LASER, laserStart } from '../config/laser'
 import { isFinished } from '../state/game'
 
 export const REVEAL_MS = 10000
@@ -24,9 +25,10 @@ export function useInterlude(game, player) {
     else if (prev.version > 0 && prev.round === move.round && game.round !== prev.round) {
       const steps = []
       if (move.giver === player) steps.push('reveal')
-      // Both end the turn looking at the house (the giver through the
-      // reveal), so the "your turn to …" card only comes when the screen
-      // really changes: to the picker. Going on to design, you're already there.
+      // The card of the roles swapping, "It's your turn to choose …" (Figma
+      // 1003:64946), only when the screen really changes: to the picker. The
+      // other way, to design, it comes once the material has arrived: see
+      // useDesignCard below.
       if (!isFinished(game) && game.giver === player) steps.push('switch')
       setState(steps.length ? { steps, i: 0 } : null)
     }
@@ -43,4 +45,31 @@ export function useInterlude(game, player) {
   }, [step, state])
 
   return step
+}
+
+// Designing next: once the material has arrived ("Material received", the
+// scanner, has played), the card "It's your turn to design" (Figma 1003:68023)
+// for SWITCH_MS, then the room is yours. Not when a window opens mid-turn.
+export function useDesignCard(placing, sentAt) {
+  const [at, setAt] = useState(null) // when the card comes (performance.now())
+  const [on, setOn] = useState(false)
+  const was = useRef(placing)
+  useEffect(() => {
+    if (placing && !was.current) setAt(laserStart(sentAt) + LASER.in.total * 1000)
+    was.current = placing
+  }, [placing, sentAt])
+  useEffect(() => {
+    if (at === null) return
+    const wait = Math.max(0, at - performance.now())
+    const start = setTimeout(() => setOn(true), wait)
+    const end = setTimeout(() => {
+      setOn(false)
+      setAt(null)
+    }, wait + SWITCH_MS)
+    return () => {
+      clearTimeout(start)
+      clearTimeout(end)
+    }
+  }, [at])
+  return on
 }
