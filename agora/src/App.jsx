@@ -85,7 +85,8 @@ function PlayerScreen({ player }) {
   // Once the house is finished, both see it. While revealing what the other
   // hall did with your materials, you see the room too.
   const sentHold = step === 'sent' // the other hall was quick: "on its way" stays up a moment (useInterlude.js)
-  const giving = !finished && (role === 'giver' || sentHold) && step !== 'reveal'
+  // (The last move finishes the house: "on its way" still stays its moment, then the reveal, then the house: in that order.)
+  const giving = (!finished || sentHold) && (role === 'giver' || sentHold) && step !== 'reveal'
   // Designing next, but the other hall is still choosing: say so, from the
   // reveal on (not only once it's over).
   const waitingFor = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch' && !sentHold
@@ -222,7 +223,7 @@ function PlayerScreen({ player }) {
               {hints && targets.upstairs && <Callout label="Look upstairs" name="upstairs" run={87} drop={148} up scale={1.1} />}
               {hints && targets.visited && <Callout name="visited" run={116} drop={46} up right stat={{ caption: 'Open facades', value: String(targets.openFacades) }} scale={1.3} />}
               <PlacePanel selection={selection} />
-              <FloorButtons current={currentView} onChange={chooseView} />
+              {!finished && <FloorButtons current={currentView} onChange={chooseView} />}
             </>
           )}
         </div>

@@ -47,7 +47,10 @@ export function PlacePanel({ selection }) {
     return (
       <>
         <Frame current="Design" />
-        <Title text={"Together you built this house.\nThe next one waits"} />
+        <header className="place__head place__head--finished">
+          <h1 className="place__title">Together you built this house.</h1>
+          <p className="place__subtitle">The next one waits</p>
+        </header>
       </>
     )
   }
