@@ -207,11 +207,11 @@ function PlayerScreen({ player }) {
             <GiveScreen />
           ) : (
             <>
-              <PlacePanel selection={selection} />
-              <FloorButtons current={currentView} onChange={chooseView} />
               {hints && targets.facade && <Callout label="Facade empty" name="facade" run={370} drop={100} scale={1.1} />}
               {hints && targets.upstairs && <Callout label="Look upstairs" name="upstairs" run={87} drop={148} up scale={1.1} />}
-              {hints && targets.visited && <Callout name="visited" run={116} drop={46} up right stat={{ caption: 'Players visited', value: '336' }} scale={1.3} />}
+              {hints && targets.visited && <Callout name="visited" run={116} drop={46} up right stat={{ caption: 'Open facades', value: String(targets.openFacades) }} scale={1.3} />}
+              <PlacePanel selection={selection} />
+              <FloorButtons current={currentView} onChange={chooseView} />
             </>
           )}
         </div>

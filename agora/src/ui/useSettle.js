@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export const SETTLE_MS = 2600
+export const SETTLE_MS = 3600
 
 export function useSettle(key) {
   const [done, setDone] = useState(null)

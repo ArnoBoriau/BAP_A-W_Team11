@@ -431,12 +431,29 @@ button.place__card {
 .place__action--waiting {
   bottom: 2.773rem;
   pointer-events: none;
-  animation: notice-fade 0.4s ease-out, waiting-pulse 2.4s ease-in-out 0.4s infinite;
+  filter: drop-shadow(0 0 0.3rem rgba(0, 114, 182, 0.4));
+  animation: notice-fade 0.4s ease-out, waiting-pulse 1.8s ease-in-out 0.4s infinite;
 }
 
 @keyframes waiting-pulse {
   50% {
-    opacity: 0.55;
+    scale: 1.035;
+    filter: drop-shadow(0 0 1.4rem rgba(0, 114, 182, 0.95));
+  }
+}
+
+.place__waiting::after {
+  content: '';
+  position: absolute;
+  inset: 0.2rem;
+  background: linear-gradient(100deg, transparent 38%, rgba(158, 197, 255, 0.28) 50%, transparent 62%) 150% 0 / 250% 100% no-repeat;
+  animation: waiting-sweep 2.4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes waiting-sweep {
+  to {
+    background-position: -50% 0;
   }
 }
 
@@ -448,10 +465,10 @@ button.place__card {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 1.5625rem 1.875rem;
+  padding: 1.75rem 2rem;
   background: center / 100% 100% no-repeat;
   font-family: var(--font-text);
-  font-size: 1.5625rem;
+  font-size: 1.625rem;
   font-weight: 700;
   letter-spacing: -0.05em;
   white-space: nowrap;
@@ -2821,6 +2838,7 @@ kbd {
   top: 0;
   left: 0;
   will-change: translate;
+  pointer-events: none;
   width: 0;
   height: 0;
   transform: scale(var(--scale, 1.4));

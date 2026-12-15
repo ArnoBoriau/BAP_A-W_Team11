@@ -12,8 +12,11 @@ export function Callout({ label, name, run, drop, up = false, right = false, sta
   const to = up ? 0 : drop
   const path = right ? `M 0 ${from} L ${slant} ${to} L ${run} ${to}` : `M ${run} ${from} L ${run - slant} ${to} L 0 ${to}`
   const shape = `M 0 0 L ${tag.width} 0 L ${tag.width} ${tag.height - tag.cut} L ${tag.width - tag.cut * 1.08} ${tag.height} L 0 ${tag.height} Z`
+  const side = run + tag.width
+  const span = (up ? drop : 0) + (up ? 0 : drop)
+  const reach = [right ? 17 : side, right ? side : 17, up ? span + tag.height / 2 : 17, up ? 17 : span + tag.height / 2].map(Math.round).join(' ')
   return (
-    <div className="callout" data-anchor={name} aria-hidden="true" style={{ '--scale': scale }}>
+    <div className="callout" data-anchor={name} data-reach={reach} data-scale={scale} aria-hidden="true" style={{ '--scale': scale }}>
       <svg className="callout__target" viewBox="0 0 33 33">
         <path d="M 0 7.5 L 0 0 L 7.5 0 M 25.5 0 L 33 0 L 33 7.5 M 0 25.5 L 0 33 L 7.5 33 M 25.5 33 L 33 33 L 33 25.5" />
         <circle cx="16.5" cy="16.5" r="2.8" />

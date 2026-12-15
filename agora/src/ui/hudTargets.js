@@ -11,5 +11,5 @@ export function hudTargets(game) {
   const open = blanks(game).filter((s) => s.facade && FACING[s.side])
   const best = (level) =>
     open.find((s) => s.id === PREFERRED[level]) ?? open.filter((s) => s.level === level).sort((a, b) => score(b) - score(a))[0] ?? null
-  return { facade: best('ground'), upstairs: best('upper'), visited: SURFACES_BY_ID.Facade_South_Ground_5 ?? null }
+  return { facade: best('ground'), upstairs: best('upper'), visited: SURFACES_BY_ID.Facade_South_Ground_5 ?? null, openFacades: blanks(game).filter((s) => s.facade).length }
 }
