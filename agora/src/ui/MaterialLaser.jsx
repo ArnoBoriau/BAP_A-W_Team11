@@ -35,6 +35,7 @@ import { COLORS as PARTICLE_COLORS } from '../particles/render/canvas'
 import { KINDS, drawBox } from '../particles/render/tracker'
 import { drawGlitch, glitchPower, glitchShift } from './glitch'
 import { swatchStyle } from './swatch'
+import { SLAB, SLAB_H, SLAB_W } from './slab'
 import { PIXEL_RATIO } from '../pixelRatio'
 
 const CELLS = 33 // pixels along one side of the frame: 12 px each, as in the design
@@ -62,6 +63,22 @@ const TRAIL = [0.12, 0.45]
 // The particles' own pixels (particles/render/canvas.js): their colours, and how much of a cell they fill.
 const PARTICLE = { ...PARTICLE_COLORS, size: 0.84 }
 const BOXES = 9 // recognition boxes at a time, at most
+// Going out, the picker's material shape (ui/slab.js, where the picker has it)
+// turns into this screen's frame: MORPH seconds. The scanner's own parts come
+// in around the end of it (HUD_AT).
+const MORPH = 1.1
+const HUD_AT = 1.3
+const SLAB_AT = [715.89, 379.51] // the picker's slab, on the design's 1920 × 1080 frame (px)
+const BLUE_EDGE = [-10.8032, 0] // the two edges behind it (GiveScreen.jsx)
+const WHITE_EDGE = [10.8033, 4.3219]
+const FRAME_BOX = [762, 307, 396, 396] // this screen's frame: from the middle of the screen
+// where each of the slab's seven corners goes on the frame (its six corners, one of them twice on the right side)
+const FRAME = [[0, 46], [46, 0], [396, 0], [396, 175], [396, 350], [350, 396], [0, 396]]
+const SLAB_BOX = [SLAB_AT[0], SLAB_AT[1], SLAB_W, SLAB_H]
+const SLAB_PX = SLAB.map(([x, y]) => [SLAB_AT[0] + x, SLAB_AT[1] + y])
+const FRAME_PX = FRAME.map(([x, y]) => [FRAME_BOX[0] + x, FRAME_BOX[1] + y])
+const lerp = (a, b, k) => a + (b - a) * k
+const px = (v) => `${v / 16}rem`
 const SCRAMBLE = '#%&*+-/0123456789<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ' // what typed text flickers through
 
 // mode: 'in' | 'out'
@@ -81,10 +98,13 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
     ]
     // at: how far the material is built (0…1); pixels: how much of the pixel
     // layer shows; solid: the real material over it
+    // morph / morphed: going out, the slab turning into the frame, then letting go
     const state = {
       at: incoming ? 0 : 1,
-      pixels: incoming ? 0 : 1,
-      solid: incoming ? 0 : 1,
+      pixels: 0,
+      solid: 0,
+      morph: 0,
+      morphed: 1,
     }
     const $ = (selector) => root.current.querySelector(selector)
     const canvas = $('.laser__pixels')
@@ -93,6 +113,9 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
     const drift = $('.laser__drift')
     const stage = $('.laser__stage')
     const solid = $('.laser__solid')
+    const morph = $('.laser__morph')
+    const morphFill = $('.laser__morph-fill')
+    const morphPolygons = morph ? [...morph.querySelectorAll('polygon')] : []
     // Typed text: the scrambled characters settle left to right, from `at` (s) on.
     const typed = [...root.current.querySelectorAll('[data-type]')].map((el) => ({
       el,
@@ -119,6 +142,7 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
       tl.time(Math.min(t, tl.duration()))
 
       solid.style.opacity = state.solid
+      if (morph) drawMorph(morph, morphFill, morphPolygons, state)
       drawPixels(canvas, grid, state, t, t > sweep - LEAD && t < lock)
       drawDrift(drift, t)
 
@@ -136,9 +160,12 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
       const q = self.selector
       tl = gsap.timeline({ paused: true })
 
-      tl.from(root.current, { opacity: 0, duration: 0.25, ease: 'power1.out' }, 0)
-      tl.from(q('.laser__band'), { scaleX: 0, duration: 0.5, ease: 'expo.out', stagger: 0.07 }, 0)
-      tl.from(q('.laser__drift'), { opacity: 0, duration: 1.4, ease: 'power1.out' }, 0.2)
+      const o = incoming ? 0 : HUD_AT // when this screen's own parts come in
+      if (incoming) tl.from(root.current, { opacity: 0, duration: 0.25, ease: 'power1.out' }, 0)
+      // going out the picker is still under it: the screen darkens over it, slowly
+      else tl.from(q('.laser__veil'), { opacity: 0, duration: MORPH * 0.8, ease: 'sine.inOut' }, 0)
+      tl.from(q('.laser__band'), { scaleX: 0, duration: 0.5, ease: 'expo.out', stagger: 0.07 }, o * 0.4)
+      tl.from(q('.laser__drift'), { opacity: 0, duration: 1.4, ease: 'power1.out' }, 0.2 + o * 0.4)
       // the bands of light drift up and down, each its own way, from their place in the design
       const roll = (band, stops, duration) =>
         gsap.to(q(band), { keyframes: { y: [0, ...stops, 0].map((part) => part * root.current.clientHeight), easeEach: 'sine.inOut', ease: 'none' }, ease: 'none', duration, repeat: -1 })
@@ -146,9 +173,20 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
       roll('.laser__band--wide', [0.45, -0.2], 7)
 
       // The frames draw themselves, where they stay.
-      tl.fromTo(q('.laser__frame path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, 0.15)
-      tl.from(q('.laser__window'), { opacity: 0, duration: 0.3, ease: 'power1.out' }, 0.2)
-      tl.from(q('.laser__hud'), { opacity: 0, y: 8, duration: 0.4, ease: 'power2.out', stagger: 0.08 }, 0.2)
+      if (incoming) tl.fromTo(q('.laser__frame path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, 0.15)
+      tl.from(q('.laser__window'), { opacity: 0, duration: 0.3, ease: 'power1.out' }, 0.2 + o)
+      tl.from(q('.laser__hud'), { opacity: 0, y: 8, duration: 0.4, ease: 'power2.out', stagger: 0.08 }, 0.2 + o)
+
+      if (!incoming) {
+        // The slab's corners move to the frame's, its two edges behind it come
+        // together with it. Then the handover, in this order so nothing dips:
+        // the real material comes in underneath, the frame with it, and only
+        // when both are fully there does the slab's drawing let go.
+        tl.to(state, { morph: 1, duration: MORPH, ease: 'power2.inOut' }, 0)
+        tl.to(state, { solid: 1, duration: 0.3, ease: 'sine.inOut' }, MORPH - 0.3)
+        tl.from(q('.laser__frame'), { opacity: 0, duration: 0.3, ease: 'sine.inOut' }, MORPH - 0.2)
+        tl.to(state, { morphed: 0, duration: 0.4, ease: 'sine.inOut' }, MORPH + 0.15)
+      }
 
       // Going out, the real material breaks into its pixels first.
       if (!incoming) tl.to(state, { solid: 0, duration: 0.4, ease: 'power1.in' }, sweep - LEAD - 0.4)
@@ -189,10 +227,12 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
   ]
   // The type-on HUD: each line a bit later than the one before.
   const maker = `${first.family} / ${CATEGORIES_BY_ID[first.category]?.label ?? first.category}`
+  const at = incoming ? 0 : HUD_AT
   const type = (text, at, upper = true) => ({ 'data-type': upper ? text.toUpperCase() : text, 'data-at': at })
 
   return (
     <div className={`laser laser--${mode}`} role="status" aria-label={`${title}: ${materials.map((m) => m.label).join(', ')}`} ref={root}>
+      <span className="laser__veil" />
       <span className="laser__band laser__band--wide" />
       <span className="laser__band laser__band--line" />
       <canvas className="laser__drift" aria-hidden="true" />
@@ -206,16 +246,16 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
         <div className="laser__specs laser__hud" aria-hidden="true">
           <p className="laser__name">
             <span className="laser__size">{first.label}</span>
-            <span {...type(first.label, 0.4, false)} />
+            <span {...type(first.label, 0.4 + at, false)} />
           </p>
           <p className="laser__line" data-full={maker}>
-            <span {...type(maker, 0.5, false)} />
+            <span {...type(maker, 0.5 + at, false)} />
           </p>
           <dl>
             {specs.map(([label, value], i) => (
               <div key={label}>
                 <dt>{label}</dt>
-                <dd {...type(String(value), 0.55 + i * 0.12)} />
+                <dd {...type(String(value), 0.55 + at + i * 0.12)} />
               </div>
             ))}
           </dl>
@@ -241,8 +281,37 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
           </svg>
         </div>
       </div>
+
+      {!incoming && (
+        <div className="laser__morph" aria-hidden="true">
+          <svg viewBox="0 0 1920 1080">
+            <polygon data-edge="blue" fill="#1A8CFF" fillOpacity="0.5" stroke="#1A8CFF" strokeWidth="1.4" />
+            <polygon data-edge="white" fill="white" fillOpacity="0.25" stroke="white" strokeWidth="1.4" />
+          </svg>
+          <i className="laser__morph-fill" style={swatchStyle(first)} />
+          <svg viewBox="0 0 1920 1080">
+            <polygon data-edge="own" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.496" />
+          </svg>
+        </div>
+      )}
     </div>
   )
+}
+
+// The slab as it turns into the frame (state.morph 0 → 1), all in px of the
+// design's frame: its corners, its two edges closing up on it, its texture.
+function drawMorph(morph, fill, polygons, { morph: k, morphed }) {
+  morph.style.opacity = morphed
+  const pts = SLAB_PX.map(([x, y], i) => [lerp(x, FRAME_PX[i][0], k), lerp(y, FRAME_PX[i][1], k)])
+  const box = SLAB_BOX.map((v, i) => lerp(v, FRAME_BOX[i], k))
+  Object.assign(fill.style, { left: px(box[0]), top: px(box[1]), width: px(box[2]), height: px(box[3]) })
+  fill.style.clipPath = `polygon(${pts.map(([x, y]) => `${px(x - box[0])} ${px(y - box[1])}`).join(', ')})`
+  for (const polygon of polygons) {
+    const edge = polygon.dataset.edge
+    const [dx, dy] = edge === 'blue' ? BLUE_EDGE : edge === 'white' ? WHITE_EDGE : [0, 0]
+    polygon.setAttribute('points', pts.map(([x, y]) => `${x + dx * (1 - k)},${y + dy * (1 - k)}`).join(' '))
+    if (edge !== 'own') polygon.style.opacity = (edge === 'blue' ? 0.9 : 0.7) * (1 - k)
+  }
 }
 
 const fmt = (n) => (Math.round((n ?? 0) * 100) / 100).toString()

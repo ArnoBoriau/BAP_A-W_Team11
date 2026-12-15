@@ -54,14 +54,34 @@ import { BARS, NUMBERS_LEFT, NUMBERS_RIGHT, RULES } from './hudNumbers'
 const rem = (px) => `${px / 16}rem`
 const at = (x, y, w, h) => ({ left: rem(x), top: rem(y), ...(w != null && { width: rem(w) }), ...(h != null && { height: rem(h) }) })
 
+// Sent, the picker doesn't cut away: it stays, as it was, for HOLD seconds
+// while it lets go (its parts fade out, its material becomes the scanner's
+// frame: MaterialLaser.jsx draws that part, over it).
+const HOLD = 1.1
+
 export function GiveScreen() {
   const game = useGame((s) => s.game)
   const picking = game.phase === 'material'
-  return <div className="give">{picking ? <Picker /> : <Sent />}</div>
+  // the game as it was when you sent: the picker lets go from it, not from the new turn
+  const [held, setHeld] = useState(game)
+  const [was, setWas] = useState(picking)
+  const [leaving, setLeaving] = useState(false)
+  if (picking && held !== game) setHeld(game)
+  if (was !== picking) {
+    setWas(picking)
+    setLeaving(!picking)
+  }
+  useEffect(() => {
+    if (!leaving) return
+    const timer = setTimeout(() => setLeaving(false), HOLD * 1000)
+    return () => clearTimeout(timer)
+  }, [leaving])
+  return <div className="give">{picking || leaving ? <Picker game={picking ? game : held} leaving={!picking} /> : <Sent />}</div>
 }
 
-function Picker() {
-  const { game, sendMaterials, preview } = useGame(useShallow((s) => ({ game: s.game, sendMaterials: s.sendMaterials, preview: s.preview })))
+function Picker({ game, leaving }) {
+  const { sendMaterials, preview } = useGame(useShallow((s) => ({ sendMaterials: s.sendMaterials, preview: s.preview })))
+  const root = useRef(null)
   const needed = picksFor(game)
   const single = needed === 1
   // This turn's offer: the same four in both windows, for the whole turn.
@@ -89,14 +109,31 @@ function Picker() {
   // This hall sees the material clicked last already (their particles screen), before it's sent.
   const shownId = current.last ?? chosen.at(-1) ?? first
   useEffect(() => {
-    preview({ round: game.round, materialId: shownId })
-  }, [preview, game.round, shownId])
+    if (!leaving) preview({ round: game.round, materialId: shownId })
+  }, [preview, game.round, shownId, leaving])
+
+  // Sent: everything but the material lets go. The backdrop stays (the
+  // scanner's own comes in over it), the material goes on as the scanner's frame.
+  useEffect(() => {
+    if (!leaving) return
+    const ctx = gsap.context((self) => {
+      const q = self.selector
+      const out = { duration: 0.5, ease: 'sine.inOut' }
+      gsap.to(q('.pick__head'), { opacity: 0, y: -16, ...out })
+      gsap.to(q('.pick__card'), { opacity: 0, x: -36, stagger: 0.05, ...out })
+      gsap.to(q('.pick__detail'), { opacity: 0, x: 28, ...out })
+      gsap.to(q('.pick__send'), { opacity: 0, y: 14, ...out, duration: 0.4 })
+      gsap.to(q('.pick__preview .pick__fx'), { opacity: 0, ...out })
+      gsap.to(q('.pick__slab'), { opacity: 0, duration: 0.3, delay: 0.1, ease: 'sine.inOut' })
+    }, root)
+    return () => ctx.revert()
+  }, [leaving])
 
   const shown = shownId ? MATERIALS_BY_ID[shownId] : null
   const count = `${needed} material${needed === 1 ? '' : 's'}`
 
   return (
-    <div className="pick">
+    <div className="pick" ref={root} style={leaving ? { pointerEvents: 'none' } : undefined}>
       <Backdrop />
 
       <Logo />
@@ -147,7 +184,7 @@ function Picker() {
         })}
       </div>
 
-      <button type="button" className="hud-button pick__send" disabled={!full} onClick={() => sendMaterials(chosen)}>
+      <button type="button" className="hud-button pick__send" disabled={!full || leaving} onClick={() => sendMaterials(chosen)}>
         <span className="hud-button__text">Send</span>
         <img className="hud-button__icon" src={sendArrow} alt="" />
       </button>
