@@ -106,7 +106,7 @@ export function createFigure() {
 
     const alpha = presence()
     if (alpha < 0.02) {
-      boxes.draw(ctx, { hand: null }, 0)
+      boxes.draw(ctx, {}, 0)
       return
     }
 
@@ -162,14 +162,22 @@ export function createFigure() {
     ctx.filter = 'none'
     ctx.globalAlpha = 1
 
-    // 4. what a computer would see: boxes round the active hand
+    // 4. what a computer would see: a box round the active hand, little ones on the person
     if (trackerBoxes) {
-      // other parts the small boxes may sit on: face, shoulders, elbows, wrists
+      // the parts of the person the small boxes may sit on
       const spots = {}
-      for (const i of [NOSE, 1, 2, LS, RS, LE, RE]) if (ok(i)) spots[i] = P(i)
-      // the hand when it's in view, otherwise the head (and the body below it)
-      const person = handBox ? { head: null, body: null } : trackerGeometry(P, ok, unit)
-      boxes.draw(ctx, { hand: handBox ?? person.head, body: person.body, spots }, handBox || person.head ? alpha : 0, canvas.width / (canvas.clientWidth || canvas.width))
+      for (const i of [NOSE, 3, 4, LS, RS, LE, RE, LW, RW, LH, RH, LK, RK]) if (ok(i)) spots[i] = P(i)
+      // and between them: the upper arms, the chest, the sides of the torso
+      const between = (name, a, b) => ok(a) && ok(b) && (spots[name] = mix(P(a), P(b)))
+      between('armL', LS, LE)
+      between('armR', RS, RE)
+      between('foreL', LE, LW)
+      between('foreR', RE, RW)
+      between('sideL', LS, LH)
+      between('sideR', RS, RH)
+      if (ok(LS) && ok(RS) && ok(LH) && ok(RH)) spots.chest = mix(mix(P(LS), P(RS)), mix(P(LH), P(RH)))
+      // the one big box goes round the hand, while one is in view
+      boxes.draw(ctx, { hand: handBox, spots }, alpha, canvas.width / (canvas.clientWidth || canvas.width))
     }
   }
 
@@ -212,31 +220,6 @@ function boxAround(H) {
   const w = Math.max(x1 - x0 + pad * 2, size * 0.8)
   const h = Math.max(y1 - y0 + pad * 2, size * 0.8)
   return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h }
-}
-
-// The head box and the body box (px) the tracker boxes go round when no hand
-// is in view (Figma "Camera" 1003:63403: the body box is wider and a gap
-// below the head box).
-function trackerGeometry(P, ok, unit) {
-  let cx
-  let cy
-  let width
-  if (ok(NOSE)) [cx, cy] = P(NOSE)
-  else if (ok(1) && ok(2)) [cx, cy] = mix(P(1), P(2))
-  else return { head: null, body: null }
-  if (ok(3) && ok(4)) width = dist(P(3), P(4)) * 1.25
-  else if (ok(1) && ok(2)) width = dist(P(1), P(2)) * 3
-  else width = unit * 0.55
-  width = Math.max(width, unit * 0.4)
-  const height = width * 1.6
-  const head = { x: cx - width / 2, y: cy - height * 0.5, w: width, h: height }
-  let body = null
-  if (ok(LS) && ok(RS)) {
-    const [mx] = mix(P(LS), P(RS))
-    const w = Math.max(unit * 1.7, width * 2.2)
-    body = { x: mx - w / 2, y: head.y + head.h + height * 0.3, w, h: w * 0.72 }
-  }
-  return { head, body }
 }
 
 // Shoulder width in px: the yardstick for every other size, so the figure
