@@ -75,7 +75,7 @@ export function Visit({ house, previous, next }) {
           onWalked={() => setWalking(false)}
           onRoom={setRoom}
         />
-        <a className="chip visit__back" href="#/">
+        <a className="chip visit__back" href="#/street">
           ← The street
         </a>
         <p className="visit__room" data-shown={walking && !!room} aria-hidden="true">

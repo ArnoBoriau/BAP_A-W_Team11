@@ -61,6 +61,7 @@ function partsOf(model, surface) {
         level: part.level,
         fold: part.fold,
         attached: part.attached.map((name) => model.get(name)).filter(Boolean),
+        attachedNames: part.attached.filter((name) => model.get(name)),
       }))
     cache.set(surface.id, parts)
   }

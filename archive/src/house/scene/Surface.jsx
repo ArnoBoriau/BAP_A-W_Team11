@@ -15,6 +15,7 @@ import { useSurfaceMaterial } from './useSurfaceMaterial'
 import { MirrorProbe } from './MirrorProbe'
 import { MOVED, markMoving } from './shadows'
 import { SceneryParts } from './Scenery'
+import { Doors, isLeaf } from './Doors'
 import { outlineEdges } from './plasterMaterial'
 import { BLOCK, raycastIf } from './pointer'
 import { OUTSIDE_ID, focusLevelOf, visibleIn } from '../config/room'
@@ -164,7 +165,13 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
 // One part: its mesh, its outline, the fading old material, and the scenery
 // that goes with it, all folding together.
 function Part({ groupRef, part, visible, focusRoomId, material, castShadow, userData, handlers, outline, lineColor, lineWidth, outgoing, onFaded }) {
-  const { geometry, fold, level, attached } = part
+  const { geometry, fold, level, attached, attachedNames } = part
+  const { rest, leaves } = useMemo(() => {
+    const rest = []
+    const leaves = []
+    attached.forEach((g, i) => (isLeaf(attachedNames[i]) ? leaves.push({ name: attachedNames[i], geometry: g }) : rest.push(g)))
+    return { rest, leaves }
+  }, [attached, attachedNames])
   const base = fold?.base ?? 0
   const foldRef = useRef()
 
@@ -194,7 +201,8 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
               <Line points={outline} segments color={lineColor} lineWidth={lineWidth} raycast={() => null} />
             )}
             {outgoing && <FadeOut key={outgoing.id} definition={outgoing.definition} geometry={geometry} onDone={onFaded} />}
-            <SceneryParts geometries={attached} solid={visible} />
+            <SceneryParts geometries={rest} solid={visible} />
+            {leaves.length > 0 && <Doors pieces={leaves} />}
           </group>
         </group>
       </group>
