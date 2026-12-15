@@ -176,7 +176,7 @@ export function WaitingScreen() {
             {lobby} <span>/</span> <span>2</span>
           </p>
         </div>
-        <div className="hall">
+        <div className="hall" data-empty={other[0] === 'Waiting'}>
           <div className="hall__rings" aria-hidden="true">
             <img src={ring1} alt="" />
             <img src={ring2} alt="" />
