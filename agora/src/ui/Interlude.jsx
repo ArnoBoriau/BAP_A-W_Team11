@@ -37,11 +37,31 @@ function Countdown() {
   return <p>Your turn to design starts in {left} s</p>
 }
 
+// The card doesn't cut away when it's over: it stays this long while it lets go
+// (the title and bar thin out, then the drifting pixels and the dark under them
+// fade into the screen that comes next).
+const LET_GO_MS = 900
+
 export function Interlude({ step }) {
   const role = useGame((s) => s.role)
   const finished = useGame((s) => isFinished(s.game))
-  if (!step || step === 'sent') return null // 'sent' is the giver's own screen, still on (GiveScreen.jsx)
   const next = role === 'placer' ? 'It’s your turn to design' : `It’s your turn to choose ${PICKS === 1 ? 'a material' : 'materials'} for the other hall`
+
+  // The card that just ended, still on screen while it lets go (adjusted while rendering).
+  const [prev, setPrev] = useState({ step, next })
+  const [leaving, setLeaving] = useState(null)
+  if (step !== prev.step) {
+    setPrev({ step, next })
+    setLeaving(prev.step === 'switch' && !step ? prev.next : null)
+  } else if (step === 'switch' && next !== prev.next) setPrev({ step, next })
+  useEffect(() => {
+    if (!leaving) return
+    const timer = setTimeout(() => setLeaving(null), LET_GO_MS)
+    return () => clearTimeout(timer)
+  }, [leaving])
+
+  if (!step && leaving) return <Switch next={leaving} leaving />
+  if (!step || step === 'sent') return null // 'sent' is the giver's own screen, still on (GiveScreen.jsx)
 
   if (step === 'reveal') {
     return (
@@ -74,10 +94,10 @@ export function Interlude({ step }) {
 
 // The roles swap: the title, and the bar under it running out, over the
 // scanner's drifting pixels (the same as on the "on its way" screen).
-function Switch({ next }) {
+function Switch({ next, leaving = false }) {
   const [startedAt] = useState(() => performance.now())
   return (
-    <div className="interlude interlude--switch" role="status" style={{ '--brief': `${SWITCH_MS}ms` }}>
+    <div className="interlude interlude--switch" data-leaving={leaving} role="status" style={{ '--brief': `${SWITCH_MS}ms` }}>
       <DriftBackdrop startedAt={startedAt} />
       <Logo />
       <h2 className="interlude__title interlude__title--big">{next}</h2>

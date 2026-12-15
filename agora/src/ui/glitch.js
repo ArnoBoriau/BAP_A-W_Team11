@@ -54,6 +54,10 @@ export function drawGlitch(canvas, t, power, { streaks = true, place = 'game' } 
   ctx.clearRect(0, 0, w, h)
   if (!w || !h) return
   ctx.globalCompositeOperation = 'lighter' // where cyan and red overlap: white
+  // on the design's 1920 × 1080 frame, in the middle of a screen of any shape
+  const u = Math.min(w / 1920, h / 1080)
+  ctx.save()
+  ctx.translate((w - 1920 * u) / 2, (h - 1080 * u) / 2)
 
   const step = Math.floor(t / (power ? BURST_STEP : CALM_STEP))
   const extra = Math.round(power * EXTRA)
@@ -62,8 +66,9 @@ export function drawGlitch(canvas, t, power, { streaks = true, place = 'game' } 
     if (!streaks && c < STREAKS.length) continue
     if (r(0) < (power ? 0.15 : 0.35)) continue // dropped out
     const home = STREAKS[c] ?? { x: r(1) * 1920, y: r(2) * 1080, width: 120 + r(3) * 380, color: r(4) < 0.6 ? CYAN : RED }
-    tear(ctx, w / 1920, h / 1080, home, power, (salt) => r(10 + salt))
+    tear(ctx, u, u, home, power, (salt) => r(10 + salt))
   }
+  ctx.restore()
   ctx.globalCompositeOperation = 'source-over'
 }
 

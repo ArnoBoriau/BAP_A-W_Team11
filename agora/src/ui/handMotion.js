@@ -56,7 +56,7 @@ const MOTIONS = {
   zoom: (pose) =>
     gsap
       .timeline()
-      .to(pose, { scale: 1.5, duration: 0.8, ease: 'power2.inOut' })
+      .to(pose, { scale: 1.35, duration: 0.8, ease: 'power2.inOut' })
       .to(pose, { scale: 1, duration: 0.8, ease: 'power2.inOut' }, '+=0.2'),
   fist: (pose) =>
     gsap
@@ -68,7 +68,7 @@ const MOTIONS = {
       .to(pose, { fist: 0, duration: 0.3, ease: 'power2.inOut' }),
 }
 
-const UNIT = 0.22 // one palm length, as a fraction of the canvas height (about 300 px tall at 1080p, as in the design)
+const UNIT = 0.24 // one palm length, as a fraction of the canvas height (the canvas is taller too: the hand is about a quarter bigger than the design's 300 px)
 // The drawn hand reaches further up (fingers) than down (wrist): shift it so it
 // looks centred in the canvas, in palm lengths.
 const LIFT = 0.35
@@ -94,18 +94,15 @@ const GROUPS = {
 const FOCUS = {
   wait: ['tips', 'wrist'],
   live: ['tips', 'wrist'],
-  // The designs (Figma 1003:63797, 63972, 64147, 64322) show the plain hand with its
-  // trail for the gestures: no boxes on it.
-  pinch: [],
-  drag: [],
-  zoom: [],
-  fist: [],
+  // The boxes of Figma 1003:63578, round the fingers that matter in each step:
+  // the pinching thumb and index (pinch, pinch and move), the whole hand
+  // coming closer (zoom), the curled fingers (fist).
+  pinch: ['pinch'],
+  drag: ['pinch'],
+  zoom: ['tips', 'wrist'],
+  fist: ['fist'],
 }
 const BLINK = 0.06 // a box flickers on, as the tracker's do
-// A few loose dots round the hand, in palm lengths from its centre: the
-// tracker's noise, kept quiet.
-const DOTS = [[-1.05, -0.55], [-0.6, 0.15], [0.62, -1.6], [0.95, -0.25], [1.25, 0.25], [-0.85, 0.95], [0.45, 1.25], [-0.15, 1.45]]
-
 // Where the drawn hand's 21 points are on the screen, in CSS px, for a pose
 // on this canvas: the same placing as handDrawer's. The intro's particles
 // form the hand there (introParticles.js).
@@ -118,16 +115,18 @@ export function handOnScreen(canvas, pose) {
 // The five steps on `tl`, one after the other: each title comes in, the hand
 // shows it, the title goes. `titles`: one element per step, in STEPS order.
 // `dashes`: optional, one element per step, lit (data-on) for the step that plays.
+// from: the step to start at (0: all five).
 // shown: the first title is already up (it waited for a hand): no fade-in for it.
-export function addSteps(tl, titles, pose, dashes = [], shown = false, onStep = null) {
+export function addSteps(tl, titles, pose, dashes = [], shown = false, onStep = null, from = 0) {
   STEPS.forEach((step, i) => {
+    if (i < from) return // (the reminder starts at "Pinch to select")
     tl.addLabel(step.id, '-=0.1')
     tl.set(pose, { focus: step.id }, step.id)
     if (onStep) tl.call(onStep, [i], step.id)
     dashes.forEach((dash, j) => tl.set(dash, { attr: { 'data-on': String(j === i) } }, step.id))
     if (shown && i === 0) tl.set(titles[i], { opacity: 1, y: 0 }, step.id)
     else tl.fromTo(titles[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, step.id)
-    tl.add(MOTIONS[step.id](pose).timeScale(SPEED), `${step.id}+=${READ}`)
+    tl.add(MOTIONS[step.id](pose).timeScale(SPEED), `${step.id}+=${shown && i === 0 ? 0 : READ}`)
     // the last title goes slowest: the hand turns to particles right after it
     tl.to(titles[i], { opacity: 0, y: -12, duration: i === STEPS.length - 1 ? 0.7 : 0.45, ease: 'sine.inOut' }, `>${HOLD}`)
   })
@@ -192,15 +191,6 @@ export function handDrawer(getCanvas, pose) {
       const coming = wanted.includes(g) && shown[g] < 0.6
       if (shown[g] > 0.01 && !(coming && Math.floor(time / BLINK) % 2)) drawFocus(ctx, pts, GROUPS[g], unit, u, shown[g], time)
     }
-
-    // The dots, round the palm.
-    const centre = [0, 5, 9, 17].reduce((sum, i) => [sum[0] + points[i][0] / 4, sum[1] + points[i][1] / 4], [0, 0])
-    const dot = 3 * u
-    DOTS.forEach(([dx, dy], i) => {
-      const [x, y] = toPx([centre[0] + dx, centre[1] + dy])
-      ctx.fillStyle = `rgba(${COLOR}, ${0.3 + 0.3 * Math.sin(time * 1.3 + i * 1.7) ** 2})`
-      ctx.fillRect(x - dot / 2, y - dot / 2, dot, dot)
-    })
   }
 }
 

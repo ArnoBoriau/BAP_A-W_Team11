@@ -451,7 +451,7 @@ function drawPixels(canvas, cells, { at, pixels }, t, scanning) {
 }
 
 let specks = null
-const field = { cols: 0, white: null, blue: null, t: 0 }
+const field = { cols: 0, rows: 0, white: null, blue: null, t: 0 }
 const driftPaths = { white: [], blue: [] }
 
 function drawDrift(canvas, t) {
@@ -462,9 +462,15 @@ function drawDrift(canvas, t) {
   ctx.clearRect(0, 0, w, h)
   if (!w) return
   specks ??= makeDrift()
-  const cell = h / ROWS
+  // The bands are drawn on the design's 1920 × 1080 frame, in the middle of
+  // the screen, whatever its shape: u = one frame px, the pixels' grid starts at the screen's corner.
+  const u = Math.min(w / 1920, h / 1080)
+  const ox = (w - 1920 * u) / 2
+  const oy = (h - 1080 * u) / 2
+  const cell = (u * 1080) / ROWS
   const cols = Math.ceil(w / cell) + 1
-  if (field.cols !== cols) Object.assign(field, { cols, white: new Float32Array(cols * ROWS), blue: new Float32Array(cols * ROWS) })
+  const rows = Math.ceil(h / cell) + 1
+  if (field.cols !== cols || field.rows !== rows) Object.assign(field, { cols, rows, white: new Float32Array(cols * rows), blue: new Float32Array(cols * rows) })
   const dt = Math.min(0.1, Math.max(0, t - field.t))
   field.t = t
   for (let i = 0; i < field.white.length; i++) {
@@ -472,16 +478,15 @@ function drawDrift(canvas, t) {
     field.blue[i] = Math.max(0, field.blue[i] - dt / TRAIL[1])
   }
 
-  const unit = w / 1920
   for (const p of specks) {
     const span = p.to - p.from
     const along = (((p.start + p.speed * 0.7 * t) % span) + span) % span
     const x = p.from + along
     const edge = Math.min(1, along / 160, (span - along) / 160)
     const y = bandY(p.line, x) + p.off + Math.sin(t / p.period + p.phase) * p.sway
-    const col = Math.floor((x * unit) / cell)
-    const row = Math.floor((y * unit) / cell)
-    if (row < 0 || row >= ROWS || col < 0 || col >= cols) continue
+    const col = Math.floor((ox + x * u) / cell)
+    const row = Math.floor((oy + y * u) / cell)
+    if (row < 0 || row >= rows || col < 0 || col >= cols) continue
     const i = row * cols + col
     if (p.lit > 0.8) field.white[i] = Math.max(field.white[i], p.lit * edge)
     field.blue[i] = Math.max(field.blue[i], p.lit * edge * 0.9)
@@ -491,7 +496,7 @@ function drawDrift(canvas, t) {
     driftPaths.white[l] = new Path2D()
     driftPaths.blue[l] = new Path2D()
   }
-  for (let row = 0; row < ROWS; row++) {
+  for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const i = row * cols + col
       const white = field.white[i]
