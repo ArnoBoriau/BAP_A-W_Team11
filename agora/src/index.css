@@ -1848,6 +1848,15 @@ kbd {
   font-family: var(--font-text);
 }
 
+.pick__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120rem;
+  height: 67.5rem;
+  translate: -50% -50%;
+}
+
 .pick__backdrop,
 .pick__preview {
   position: absolute;

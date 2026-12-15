@@ -146,6 +146,8 @@ function Picker({ game, leaving }) {
         </p>
       </header>
 
+      <div className="pick__stage">
+
       <Preview material={shown} />
       <Detail material={shown} />
 
@@ -190,7 +192,7 @@ function Picker({ game, leaving }) {
         <span className="hud-button__text">Send</span>
         <img className="hud-button__icon" src={sendArrow} alt="" />
       </button>
-
+      </div>
     </div>
   )
 }
@@ -330,7 +332,7 @@ function Preview({ material }) {
 
   return (
     <div className="pick__preview" aria-hidden="true">
-      <div ref={slab} className="pick__slab" style={{ ...at(715.89, 379.51, SLAB_W, SLAB_H), '--slab-clip': toClip(SLAB) }}>
+      <div ref={slab} className="pick__slab" style={{ ...at(960 - SLAB_W / 2, 379.51, SLAB_W, SLAB_H), '--slab-clip': toClip(SLAB) }}>
         <svg viewBox={`0 0 ${SLAB_W} ${SLAB_H}`} fill="none">
           <polygon data-edge="blue" points={toPoints(SLAB, BLUE_EDGE)} opacity="0.9" fill="#1A8CFF" fillOpacity="0.5" stroke="#1A8CFF" strokeWidth="1.4" />
           <polygon data-edge="white" points={toPoints(SLAB, WHITE_EDGE)} opacity="0.7" fill="white" fillOpacity="0.25" stroke="white" strokeWidth="1.4" />
@@ -353,7 +355,7 @@ function Preview({ material }) {
           {material && <path data-diagonals="" d={toDiagonals(SLAB)} stroke="white" strokeOpacity="0.45" />}
         </svg>
       </div>
-      <img className="pick__fx" src={previewFrame} alt="" style={at(655.29, 304.77, 587.358, 587.358)} />
+      <img className="pick__fx" src={previewFrame} alt="" style={at(960 - 587.358 / 2, 304.77, 587.358, 587.358)} />
     </div>
   )
 }
@@ -425,6 +427,7 @@ function Sent() {
       <DriftBackdrop startedAt={startedAt} drift={over} />
       <div className="pick__sent" role="status" style={{ animationDelay: `${wait}ms`, '--wait': `${wait}ms` }}>
         <Logo />
+        <div className="pick__stage">
         <h2 className="pick__title pick__sent-title" style={at(0, 494.5, 1920)}>
           {one ? 'Your material is on the way' : 'Your materials are on their way'}
         </h2>
@@ -433,6 +436,7 @@ function Sent() {
             <i />
           </span>
           <p>Sending to other hall</p>
+        </div>
         </div>
       </div>
     </div>
