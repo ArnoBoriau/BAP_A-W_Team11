@@ -13,6 +13,7 @@
 // wrist so it stays attached).
 
 import { KEYPOINTS } from './tracking'
+import { createTrackerBoxes } from './trackerBoxes'
 import { addGrain } from './grain'
 import { PIXEL_RATIO } from '../pixelRatio'
 
@@ -37,6 +38,7 @@ const FACE = [0, 1, 2, 3, 4]
 const [LS, RS, LE, RE, LW, RW, LH, RH, LK, RK, LA, RA] = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 export function createFigure() {
+  const boxes = createTrackerBoxes()
   const pos = new Float32Array(KEYPOINTS * 2)
   const conf = new Float32Array(KEYPOINTS)
   let seen = false
@@ -80,7 +82,7 @@ export function createFigure() {
 
   // body: false → no body shapes (the silhouette from presence/ghost.js takes
   // their place); under(ctx): drawn over the background, under the hand.
-  function draw(canvas, { color, background, idle = 0, time = 0, body = true, under = null }) {
+  function draw(canvas, { color, background, idle = 0, time = 0, body = true, under = null, trackerBoxes = true }) {
     const ctx = fit(canvas)
     const { width: w, height: h } = canvas
     ctx.globalAlpha = 1
@@ -103,7 +105,10 @@ export function createFigure() {
     under?.(ctx)
 
     const alpha = presence()
-    if (alpha < 0.02) return
+    if (alpha < 0.02) {
+      boxes.draw(ctx, { hand: null }, 0)
+      return
+    }
 
     // Camera frame → tile: "cover", like a video call.
     const s = Math.max(w / aspect, h)
@@ -130,6 +135,7 @@ export function createFigure() {
     }
 
     // 3. the active hand on top, on its own: bright, glowing, grainy
+    let handBox = null
     if (handConf > 0.5) {
       const at = (i) => [w / 2 + (hand[i * 2] - 0.5) * aspect * s, h / 2 + (hand[i * 2 + 1] - 0.5) * s]
       const wrist = at(0)
@@ -145,6 +151,7 @@ export function createFigure() {
       shapeHand(hg, H)
       addGrain(hg, w, h)
       const size = dist(H(0), H(9))
+      handBox = boxAround(H)
       ctx.globalAlpha = alpha * 0.8
       ctx.filter = `blur(${size * 0.5}px)`
       ctx.drawImage(handLayer, 0, 0)
@@ -154,6 +161,14 @@ export function createFigure() {
     }
     ctx.filter = 'none'
     ctx.globalAlpha = 1
+
+    // 4. what a computer would see: boxes round the active hand
+    if (trackerBoxes) {
+      // other parts the small boxes may sit on: face, shoulders, elbows, wrists
+      const spots = {}
+      for (const i of [NOSE, 1, 2, LS, RS, LE, RE]) if (ok(i)) spots[i] = P(i)
+      boxes.draw(ctx, { hand: handBox, spots }, handBox ? alpha : 0, canvas.width / (canvas.clientWidth || canvas.width))
+    }
   }
 
   // Where the hands are, in camera units (x, y: 0…1 of the frame; r: as a
@@ -178,6 +193,23 @@ export function createFigure() {
   }
 
   return { update, draw, presence, handRegions }
+}
+
+// The box round the hand (px): all 21 points, with some air, never tiny.
+function boxAround(H) {
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < HAND_POINTS; i++) {
+    const [x, y] = H(i)
+    x0 = Math.min(x0, x)
+    y0 = Math.min(y0, y)
+    x1 = Math.max(x1, x)
+    y1 = Math.max(y1, y)
+  }
+  const size = Math.max(x1 - x0, y1 - y0)
+  const pad = size * 0.2
+  const w = Math.max(x1 - x0 + pad * 2, size * 0.8)
+  const h = Math.max(y1 - y0 + pad * 2, size * 0.8)
+  return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h }
 }
 
 // Shoulder width in px: the yardstick for every other size, so the figure
