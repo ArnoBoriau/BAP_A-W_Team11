@@ -33,18 +33,22 @@ export function Room({
   // shadows (scene/shadows.js). Folding walls mark their own.
   useEffect(() => markShadows(), [model, config, glazing, focusRoomId])
   // The start: once the particles have built the platform, the house grows up
-  // out of it, from the floor (store's houseAt). Otherwise it's just there.
+  // out of it, from the floor (store's houseAt); a finished one goes down into
+  // it (houseOut) before the next comes up. Otherwise it's just there.
   const group = useRef()
   useFrame(() => {
     const g = group.current
     if (!g) return
-    const since = (performance.now() - useGame.getState().houseAt) / 1000
-    const t = Math.min(1, Math.max(0, since / HOUSE_S))
-    const rise = t * t * (3 - 2 * t) // slow at the start and the end
-    g.visible = t > 0
-    if (g.scale.y !== (rise || 0.001)) {
-      g.scale.y = rise || 0.001
-      if (t < 1) markMoving()
+    const { houseAt, houseOut } = useGame.getState()
+    const now = performance.now()
+    const up = Math.min(1, Math.max(0, (now - houseAt) / 1000 / HOUSE_S))
+    const down = Math.min(1, Math.max(0, (now - houseOut) / 1000 / HOUSE_S)) // a finished house goes down the same way
+    const ease = (t) => t * t * (3 - 2 * t) // slow at the start and the end
+    const scale = ease(up) * (1 - ease(down))
+    g.visible = scale > 0
+    if (g.scale.y !== (scale || 0.001)) {
+      g.scale.y = scale || 0.001
+      if (up < 1 || down > 0) markMoving()
       else markShadows()
     }
   })

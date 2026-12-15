@@ -52,11 +52,12 @@ import { computerMove, CHOOSE_MS, FIRST_CHOOSE_MS, PLACE_MS, THINK_MS } from './
 import { connectWire, lastPreview, sendOnWire, useGame } from './store'
 import { createTransport } from '../net/transport'
 import { knowsMaterials } from '../net/materials'
+import { HOUSE_S } from '../scene/Room'
 
 const STALE_MS = 3000
 export const FALLBACK_MS = 10000 // alone this long, the computer joins
 export const BRIEF_MS = 10000 // the meeting: "The other hall has joined"
-export const FINISH_MS = 20000 // a finished house stays this long (the last reveal included), then a new house starts
+export const FINISH_MS = 20000 // a finished house stays this long (the last reveal, 10 s, and the house, 10 s), then it goes down and a new one comes up
 const NOTICE_MS = 4000 // "Hall B left, the computer takes over"
 
 const now = () => new Date().toISOString()
@@ -97,7 +98,7 @@ export function GameSync() {
   // Starting over with a new house, in both windows (the same seed and house).
   // lobby: everybody has gone, so the next visitors begin from the waiting
   // screen: no computer, no brief. Otherwise (a finished house) the players
-  // stay, only the house is new.
+  // stay, and so do the roles: only the house is new.
   // One window decides, so the two don't deal different houses: player A's,
   // or the only one there is.
   const leads = player === 'A' || !peerOnline
@@ -110,9 +111,11 @@ export function GameSync() {
       const seed = newSeed()
       const houseId = newHouseId()
       const version = game.version + 1
-      dispatch({ type: 'reset', seed, houseId, version })
-      if (lobby) update({ computer: false, brief: null, notice: null })
-      sendOnWire({ from: player, type: 'reset', here: useGame.getState().here, computer: useGame.getState().computer, seed, houseId, version, lobby })
+      dispatch({ type: 'reset', seed, houseId, version, keepRoles: !lobby })
+      // everybody gone: no computer, no brief. Else the new house comes up where the old one went down.
+      if (lobby) update({ computer: false, brief: null, notice: null, houseOut: Infinity, houseAt: 0 })
+      else update({ houseOut: Infinity, houseAt: performance.now() })
+      sendOnWire({ from: player, type: 'reset', here: useGame.getState().here, computer: useGame.getState().computer, seed, houseId, version, lobby, keepRoles: !lobby })
     }
     // Everybody has walked away: the game starts again from the waiting screen.
     if (!here && !peerHere && (computer || !fresh)) {
@@ -121,11 +124,21 @@ export function GameSync() {
     }
     // The house is finished (and saved: saveHouse runs on every placement): a new one after a while.
     if (!finished) return
+    let swap
     const timer = setTimeout(() => {
-      saveHouse(useGame.getState().game)
-      startOver(false)
+      // the finished house goes down (in both windows), then the next one comes up
+      const { update, player, here, computer } = useGame.getState()
+      update({ houseOut: performance.now() })
+      sendOnWire({ from: player, type: 'down', here, computer })
+      swap = setTimeout(() => {
+        saveHouse(useGame.getState().game)
+        startOver(false)
+      }, HOUSE_S * 1000 + 300)
     }, FINISH_MS)
-    return () => clearTimeout(timer)
+    return () => {
+      clearTimeout(timer)
+      clearTimeout(swap)
+    }
   }, [leads, here, peerHere, computer, fresh, finished, game.houseId])
 
   useEffect(() => {
@@ -161,9 +174,12 @@ export function GameSync() {
         otherSeenAt = performance.now()
         // The other window starts over (everybody left, or the house is finished).
         if (msg.type === 'reset') {
-          dispatch({ type: 'reset', seed: msg.seed, houseId: msg.houseId, version: msg.version })
-          if (msg.lobby) update({ computer: false, brief: null, notice: null })
+          dispatch({ type: 'reset', seed: msg.seed, houseId: msg.houseId, version: msg.version, keepRoles: msg.keepRoles })
+          if (msg.lobby) update({ computer: false, brief: null, notice: null, houseOut: Infinity, houseAt: 0 })
+          else update({ houseOut: Infinity, houseAt: performance.now() })
         }
+        // …and its finished house goes down.
+        if (msg.type === 'down') update({ houseOut: performance.now() })
         update({
           peerOnline: true,
           peerComputer: !!msg.computer,

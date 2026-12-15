@@ -47,7 +47,7 @@ export function PlacePanel({ selection }) {
     return (
       <>
         <Frame current="Design" />
-        <Title text={"Together you built this house.\nNext door awaits"} />
+        <Title text={"Together you built this house.\nThe next one waits"} />
       </>
     )
   }
