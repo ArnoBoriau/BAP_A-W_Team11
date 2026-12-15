@@ -43,7 +43,8 @@ import { isFinished } from '../state/game'
 import { handInput, onHandEvent } from '../hands/handTracker'
 import { STEPS, addSteps, handDrawer, handOnScreen, restPose } from './handMotion'
 import { layer } from './introParticles'
-import { FADE_S, ringProjector } from '../scene/ring'
+import { FADE_S, ringBuilder } from '../scene/ring'
+import { HOUSE_S } from '../scene/Room'
 import { SLAB, SLAB_H, SLAB_W } from './slab'
 import { Logo } from './Logo'
 import effectsBackground from '../assets/hud/waiting/effects-background.svg'
@@ -59,12 +60,16 @@ const OUT = {
   burst: 0.7, // the particle hand holds this long once the drawn one has gone
   backdrop: 1.5,
   backdropFor: 0.8,
-  sink: 1.7, // to the house: down to the bottom edge…
-  ring: 2.3, // …up into the ring…
-  ringShows: 3.5, // …and the 3D ring fades in where they are
   shape: 1.9, // to the picker: into the material shape…
   slabShows: 3.1, // …and the slab fades in where they are
 }
+
+// Going out to the house (seconds from the end of the last step): the hand
+// turns into particles the same way as for the picker; then they build the
+// platform the house stands on, ring by ring from the middle (`grow`: ring →
+// ring + growFor), the 3D platform takes over, and the house comes up out of
+// it.
+const OUT_HOUSE = { handGoes: 0.2, ring: 0.65, growFor: 3.0, backdrop: 1.0, backdropFor: 0.8, ringShows: 4.3, houseShows: 4.6 }
 
 // Going out to the material picker (seconds from the end of the last step).
 const OUT_PICKER = { handGoes: 0.2, shape: 0.65, backdrop: 1.0, backdropFor: 0.8, head: 1.3, cards: 1.45, slabShows: 2.0, detail: 2.3, send: 2.55, end: 3.1 }
@@ -111,6 +116,8 @@ function Sequence({ onDone }) {
     // In: the cameras glide up to their corner (index.css .tile) and stay in
     // view, the backdrop fades in, then the drawn hand fades in. No particles.
     store().setRing(null) // the ring isn't there until the particles make it
+    const toHouse = store().role === 'placer' || isFinished(store().game)
+    if (toHouse) store().setHouse(Infinity) // …nor the house, until the platform is
 
     let start
     let ended = false
@@ -175,20 +182,32 @@ function Sequence({ onDone }) {
         gsap.delayedCall(T.end, end)
         return
       }
+
+      // To the house (the placer, or the finished one), the same way: the drawn
+      // hand turns into its particles, which flow on from the hand's shape into
+      // the platform the house stands on (ring.js), building it where it is on
+      // the screen; the 3D platform fades in where they are as they fade out.
+      if (s.role === 'placer' || isFinished(s.game)) {
+        const T = OUT_HOUSE
+        particles.hand(handOnScreen(canvas.current, pose), { spawn: true, fadeIn: true, label: null, loose: false })
+        gsap.to(drawn, { opacity: 0, duration: 0.7, ease: 'sine.inOut', delay: T.handGoes, overwrite: 'auto', immediateRender: false })
+        gsap.to(root.current.querySelector('.hand-intro__backdrop'), { opacity: 0, duration: T.backdropFor, ease: 'power1.inOut', delay: T.backdrop })
+        gsap.delayedCall(T.ring, () => particles.grow(ringBuilder, null, T.growFor))
+        gsap.delayedCall(T.ringShows, () => {
+          store().setRing(performance.now())
+          particles.fadeOut(FADE_S * 1.6)
+        })
+        // the house isn't there until the platform is
+        gsap.delayedCall(T.houseShows, () => store().setHouse(performance.now()))
+        gsap.delayedCall(T.houseShows + HOUSE_S, end) // it's yours once it's all there
+        return
+      }
       particles.hand(handOnScreen(canvas.current, pose), { spawn: true })
       gsap.to(drawn, { opacity: 0, duration: 0.35, ease: 'power1.in' })
       gsap.delayedCall(OUT.burst, () => particles.burst(...handCentre()))
       gsap.to(root.current.querySelector('.hand-intro__backdrop'), { opacity: 0, duration: OUT.backdropFor, ease: 'power1.inOut', delay: OUT.backdrop })
 
-      if (s.role === 'placer' || isFinished(s.game)) {
-        gsap.delayedCall(OUT.sink, () => particles.sink())
-        gsap.delayedCall(OUT.ring, () => particles.follow(ringProjector, 'Platform'))
-        gsap.delayedCall(OUT.ringShows, () => {
-          store().setRing(performance.now())
-          particles.fadeOut(FADE_S * 1.6)
-        })
-        gsap.delayedCall(OUT.ringShows + FADE_S + 0.2, end)
-      } else if (slab) {
+      if (slab) {
         // the slab isn't there until the particles make it
         gsap.set(preview, { opacity: 0 })
         gsap.delayedCall(OUT.shape, () => {
@@ -250,6 +269,8 @@ function Sequence({ onDone }) {
       particles.fadeOut(0.4)
       store().setTransition(null)
       if (store().ringAt === null) store().setRing(performance.now() - FADE_S * 1000)
+      // not asked for yet (skipped): it's there at once. Once it has started to come up, it carries on.
+      if (store().houseAt > performance.now()) store().setHouse(0)
     }
   }, [])
 

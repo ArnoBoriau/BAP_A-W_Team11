@@ -56,7 +56,7 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
       <fog attach="fog" args={[BACKGROUND, 40, 70]} />
 
       <Lighting />
-      <Plinth />
+      <Ground />
       <ParticleRing />
 
       {/* The model loads from public/models: the stage shows until it's there. */}
@@ -137,15 +137,14 @@ function Lighting() {
   )
 }
 
-// A raised base under the house, like a physical architecture model: a dark
-// plinth, one step up from the black box. The house stands on its top (y = 0).
-function Plinth() {
-  const margin = 1.4
-  const height = 0.35
+// No base under the house: it stands straight on the particle platform
+// (ParticleRing.jsx; Figma "Hallway" 1003:69311). Only its shadow is caught,
+// so it doesn't float: an invisible floor that shows nothing but the shadow.
+function Ground() {
   return (
-    <mesh position={[FOOTPRINT.centre[0], -height / 2, FOOTPRINT.centre[1]]} receiveShadow>
-      <boxGeometry args={[FOOTPRINT.width + margin, height, FOOTPRINT.depth + margin]} />
-      <meshStandardMaterial color="#1d1d1b" roughness={0.9} />
+    <mesh position={[FOOTPRINT.centre[0], -0.01, FOOTPRINT.centre[1]]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[FOOTPRINT.width + 6, FOOTPRINT.depth + 6]} />
+      <shadowMaterial transparent opacity={0.32} />
     </mesh>
   )
 }
