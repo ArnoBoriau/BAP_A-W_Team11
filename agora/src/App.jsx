@@ -95,7 +95,8 @@ function PlayerScreen({ player }) {
   const shown = sentHold ? null : (step ?? (card ? 'switch' : null))
   const awaiting = waitingFor || held
   // Where the two glitch lines are: the design puts them elsewhere on each screen.
-  const glitchPlace = !together || meeting ? 'lobby' : intro ? `step${introStep}` : shown === 'switch' || (!finished && role === 'giver' && game.phase === 'place') || sentHold ? 'switch' : 'game'
+  // None on the screens where the 3D house is shown.
+  const glitchPlace = !together || meeting ? 'lobby' : intro ? `step${introStep}` : shown === 'switch' || sentHold ? 'switch' : null
   const settleKey = awaiting && !step ? game.round : null
   const settling = useSettle(settleKey)
 
@@ -233,7 +234,7 @@ function PlayerScreen({ player }) {
       <HandReminder active={live} />
       <HandIntro />
       <ParticleLayer />
-      <GlitchLines place={glitchPlace} />
+      {glitchPlace && <GlitchLines place={glitchPlace} />}
       <PresenceTile />
       <HandInput />
       <LoadingScreen />
