@@ -31,6 +31,7 @@ const facts = {
   brief: null, // null | 'person' | 'computer' | 'arrived': shown before playing
   notice: null, // null | 'left' | 'joined': a handover mid-game
   intro: false, // the gesture intro is still to come or playing (HandIntro.jsx)
+  introStep: 0, // …and which of its steps it is on (0…4): the glitch lines are somewhere else on each
   // The start's particle transitions (ui/introParticles.js): 'meet' while the
   // pulse's particles form the meeting's cameras, 'in' while the cameras turn
   // back into particles (the tiles hide for both), 'out' while the particles

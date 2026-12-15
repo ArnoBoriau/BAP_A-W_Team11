@@ -76,7 +76,7 @@ export default function App() {
 }
 
 function PlayerScreen({ player }) {
-  const { game, role, playing, transition, toggleFake, preview } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, transition: s.transition, toggleFake: s.toggleFake, preview: s.preview })))
+  const { game, role, playing, transition, toggleFake, preview, together, meeting, intro, introStep } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, transition: s.transition, toggleFake: s.toggleFake, preview: s.preview, together: s.together, meeting: s.meeting, intro: s.intro, introStep: s.introStep })))
   const finished = isFinished(game)
   const step = useInterlude(game, player) // 'reveal' | 'switch' | null, after each placement
   // A material that comes in while the reveal or the card is on waits for them
@@ -93,6 +93,8 @@ function PlayerScreen({ player }) {
   const card = useDesignCard(placing && !game.lastMove, game.sentAt) // "It's your turn to design", in the first turn once the material is in (later: after the reveal)
   const shown = step ?? (card ? 'switch' : null)
   const awaiting = waitingFor || held
+  // Where the two glitch lines are: the design puts them elsewhere on each screen.
+  const glitchPlace = !together || meeting ? 'lobby' : intro ? `step${introStep}` : shown === 'switch' || (!finished && role === 'giver' && game.phase === 'place') ? 'switch' : 'game'
   const settleKey = awaiting && !step ? game.round : null
   const settling = useSettle(settleKey)
 
@@ -230,7 +232,7 @@ function PlayerScreen({ player }) {
       <HandReminder active={live} />
       <HandIntro />
       <ParticleLayer />
-      <GlitchLines />
+      <GlitchLines place={glitchPlace} />
       <PresenceTile />
       <HandInput />
       <LoadingScreen />

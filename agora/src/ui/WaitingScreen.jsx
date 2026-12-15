@@ -113,7 +113,7 @@ export function WaitingScreen() {
     ? ['Playing', 'Other hall · alone']
     : peerHere && link === 'open'
       ? ['Ready', 'Other hall · person']
-      : link !== 'open' && !computer
+      : link === 'offline' && !computer // 'connecting' (the first moments) is not "no signal": it says empty
         ? ['Offline', 'Other hall · no signal']
         : ['Waiting', 'Other hall · empty']
   let title
@@ -129,7 +129,7 @@ export function WaitingScreen() {
     title = 'Someone in the other hall builds alone. Step in?'
     showRing = !here
     pulsing = !here
-  } else if (!computer && link !== 'open' && here) title = 'The other hall is out of reach for now'
+  } else if (!computer && link === 'offline' && here) title = 'The other hall is out of reach for now'
   else if (!here && otherHere && !computer) {
     // a person stands in the other hall and waits for you
     title = 'Waiting for you'

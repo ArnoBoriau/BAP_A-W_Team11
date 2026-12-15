@@ -119,10 +119,11 @@ export function handOnScreen(canvas, pose) {
 // shows it, the title goes. `titles`: one element per step, in STEPS order.
 // `dashes`: optional, one element per step, lit (data-on) for the step that plays.
 // shown: the first title is already up (it waited for a hand): no fade-in for it.
-export function addSteps(tl, titles, pose, dashes = [], shown = false) {
+export function addSteps(tl, titles, pose, dashes = [], shown = false, onStep = null) {
   STEPS.forEach((step, i) => {
     tl.addLabel(step.id, '-=0.1')
     tl.set(pose, { focus: step.id }, step.id)
+    if (onStep) tl.call(onStep, [i], step.id)
     dashes.forEach((dash, j) => tl.set(dash, { attr: { 'data-on': String(j === i) } }, step.id))
     if (shown && i === 0) tl.set(titles[i], { opacity: 1, y: 0 }, step.id)
     else tl.fromTo(titles[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, step.id)

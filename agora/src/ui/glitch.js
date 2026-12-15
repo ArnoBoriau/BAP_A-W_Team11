@@ -8,12 +8,26 @@ import { PIXEL_RATIO } from '../pixelRatio'
 
 const CYAN = 'rgba(0, 229, 255, '
 const RED = 'rgba(255, 26, 51, '
-// [x, y] (the middle of it) in the design (1920 × 1080), where its streaks are:
-// the design's Line 2 (324 → 1084, y 238, 6 high) and Line 3 (1381 → 1801, y 833, 10 high)
-const STREAKS = [
-  { x: 704, y: 241, width: 760, color: CYAN },
-  { x: 1591, y: 838, width: 420, color: RED },
-]
+// Where the two streaks are: the design puts them somewhere else on every
+// screen (Line 2, cyan, 760 × 6; Line 3, red, 420 × 10), as the top left of
+// each in the design (1920 × 1080).
+export const PLACES = {
+  lobby: [[437, 118], [1247, 810]], // waiting, the meeting (1003:63513, 64519, 64617)
+  step0: [[350, 647], [520, 146]], // the hand steps: Move your hand (63579)…
+  step1: [[367, 244], [1247, 810]], // 63798
+  step2: [[380, 286], [1300, 778]], // 63973
+  step3: [[350, 647], [1295, 900]], // 64148
+  step4: [[350, 647], [520, 146]], // 64323
+  switch: [[324, 238], [1381, 833]], // the cards between turns, material sent (66203, 67993, 69280)
+  game: [[420, 297], [1180, 770]], // the picker, the house, material received…
+}
+const streaksOf = (place) => {
+  const [[ax, ay], [bx, by]] = PLACES[place] ?? PLACES.game
+  return [
+    { x: ax + 380, y: ay + 3, width: 760, color: CYAN },
+    { x: bx + 210, y: by + 5, width: 420, color: RED },
+  ]
+}
 const CALM_STEP = 0.13 // seconds a frame of the glitch stays: it jumps, it never glides
 const BURST_STEP = 0.08
 const EXTRA = 3 // streaks more at the height of a burst
@@ -31,7 +45,8 @@ export function glitchPower(bursts, t) {
 }
 
 // streaks: false leaves the two home streaks to whoever else draws them; only the bursts' extras are drawn
-export function drawGlitch(canvas, t, power, { streaks = true } = {}) {
+export function drawGlitch(canvas, t, power, { streaks = true, place = 'game' } = {}) {
+  const STREAKS = streaksOf(place)
   const w = Math.round(canvas.clientWidth * PIXEL_RATIO)
   const h = Math.round(canvas.clientHeight * PIXEL_RATIO)
   if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })

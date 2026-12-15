@@ -116,6 +116,7 @@ function Sequence({ onDone }) {
     // In: the cameras glide up to their corner (index.css .tile) and stay in
     // view, the backdrop fades in, then the drawn hand fades in. No particles.
     store().setRing(null) // the ring isn't there until the particles make it
+    store().update({ introStep: 0 })
     const toHouse = store().role === 'placer' || isFinished(store().game)
     if (toHouse) store().setHouse(Infinity) // …nor the house, until the platform is
 
@@ -140,7 +141,7 @@ function Sequence({ onDone }) {
         wave.kill()
         tl.play()
       }
-      addSteps(tl, titles, pose, self.selector('.hand-intro__dash'), true)
+      addSteps(tl, titles, pose, self.selector('.hand-intro__dash'), true, (i) => store().update({ introStep: i }))
       tl.call(() => ctx.add(() => goOut(drawn)))
     }, root)
     gsap.ticker.add(draw)
