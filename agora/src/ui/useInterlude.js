@@ -27,9 +27,9 @@ export function useInterlude(game, player) {
       if (move.giver === player) steps.push('reveal')
       // The card of the roles swapping, "It's your turn to choose …" (Figma
       // 1003:64946), only when the screen really changes: to the picker. The
-      // other way, to design, it comes once the material has arrived: see
-      // useDesignCard below.
-      if (!isFinished(game) && game.giver === player) steps.push('switch')
+      // other way, to design, it comes after the reveal, and in the first turn
+      // (no reveal) once the material has arrived: see useDesignCard below.
+      if (!isFinished(game) && (game.giver === player || move.giver === player)) steps.push('switch')
       setState(steps.length ? { steps, i: 0 } : null)
     }
   }

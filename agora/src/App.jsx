@@ -86,7 +86,7 @@ function PlayerScreen({ player }) {
   const waitingFor = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch'
   const held = useArrivalHold(waitingFor && step !== 'reveal', arrived, game.round)
   const placing = arrived && !held
-  const card = useDesignCard(placing, game.sentAt) // "It's your turn to design", once the material is in
+  const card = useDesignCard(placing && !game.lastMove, game.sentAt) // "It's your turn to design", in the first turn once the material is in (later: after the reveal)
   const shown = step ?? (card ? 'switch' : null)
   const awaiting = waitingFor || held
   const settleKey = awaiting && !step ? game.round : null
