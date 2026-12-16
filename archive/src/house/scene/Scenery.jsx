@@ -86,7 +86,7 @@ function Storey({ level, parts, tops, focusRoomId }) {
       <group ref={ref}>
         <SceneryParts geometries={parts} solid={visible} material={plaster} />
         {tops.length > 0 && (
-          <WallTops level={level} geometries={tops} floorY={floorY} clip={clip} material={plaster} down={level === focusLevelOf(focusRoomId)} solid={visible} />
+          <WallTops level={level} geometries={tops} floorY={floorY} clip={clip} material={plaster} down={!visible || level === focusLevelOf(focusRoomId)} solid={visible} />
         )}
       </group>
     </group>
@@ -94,7 +94,8 @@ function Storey({ level, parts, tops, focusRoomId }) {
 }
 
 // A storey's wall tops: at the top of the walls, or down where the folded
-// walls end. They slide with the same motion as the walls (foldMotion.js).
+// walls end. A storey that is hidden keeps them down: they must not stand up
+// again while it sinks away. They slide with the same motion as the walls (foldMotion.js).
 // Which wall they wait for is up to the walls: they start in the middle.
 function WallTops({ level, geometries, floorY, clip, material, down, solid }) {
   const ref = useRef()
