@@ -8,7 +8,7 @@ import { FOOTPRINT, OUTSIDE_ID, SURFACES, VIEWS_BY_ID } from '../house/config/ro
 import { Room } from '../house/scene/Room'
 import { cutaway } from '../house/scene/cutaway'
 import { doors } from '../house/scene/Doors'
-import { Reflections } from '../scene/HouseScene'
+import { Reflections } from '../scene/Reflections'
 import { Opened } from '../scene/Opened'
 import { Ring } from './Ring'
 import { pulse } from './pulse'

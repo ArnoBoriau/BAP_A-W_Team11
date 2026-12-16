@@ -77,9 +77,8 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
 .street[data-touring='true'] .street__tour { opacity: 1; }
 .street__head { transition: opacity 1.2s ease; }
 .street[data-inside='true'] .street__head { opacity: 0; } /* walking through a house: only the house and its rooms */
-/* The room the walk is in (the street's tour, and a house's walk). */
-.street__room,
-.visit__room {
+/* The room the walk is in (the street's tour). */
+.street__room {
   position: absolute;
   left: var(--edge);
   bottom: 7.5rem;
@@ -91,32 +90,7 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   transition: opacity 0.8s ease, transform 0.8s ease;
   pointer-events: none;
 }
-.street__room[data-shown='true'],
-.visit__room[data-shown='true'] { opacity: 1; transform: none; }
-.visit__room { bottom: calc(var(--edge) + 4.5rem); }
-
-/* Visiting a house: the house, and beside it a panel from top to bottom. */
-.visit { display: flex; height: 100%; height: 100dvh; overflow: hidden; }
-.visit__stage { position: relative; flex: 1; min-width: 0; touch-action: none; }
-.visit__back { position: absolute; top: var(--edge); left: var(--edge); }
-
-/* Something small to press, on the house: a rounded pill on a dark glass. */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2.5rem;
-  padding: 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 100rem;
-  background: rgba(14, 17, 17, 0.55);
-  backdrop-filter: blur(0.75rem);
-  color: var(--text-soft);
-  font-size: 0.875rem;
-  white-space: nowrap;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-.chip:hover { color: var(--text); border-color: rgba(237, 234, 228, 0.45); }
+.street__room[data-shown='true'] { opacity: 1; transform: none; }
 
 /* The floors (house/ui/FloorButtons.jsx, a copy from agora: styled only
    here): up, the house, down, one above the other halfway down the left of
@@ -135,100 +109,13 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   backdrop-filter: blur(0.75rem);
   transition: opacity 0.6s ease;
 }
-.visit[data-walking='true'] .floors { opacity: 0.35; }
 .floors__button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 100rem; background: none; color: var(--text-soft); transition: background 0.15s ease, color 0.15s ease; }
 .floors__button[aria-current] { background: var(--accent); color: #fff; }
 .floors__button:not([aria-current]):hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
 .floors__icon { width: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 
-/* The panel: the house's name and facts, the walk, then its history, which
-   scrolls on its own. */
-.panel {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  width: clamp(21rem, 27vw, 26rem);
-  border-left: 1px solid var(--line);
-  background: #121515;
-}
-.panel__head { display: flex; flex-direction: column; gap: 0.25rem; padding: var(--edge) var(--edge) 1.5rem; border-bottom: 1px solid var(--line); }
-.panel__others { display: flex; justify-content: space-between; margin-bottom: 1.25rem; }
-.panel__others .chip { min-height: 2.25rem; padding: 0 0.875rem; }
-.panel__head h1 { font-size: clamp(1.75rem, 2.4vw, 2.5rem); }
-.panel__date { color: var(--muted); font-size: 0.875rem; }
-.panel__stats { display: flex; gap: 1.5rem; margin: 1.25rem 0 0; }
-.panel__stats div { display: flex; flex-direction: column-reverse; }
-.panel__stats dt { color: var(--muted); font-size: 0.75rem; }
-.panel__stats dd { margin: 0; color: var(--text); font: 600 1.125rem/1.3 var(--font-display); white-space: nowrap; }
-
-/* On the house, bottom left: the walk, like a video's play button. */
-.walk {
-  position: absolute;
-  left: var(--edge);
-  bottom: var(--edge);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  height: 3.125rem;
-  padding: 0 1.375rem 0 0.375rem;
-  border: 0;
-  border-radius: 100rem;
-  background: var(--accent);
-  color: #fff;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
-  transition: background 0.15s ease;
-}
-.walk:hover { background: #0a84cf; }
-.walk svg { box-sizing: content-box; width: 1rem; padding: 0.6875rem; border-radius: 50%; background: rgba(255, 255, 255, 0.18); fill: currentColor; }
-.walk[aria-pressed='true'] { background: rgba(20, 23, 23, 0.72); backdrop-filter: blur(0.75rem); box-shadow: inset 0 0 0 1px var(--line); }
-.walk[aria-pressed='true']:hover { background: rgba(40, 44, 44, 0.8); }
-.walk[aria-pressed='true'] svg { background: rgba(255, 255, 255, 0.1); }
-
-/* Its history: every material placed, first to last. */
-.history { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.history__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.125rem var(--edge) 0.5rem; }
-.history__head h2 { margin: 0; font: 600 1.0625rem/1.2 var(--font-display); }
-.history__hint { color: var(--muted); font-size: 0.8125rem; }
-.history__leave { padding: 0; border: 0; background: none; color: var(--accent-text); font-size: 0.875rem; }
-.history__leave:hover { text-decoration: underline; text-underline-offset: 0.25em; }
-.history__note { margin: 0 var(--edge) 0.75rem; padding: 0.75rem 1rem; border-radius: 0.625rem; background: rgba(255, 255, 255, 0.05); color: var(--muted); font-size: 0.875rem; }
-.history__note strong { display: block; color: var(--text); font-weight: 600; }
-.history ol { flex: 1; min-height: 0; overflow-y: auto; padding: 0 calc(var(--edge) - 0.75rem) var(--edge); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.15) transparent; }
-.history__item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.375rem 0.75rem;
-  border: 0;
-  border-radius: 0.625rem;
-  background: none;
-  text-align: left;
-  transition: background 0.15s ease;
-}
-.history__item:hover { background: rgba(255, 255, 255, 0.05); }
-.history__item[aria-current] { background: rgba(0, 114, 182, 0.22); box-shadow: inset 0 0 0 1px rgba(158, 197, 255, 0.35); }
-.history__number { flex: none; width: 1.25rem; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; text-align: right; }
-.history__swatch { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 0.375rem; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
-.history__text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
-.history__what { color: var(--text); font-size: 0.875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.history__where { color: var(--muted); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.history__who { margin-top: 0.125rem; color: var(--accent-text); font-size: 0.75rem; }
-.history__when { flex: none; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-
-/* A phone, upright: the house on top, the panel under it, the whole of it
-   scrolling. */
+/* A phone, upright. */
 @media (max-width: 600px) and (orientation: portrait) {
-  .visit { flex-direction: column; }
-  .visit__stage { flex: none; height: 52dvh; }
-  .panel { flex: 1; width: auto; min-height: 0; overflow-y: auto; border-left: 0; border-top: 1px solid var(--line); }
-  .panel__head { padding-top: 1rem; }
-  .panel__others { position: absolute; top: var(--edge); right: var(--edge); margin: 0; gap: 0.5rem; }
-  .panel__others > span { display: none; }
-  .history { flex: none; }
-  .history ol { overflow: visible; }
   .street__foot { gap: 0; justify-content: space-between; }
   .street__house { min-width: 0; }
 }
@@ -240,12 +127,6 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   .street__tour { display: none; }
   .street__foot { padding-bottom: 0.5rem; }
   .street__name { font-size: 1.125rem; }
-  .panel { width: 18rem; }
-  .panel__head { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-  .panel__others { margin-bottom: 0.5rem; }
-  .panel__head h1 { font-size: 1.375rem; }
-  .walk { height: 2.75rem; }
-  .walk svg { padding: 0.5625rem; }
 }
 
 /* The QR code to this site (ui/ArchiveQr.jsx), over everything; clicks and drags
