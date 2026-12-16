@@ -22,6 +22,7 @@ const WIDE_ASPECT = 1.5
 const TALL_CLOSER = 0.7
 const SLIDE = SPAN * 1.4
 const GLIDE = 1.8
+const SLIDE_SITE = 0.65
 const ACTION = CameraControlsImpl.ACTION
 
 export function HallwayHouse({ house, count, auto, still, site, floor, onNext, onTitle }) {
@@ -82,6 +83,7 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
       setFocus(id)
     }
 
+    const slideFor = p.site ? SLIDE_SITE : SLIDE_SECONDS
     r.at += d
     r.clock += d
     const busy = r.phase === 'leave' || r.phase === 'enter'
@@ -100,11 +102,11 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
         } else go('play')
       }
     } else if (r.phase === 'leave') {
-      if (r.at >= SLIDE_SECONDS) {
+      if (r.at >= slideFor) {
         setShown(p.house)
         go('enter')
       }
-    } else if (r.at >= SLIDE_SECONDS) go('play')
+    } else if (r.at >= slideFor) go('play')
 
     const T = r.phase === 'play' ? r.at : END
     const title = !playing || TITLE_SHOWN.some(([from, to]) => T >= from && T < to)
@@ -125,8 +127,8 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
     else doors.open = Math.max(0, 1 - smoothstep((T - c0) / (c1 - c0)))
 
     let slide = 0
-    if (r.phase === 'leave') slide = -(smoothstep(r.at / SLIDE_SECONDS) ** 1.6)
-    else if (r.phase === 'enter') slide = 1 - smoothstep(r.at / SLIDE_SECONDS) ** 0.6
+    if (r.phase === 'leave') slide = -(smoothstep(r.at / slideFor) ** 1.6)
+    else if (r.phase === 'enter') slide = 1 - smoothstep(r.at / slideFor) ** 0.6
 
     const aspect = size.width / size.height
     const tall = aspect < 1
@@ -143,7 +145,7 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
       if (!r.free) {
         r.free = true
         r.floor = OUTSIDE_ID
-        r.glide = 0
+        if (r.placed) r.glide = 0
         if (r.placed) c.setLookAt(camera.position.x, camera.position.y, camera.position.z, r.look.x, r.look.y, r.look.z, false)
         const [hx, hy, hz] = home.at
         c.setLookAt(

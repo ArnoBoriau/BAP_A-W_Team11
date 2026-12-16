@@ -54,8 +54,8 @@ export function Ring() {
   const dots = useRef()
   useFrame((_, delta) => {
     turn.current.rotation.y += delta * 0.05
-    turn.current.scale.setScalar(1 + 0.35 * pulse.value)
-    dots.current.size = 2.6 + 2.4 * pulse.value
+    turn.current.scale.setScalar(1 + 0.1 * pulse.value)
+    dots.current.size = 2.6 + 0.9 * pulse.value
   })
   return (
     <group ref={turn} position={[FOOTPRINT.centre[0], 0, FOOTPRINT.centre[1]]}>
