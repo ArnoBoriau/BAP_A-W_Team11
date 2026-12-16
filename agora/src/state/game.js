@@ -97,9 +97,13 @@ const glassFromElsewhere = ({ glazing }, surface) =>
 
 // Can this material go on this surface? Any material on any surface (glass
 // on the floor, concrete on a chair: odd placements are part of the game).
-// The one exception isn't about the material: a wall opening that already
-// holds another room's glass has no room for a second pane.
+// Two exceptions, neither about the material:
+//   - a surface that's already filled in is final: nothing ever goes on top
+//     of a placed material (no covering it, no swapping it).
+//   - a wall opening that already holds another room's glass has no room for
+//     a second pane.
 export function fits(game, material, surface) {
+  if (shownMaterialId(game, surface.id)) return false
   return !(material.through && glassFromElsewhere(game, surface))
 }
 
