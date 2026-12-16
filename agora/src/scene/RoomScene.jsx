@@ -12,6 +12,8 @@ import { FOOTPRINT, SURFACES, SURFACES_BY_ID } from '../config/room'
 import { Room } from './Room'
 import { RevealAnchor } from './RevealAnchor'
 import { Readout } from './Readout'
+import { reveal } from './reveal'
+import { revealRoom } from './revealRoom'
 import { CameraRig } from './CameraRig'
 import { HandControls } from './HandControls'
 import { ShadowsOnDemand } from './shadows'
@@ -65,14 +67,15 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
           surfaces={SURFACES}
           config={config}
           glazing={glazing}
-          selectedId={selectedId}
+          selectedId={snap && SURFACES_BY_ID[selectedId]?.kind === 'window' ? null : selectedId}
           onSelect={onSelect}
           canSelect={canSelect}
           hint={hint}
-          focusRoomId={view?.id ?? SURFACES_BY_ID[focusId]?.roomId}
+          focusRoomId={view?.id ?? (snap ? revealRoom(SURFACES_BY_ID[focusId]) : SURFACES_BY_ID[focusId]?.roomId)}
         />
       </Suspense>
 
+      <RevealWalls id={snap ? focusId : null} />
       <CameraRig surfaces={SURFACES} selectedId={focusId} view={view} snap={snap} settleKey={settleKey} settling={settling} />
       {anchors.map((anchor) => (
         <RevealAnchor key={anchor.name} surfaceId={anchor.surfaceId} name={anchor.name} />
@@ -82,6 +85,40 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
       {sidePanel && <PanelOffset />}
     </Canvas>
   )
+}
+
+function RevealWalls({ id }) {
+  useEffect(() => {
+    reveal.id = id
+    const target = SURFACES_BY_ID[id]
+    const box = target?.box
+    reveal.keep = new Set(id ? [id] : [])
+    reveal.hang = target?.kind === 'window'
+    if (box && target.kind === 'window') {
+      for (const s of SURFACES) {
+        if (s.kind !== 'wall' || !s.box || s.level !== target.level) continue
+        const inside = [0, 1, 2].every((k) => (box.min[k] + box.max[k]) / 2 >= s.box.min[k] - 0.15 && (box.min[k] + box.max[k]) / 2 <= s.box.max[k] + 0.15)
+        if (inside) reveal.keep.add(s.id)
+      }
+    }
+    if (box) reveal.point.set((box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, (box.min[2] + box.max[2]) / 2)
+    reveal.points = []
+    if (box && target.kind === 'window') {
+      const mid = reveal.point
+      reveal.points = [
+        new THREE.Vector3(box.min[0], mid.y, box.min[2]),
+        new THREE.Vector3(box.max[0], mid.y, box.max[2]),
+        new THREE.Vector3(mid.x, box.min[1], mid.z),
+        new THREE.Vector3(mid.x, box.max[1], mid.z),
+      ]
+    }
+    return () => {
+      reveal.id = null
+      reveal.keep = new Set()
+      reveal.hang = false
+    }
+  }, [id])
+  return null
 }
 
 // Idle (frameloop 'demand'): ask for a frame now and then.

@@ -146,14 +146,14 @@ function PlayerScreen({ player }) {
 
   // Where the camera looks: the picked surface; else where the last material
   // went; at the start and once finished: the whole house.
-  const focusId = finished ? null : (selectedId ?? (step === 'reveal' ? game.lastMove.surfaceId : null))
+  const focusId = finished ? null : step === 'reveal' ? game.lastMove.surfaceId : selectedId
 
   // A floor (or the outside) the player chose with the floor buttons: goes
   // before the focus until the next turn (picking a part keeps it, so you
   // stay where you were looking).
   // n counts the presses, so pressing the same view again glides back to it.
   const [look, setLook] = useState({ round: 0, id: null, n: 0 })
-  const view = look.round === game.round && look.id ? { id: look.id, n: look.n } : null
+  const view = step !== 'reveal' && look.round === game.round && look.id ? { id: look.id, n: look.n } : null
   const currentView = view?.id ?? viewOf(SURFACES_BY_ID[focusId]?.roomId)
   const chooseView = (id) => setLook((l) => ({ round: game.round, id, n: l.n + 1 }))
 

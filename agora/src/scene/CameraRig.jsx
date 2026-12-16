@@ -12,6 +12,7 @@ import * as THREE from 'three'
 import { AREAS_BY_ID, OUTSIDE, OUTSIDE_ID, VIEWS_BY_ID } from '../config/room'
 import { SETTLE_MS } from '../ui/useSettle'
 import { BOUNDS, MAX_DISTANCE, MIN_DISTANCE, framing } from './framing'
+import { revealRoom } from './revealRoom'
 
 const WALL_POLAR = 1.05 // radians from straight up
 const FLOOR_POLAR = 0.5
@@ -48,6 +49,7 @@ function goHome(c, fit, animate) {
 const INSIDE_POLAR = 1.2 // radians from straight up: nearly at eye level
 const INSIDE_SPAN = 1.0 // how far back, as a share of the room's depth (1 = over its far wall)
 const INSIDE_MIN_DISTANCE = 3
+const INSIDE_MARGIN = 0.3
 const INSIDE_MAX_DISTANCE = 10
 const BASE_FOV = 35 // as set on the Canvas (RoomScene)
 const INSIDE_FOV = 60 // a wider lens, so standing in the room still shows the whole part
@@ -57,7 +59,7 @@ function setFov(c, fov) {
   c.camera.updateProjectionMatrix()
 }
 function insideView(surface, room) {
-  if (!surface.box || surface.roomId === OUTSIDE_ID || surface.kind === 'floor') return null
+  if (!surface.box || room.id === OUTSIDE_ID || surface.kind === 'floor') return null
   const x = (surface.box.min[0] + surface.box.max[0]) / 2
   const z = (surface.box.min[2] + surface.box.max[2]) / 2
   const spanX = room.x[1] - room.x[0]
@@ -69,18 +71,35 @@ function insideView(surface, room) {
   } else {
     const dx = (room.x[0] + room.x[1]) / 2 - x
     const dz = (room.z[0] + room.z[1]) / 2 - z
-    if (Math.hypot(dx, dz) < 0.05) return null // right in the middle: no side to look from
-    azimuth = Math.atan2(dx, dz)
+    azimuth = Math.hypot(dx, dz) < 0.05 ? 0 : Math.atan2(dx, dz)
     span = Math.max(spanX, spanZ)
   }
-  const distance = Math.min(INSIDE_MAX_DISTANCE, Math.max(INSIDE_MIN_DISTANCE, (INSIDE_SPAN * span) / Math.sin(INSIDE_POLAR)))
-  return { x, z, azimuth, distance }
+  const wanted = Math.min(INSIDE_MAX_DISTANCE, Math.max(INSIDE_MIN_DISTANCE, (INSIDE_SPAN * span) / Math.sin(INSIDE_POLAR)))
+  const sx = Math.sin(azimuth)
+  const sz = Math.cos(azimuth)
+  const reachX = sx > 0.001 ? (room.x[1] - INSIDE_MARGIN - x) / sx : sx < -0.001 ? (room.x[0] + INSIDE_MARGIN - x) / sx : Infinity
+  const reachZ = sz > 0.001 ? (room.z[1] - INSIDE_MARGIN - z) / sz : sz < -0.001 ? (room.z[0] + INSIDE_MARGIN - z) / sz : Infinity
+  const reach = Math.max(Math.min(reachX, reachZ), 0.5)
+  const distance = Math.min(wanted, reach / Math.sin(INSIDE_POLAR))
+  const closer = surface.kind === 'window' ? Math.min(distance, 4.5) : distance
+  return { x, z, azimuth, distance: closer, y: (surface.box.min[1] + surface.box.max[1]) / 2 }
+}
+
+function outsideView(surface, room) {
+  if (!surface.box || surface.roomId !== OUTSIDE_ID || surface.rotationY != null) return null
+  const x = (surface.box.min[0] + surface.box.max[0]) / 2
+  const y = (surface.box.min[1] + surface.box.max[1]) / 2
+  const z = (surface.box.min[2] + surface.box.max[2]) / 2
+  const dx = x - (room.x[0] + room.x[1]) / 2
+  const dz = z - (room.z[0] + room.z[1]) / 2
+  if (Math.hypot(dx, dz) < 1) return null
+  return { x, y, z, azimuth: Math.atan2(dx, dz) }
 }
 
 // view: { id, n } (n: pressed again, so the same view glides back too) or null
 export function CameraRig({ surfaces, selectedId, view, snap = false, settleKey = null, settling = false }) {
   const controls = useRef()
-  const aim = view ? `view:${view.id}:${view.n}` : selectedId
+  const aim = view ? `view:${view.id}:${view.n}` : snap ? `reveal:${selectedId}` : selectedId
   const previousAim = useRef(aim)
   const { size, gl } = useThree()
   const fit = Math.max(1, WIDE_ASPECT / (size.width / size.height))
@@ -117,15 +136,30 @@ export function CameraRig({ surfaces, selectedId, view, snap = false, settleKey 
       return
     }
 
-    const room = AREAS_BY_ID[surface.roomId]
+    const room = AREAS_BY_ID[snap ? revealRoom(surface) : surface.roomId]
     // `snap` is only on during the reveal (RoomScene): see insideView.
     const inside = snap ? insideView(surface, room) : null
     if (inside) {
       setFov(c, INSIDE_FOV)
-      c.moveTo(inside.x, room.eyeY, inside.z, animate)
+      c.moveTo(inside.x, surface.kind === 'wall' ? room.eyeY : inside.y, inside.z, animate)
       dollyTo(c, inside.distance, animate)
       const turn = THREE.MathUtils.euclideanModulo(inside.azimuth - c.azimuthAngle + Math.PI, Math.PI * 2) - Math.PI
       c.rotateTo(c.azimuthAngle + turn, INSIDE_POLAR, animate)
+      return
+    }
+    if (snap && surface.kind === 'floor' && surface.box && surface.roomId !== OUTSIDE_ID) {
+      const size = Math.max(surface.box.max[0] - surface.box.min[0], surface.box.max[2] - surface.box.min[2])
+      c.moveTo((surface.box.min[0] + surface.box.max[0]) / 2, surface.box.min[1], (surface.box.min[2] + surface.box.max[2]) / 2, animate)
+      dollyTo(c, Math.min(roomDistance(room), Math.max(4.5, size * 1.7)) * fit, animate)
+      c.rotatePolarTo(0.4, animate)
+      return
+    }
+    const outsideTurn = snap ? outsideView(surface, room) : null
+    if (outsideTurn) {
+      c.moveTo(outsideTurn.x, outsideTurn.y, outsideTurn.z, animate)
+      dollyTo(c, roomDistance(room) * fit * 0.7, animate)
+      const turn = THREE.MathUtils.euclideanModulo(outsideTurn.azimuth - c.azimuthAngle + Math.PI, Math.PI * 2) - Math.PI
+      c.rotateTo(c.azimuthAngle + turn, surface.kind === 'floor' ? FLOOR_POLAR : INSIDE_POLAR, animate)
       return
     }
     c.moveTo((room.x[0] + room.x[1]) / 2, room.eyeY, (room.z[0] + room.z[1]) / 2, animate)
