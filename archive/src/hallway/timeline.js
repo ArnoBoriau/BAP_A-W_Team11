@@ -11,7 +11,7 @@ const walk = (t, cam, at, fov) => {
   const dy = cam[1] - at[1]
   const dz = cam[2] - at[2]
   const length = Math.hypot(dx, dy, dz)
-  return [t, Math.atan2(dx, dz), Math.acos(dy / length), length / REF, at, 0, fov, 'spline']
+  return [t, Math.atan2(dx, dz), Math.acos(dy / length), length / REF, at, 0, fov, 'spline', 1]
 }
 
 const KEYS = [
@@ -20,8 +20,8 @@ const KEYS = [
   [4, 0.35, 1.3, 0.95, [0.8, 2.5, -1.5], 0, 36, 'spline'],
   [6.6, 0.75, 1.25, 0.85, [0.6, 2.4, -0.8], 0, 38, 'spline'],
   [9, 0.55, 1.3, 0.7, [0.8, 2.3, 0.5], 0, 40, 'spline'],
-  [11, 0.3, 1.4, 0.45, [-0.5, 3, 4], 0, 40, 'spline'],
-  [12.4, 0.05, 1.5, 0.2, [-1.5, 3.6, 6], -0.04, 40, 'spline'],
+  [11, 0.3, 1.4, 0.45, [-0.5, 3, 4], 0, 40, 'spline', 0.5],
+  [12.4, 0.05, 1.5, 0.2, [-1.5, 3.6, 6], -0.04, 40, 'spline', 1],
   walk(13.8, [-2.5, 5.5, 10.2], [-2.5, 4.6, 6.5], 46),
   walk(14.8, [-2.5, 5.45, 8.4], [-2.5, 4, 4.5], 46),
   walk(15.6, [-2.5, 5.4, 6.4], [-2.5, 3.9, 2.6], 48),
@@ -36,7 +36,13 @@ const KEYS = [
   [25.4, 0.4, 0.55, 1.25, [0.79, 0, -1.52], 0, 35, 'smooth'],
   [28.2, 1, 0.85, 1.15, HERO, 0, 35, 'smooth'],
   [30.5, -0.35, 1.4, 1.25, HERO, 0, 35, 'smooth'],
-].map(([t, az, pol, dist, at, roll, fov, ease]) => ({ t, az, pol, dist, at, roll, fov, ease }))
+].map(([t, az, pol, dist, at, roll, fov, ease, inside = 0]) => ({ t, az, pol, dist, at, roll, fov, ease, inside }))
+
+// `inside` (0 to 1, the last number of a key; walk() keys are 1): how much of the
+// camera's way is inside the house. The camera stands further back on a narrow
+// screen to fit the whole house, but inside it must keep its real distance, or on
+// a phone it ends up above the house.
+export const INSIDE_SCALE = REF // metres of camera distance per unit of `dist`, inside
 
 export const END = KEYS[KEYS.length - 1].t
 const FOCUS = [
@@ -59,13 +65,13 @@ export const TITLE_SHOWN = [[0, 1.4], [30.6, 99]]
 export const SLIDE_SECONDS = 2.2
 export const BACKDROP_SHIFT = 0.08
 
-const pose = { az: 0, pol: 0, dist: 0, at: [0, 0, 0], roll: 0, fov: 35 }
+const pose = { az: 0, pol: 0, dist: 0, at: [0, 0, 0], roll: 0, fov: 35, inside: 0 }
 const mix = (a, b, f) => a + (b - a) * f
 
 const cardinal = (p0, p1, p2, p3, f) =>
   0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f)
 
-const SCALARS = ['az', 'pol', 'dist', 'roll', 'fov']
+const SCALARS = ['az', 'pol', 'dist', 'roll', 'fov', 'inside']
 
 export function poseAt(time) {
   const t = Math.min(Math.max(time, 0), END)

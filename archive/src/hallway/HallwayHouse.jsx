@@ -12,7 +12,7 @@ import { Reflections } from '../scene/HouseScene'
 import { Opened } from '../scene/Opened'
 import { Ring } from './Ring'
 import { pulse } from './pulse'
-import { BACKDROP_SHIFT, CUT_SPREAD, DOORS, END, SLIDE_SECONDS, TITLE_SHOWN, focusAt, orbitAt, poseAt, smoothstep } from './timeline'
+import { BACKDROP_SHIFT, CUT_SPREAD, DOORS, END, SLIDE_SECONDS, TITLE_SHOWN, INSIDE_SCALE, focusAt, orbitAt, poseAt, smoothstep } from './timeline'
 
 const SPAN = Math.max(FOOTPRINT.width, FOOTPRINT.depth)
 const SHADOW_REACH = SPAN / 2 + 4
@@ -180,7 +180,8 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
         r.from = { position: camera.position.clone(), look: r.look.clone(), fov: camera.fov }
       }
       const view = p.still ? poseAt(5) : r.phase === 'play' && !p.auto ? orbitAt(r.clock) : poseAt(T)
-      const distance = view.dist * DISTANCE * fit
+      const inside = Math.min(1, Math.max(0, view.inside))
+      const distance = view.dist * (DISTANCE * fit * (1 - inside) + INSIDE_SCALE * inside)
       const [tx, ty, tz] = view.at
       const position = new THREE.Vector3(
         tx + distance * Math.sin(view.pol) * Math.sin(view.az),
@@ -189,6 +190,8 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
       )
       const look = new THREE.Vector3(tx, ty, tz)
       let fov = view.fov
+      // on a tall screen the same lens sees little sideways: open it up inside the house
+      if (tall && inside) fov += (Math.min(86, fov * 1.55) - fov) * inside * Math.min(1, (1 - aspect) / 0.4 + 0.4)
       let roll = view.roll
       if (r.from) {
         const k = THREE.MathUtils.smootherstep(r.glide / GLIDE, 0, 1)
