@@ -18,13 +18,6 @@ first, with an empty plot at the end for the next one. Walk along it with scroll
 ← →. While the event is on, it checks for new houses every 15 seconds: a new one rises out of the
 ground, and one that's still being built changes as you watch.
 
-**Visit a house.** Click one to open it. You can turn it around, go through it floor by floor, or
-press **Walk through the house** to take a tour through every room. Next to it you see when it was
-built, how many materials it got, whether it was finished, and its **History**: every material
-placed, first to last. Pick one and the camera goes and stands in front of that wall, floor or
-piece of furniture, with the house exactly as it was at that moment, and you see who chose it and
-who placed it ("Hall A chose, Hall B placed", or the computer when it filled in). Each house has its own link (`#/7`) to keep or share.
-
 **Leave it on a big screen.** Left alone for 20 seconds, the street starts showing itself, like a
 video of a house for sale: the camera comes up the path, in through the front door, through every
 room and out onto the balcony, naming each room as it goes (about 70 seconds per house). Between
@@ -94,8 +87,6 @@ from the houses that are already saved.**
 | `src/street/Street.jsx` | the street, and the timings of the tour at the top |
 | `src/street/walkthrough.js` | the route the camera takes through a house |
 | `src/street/Between.jsx` | the particle change from one house to the next |
-| `src/ui/Visit.jsx` | a house's own page, with its history |
-| `src/scene/spots.js` | where the camera stands for each part of the house |
 | `src/data/` | loading the houses and materials from Supabase (or the made-up ones) |
 | `src/house/` | the copy from agora (see [its particles](src/house/particles/README.md) and [data](src/house/data/README.md)) |
 

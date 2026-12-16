@@ -10,9 +10,14 @@ import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { FOOTPRINT, SURFACES, SURFACES_BY_ID } from '../config/room'
 import { Room } from './Room'
+import { RevealAnchor } from './RevealAnchor'
+import { Readout } from './Readout'
+import { reveal } from './reveal'
+import { revealRoom } from './revealRoom'
 import { CameraRig } from './CameraRig'
 import { HandControls } from './HandControls'
 import { ShadowsOnDemand } from './shadows'
+import { ParticleRing } from './ParticleRing'
 import { PIXEL_RATIO } from '../pixelRatio'
 
 // The A@W black box: the house is a model standing in a dark room.
@@ -32,7 +37,7 @@ const IDLE_MS = 500 // behind the waiting screen: a frame now and then keeps the
 // active: false = not shown at all (the giver's turn): no frames. idle: hidden
 // behind the waiting screen: a frame every IDLE_MS, so the model, textures and
 // shaders are ready when it opens, without the cost of 60 frames a second.
-export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, hint = false, active = true, idle = false, sidePanel = true }) {
+export function RoomScene({ config, glazing, selectedId, focusId, view = null, onSelect, canSelect, hint = false, active = true, idle = false, sidePanel = true, anchors = [], snap = false, transparent = false, settleKey = null, settling = false }) {
   return (
     <Canvas
       frameloop={!active ? 'never' : idle ? 'demand' : 'always'}
@@ -49,11 +54,12 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
     >
       <ShadowsOnDemand />
       {active && idle && <Idle />}
-      <color attach="background" args={[BACKGROUND]} />
+      {!transparent && <color attach="background" args={[BACKGROUND]} />}
       <fog attach="fog" args={[BACKGROUND, 40, 70]} />
 
       <Lighting />
-      <Plinth />
+      <Ground />
+      <ParticleRing />
 
       {/* The model loads from public/models: the stage shows until it's there. */}
       <Suspense fallback={null}>
@@ -61,19 +67,58 @@ export function RoomScene({ config, glazing, selectedId, focusId, view = null, o
           surfaces={SURFACES}
           config={config}
           glazing={glazing}
-          selectedId={selectedId}
+          selectedId={snap && SURFACES_BY_ID[selectedId]?.kind === 'window' ? null : selectedId}
           onSelect={onSelect}
           canSelect={canSelect}
           hint={hint}
-          focusRoomId={view?.id ?? SURFACES_BY_ID[focusId]?.roomId}
+          focusRoomId={view?.id ?? (snap ? revealRoom(SURFACES_BY_ID[focusId]) : SURFACES_BY_ID[focusId]?.roomId)}
         />
       </Suspense>
 
-      <CameraRig surfaces={SURFACES} selectedId={focusId} view={view} />
-      <HandControls onSelect={onSelect} />
+      <RevealWalls id={snap ? focusId : null} />
+      <CameraRig surfaces={SURFACES} selectedId={focusId} view={view} snap={snap} settleKey={settleKey} settling={settling} />
+      {anchors.map((anchor) => (
+        <RevealAnchor key={anchor.name} surfaceId={anchor.surfaceId} name={anchor.name} />
+      ))}
+      <Readout />
+      {!settling && <HandControls onSelect={onSelect} />}
       {sidePanel && <PanelOffset />}
     </Canvas>
   )
+}
+
+function RevealWalls({ id }) {
+  useEffect(() => {
+    reveal.id = id
+    const target = SURFACES_BY_ID[id]
+    const box = target?.box
+    reveal.keep = new Set(id ? [id] : [])
+    reveal.hang = target?.kind === 'window'
+    if (box && target.kind === 'window') {
+      for (const s of SURFACES) {
+        if (s.kind !== 'wall' || !s.box || s.level !== target.level) continue
+        const inside = [0, 1, 2].every((k) => (box.min[k] + box.max[k]) / 2 >= s.box.min[k] - 0.15 && (box.min[k] + box.max[k]) / 2 <= s.box.max[k] + 0.15)
+        if (inside) reveal.keep.add(s.id)
+      }
+    }
+    if (box) reveal.point.set((box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, (box.min[2] + box.max[2]) / 2)
+    reveal.points = []
+    if (box && target.kind === 'window') {
+      const mid = reveal.point
+      reveal.points = [
+        new THREE.Vector3(box.min[0], mid.y, box.min[2]),
+        new THREE.Vector3(box.max[0], mid.y, box.max[2]),
+        new THREE.Vector3(mid.x, box.min[1], mid.z),
+        new THREE.Vector3(mid.x, box.max[1], mid.z),
+      ]
+    }
+    return () => {
+      reveal.id = null
+      reveal.keep = new Set()
+      reveal.hang = false
+    }
+  }, [id])
+  return null
 }
 
 // Idle (frameloop 'demand'): ask for a frame now and then.
@@ -129,15 +174,14 @@ function Lighting() {
   )
 }
 
-// A raised base under the house, like a physical architecture model: a dark
-// plinth, one step up from the black box. The house stands on its top (y = 0).
-function Plinth() {
-  const margin = 1.4
-  const height = 0.35
+// No base under the house: it stands straight on the particle platform
+// (ParticleRing.jsx; Figma "Hallway" 1003:69311). Only its shadow is caught,
+// so it doesn't float: an invisible floor that shows nothing but the shadow.
+function Ground() {
   return (
-    <mesh position={[FOOTPRINT.centre[0], -height / 2, FOOTPRINT.centre[1]]} receiveShadow>
-      <boxGeometry args={[FOOTPRINT.width + margin, height, FOOTPRINT.depth + margin]} />
-      <meshStandardMaterial color="#1d1d1b" roughness={0.9} />
+    <mesh position={[FOOTPRINT.centre[0], -0.01, FOOTPRINT.centre[1]]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[FOOTPRINT.width + 6, FOOTPRINT.depth + 6]} />
+      <shadowMaterial transparent opacity={0.32} />
     </mesh>
   )
 }

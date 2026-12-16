@@ -40,9 +40,6 @@ export const newSeed = () => Math.floor(Math.random() * 2 ** 32)
 // this id (see state/saveHouse.js).
 export const newHouseId = () => crypto.randomUUID()
 
-// What the screens call each side: the players stand in two halls.
-export const hallName = (player) => `Hall ${player}`
-
 // "a material" / "3 materials", for the copy that depends on PICKS.
 export const materialsWord = (n) => (n === 1 ? 'a material' : `${n} materials`)
 
@@ -100,9 +97,13 @@ const glassFromElsewhere = ({ glazing }, surface) =>
 
 // Can this material go on this surface? Any material on any surface (glass
 // on the floor, concrete on a chair: odd placements are part of the game).
-// The one exception isn't about the material: a wall opening that already
-// holds another room's glass has no room for a second pane.
+// Two exceptions, neither about the material:
+//   - a surface that's already filled in is final: nothing ever goes on top
+//     of a placed material (no covering it, no swapping it).
+//   - a wall opening that already holds another room's glass has no room for
+//     a second pane.
 export function fits(game, material, surface) {
+  if (shownMaterialId(game, surface.id)) return false
   return !(material.through && glassFromElsewhere(game, surface))
 }
 
@@ -258,7 +259,10 @@ export function reducer(game, action) {
     case 'reset':
       return {
         ...initialGame,
-        version: game.version + 1,
+        // a new house after a finished one: whoever gives next stays as it was
+        giver: action.keepRoles ? game.giver : initialGame.giver,
+        // the windows reset together: the same version, so neither one's next move is ignored
+        version: Math.max(game.version + 1, action.version ?? 0),
         seed: action.seed ?? newSeed(),
         houseId: action.houseId ?? newHouseId(),
       }

@@ -15,7 +15,7 @@ import { useGame } from '../state/store'
 import { MaterialLaser } from './MaterialLaser'
 
 export function Notices({ placing }) {
-  const { game, notice, role } = useGame(useShallow((s) => ({ game: s.game, notice: s.notice, role: s.role })))
+  const { game, notice, role, intro } = useGame(useShallow((s) => ({ game: s.game, notice: s.notice, role: s.role, intro: s.intro })))
   const sent = role === 'giver' && game.phase === 'place'
   const arriving = useMoment(placing, game.sentAt, LASER.in.total)
   const leaving = useMoment(sent, game.sentAt, LASER.out.total)
@@ -28,7 +28,7 @@ export function Notices({ placing }) {
   else return null
 
   return (
-    <div className="notice" role="status" key={title}>
+    <div className={`notice${intro ? ' notice--intro' : ''}`} role="status" key={title}>
       <strong>{title}</strong>
     </div>
   )

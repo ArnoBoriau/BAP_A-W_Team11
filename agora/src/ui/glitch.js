@@ -1,16 +1,33 @@
 // Glitches over the laser animation (MaterialLaser.jsx): torn strips in cyan
 // and red that jump, split and drop out, in short bursts. Between bursts only the
-// two streaks of the design are left (Figma 733:18128, 733:18129), twitching.
+// two streaks of the design are left, twitching: the "Effects" layer every
+// screen of the design has (Line 2, Line 3), which ui/GlitchLines.jsx draws
+// on every screen, so here only the bursts are left.
 
 import { PIXEL_RATIO } from '../pixelRatio'
 
 const CYAN = 'rgba(0, 229, 255, '
 const RED = 'rgba(255, 26, 51, '
-// [x, y] in the design (1920 × 1080), where its streaks are
-const STREAKS = [
-  { x: 800, y: 300, width: 760, color: CYAN },
-  { x: 1390, y: 775, width: 420, color: RED },
-]
+// Where the two streaks are: the design puts them somewhere else on every
+// screen (Line 2, cyan, 760 × 6; Line 3, red, 420 × 10), as the top left of
+// each in the design (1920 × 1080).
+export const PLACES = {
+  lobby: [[437, 118], [1247, 810]], // waiting, the meeting (1003:63513, 64519, 64617)
+  step0: [[350, 647], [520, 146]], // the hand steps: Move your hand (63579)…
+  step1: [[367, 244], [1247, 810]], // 63798
+  step2: [[380, 286], [1300, 778]], // 63973
+  step3: [[350, 647], [1295, 900]], // 64148
+  step4: [[350, 647], [520, 146]], // 64323
+  switch: [[324, 238], [1381, 833]], // the cards between turns, material sent (66203, 67993, 69280)
+  game: [[420, 297], [1180, 770]], // the picker, the house, material received…
+}
+const streaksOf = (place) => {
+  const [[ax, ay], [bx, by]] = PLACES[place] ?? PLACES.game
+  return [
+    { x: ax + 380, y: ay + 3, width: 760, color: CYAN },
+    { x: bx + 210, y: by + 5, width: 420, color: RED },
+  ]
+}
 const CALM_STEP = 0.13 // seconds a frame of the glitch stays: it jumps, it never glides
 const BURST_STEP = 0.08
 const EXTRA = 3 // streaks more at the height of a burst
@@ -27,7 +44,9 @@ export function glitchPower(bursts, t) {
   return burst ? 1 - ((t - burst[0]) / burst[1]) * 0.6 : 0
 }
 
-export function drawGlitch(canvas, t, power) {
+// streaks: false leaves the two home streaks to whoever else draws them; only the bursts' extras are drawn
+export function drawGlitch(canvas, t, power, { streaks = true, place = 'game' } = {}) {
+  const STREAKS = streaksOf(place)
   const w = Math.round(canvas.clientWidth * PIXEL_RATIO)
   const h = Math.round(canvas.clientHeight * PIXEL_RATIO)
   if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
@@ -35,15 +54,21 @@ export function drawGlitch(canvas, t, power) {
   ctx.clearRect(0, 0, w, h)
   if (!w || !h) return
   ctx.globalCompositeOperation = 'lighter' // where cyan and red overlap: white
+  // on the design's 1920 × 1080 frame, in the middle of a screen of any shape
+  const u = Math.min(w / 1920, h / 1080)
+  ctx.save()
+  ctx.translate((w - 1920 * u) / 2, (h - 1080 * u) / 2)
 
   const step = Math.floor(t / (power ? BURST_STEP : CALM_STEP))
   const extra = Math.round(power * EXTRA)
   for (let c = 0; c < STREAKS.length + extra; c++) {
     const r = (salt) => chance(step, c, salt)
+    if (!streaks && c < STREAKS.length) continue
     if (r(0) < (power ? 0.15 : 0.35)) continue // dropped out
     const home = STREAKS[c] ?? { x: r(1) * 1920, y: r(2) * 1080, width: 120 + r(3) * 380, color: r(4) < 0.6 ? CYAN : RED }
-    tear(ctx, w / 1920, h / 1080, home, power, (salt) => r(10 + salt))
+    tear(ctx, u, u, home, power, (salt) => r(10 + salt))
   }
+  ctx.restore()
   ctx.globalCompositeOperation = 'source-over'
 }
 

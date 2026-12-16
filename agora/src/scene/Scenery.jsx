@@ -14,6 +14,7 @@ import { LEVELS, SCENERY, focusLevelOf, visibleIn } from '../config/room'
 import { CUT_HEIGHT } from './Surface'
 import { BLOCK, raycastIf } from './pointer'
 import { createPlasterMaterial } from './plasterMaterial'
+import { reveal } from './reveal'
 import { MOVED, markMoving } from './shadows'
 
 // One look for all scenery, shared (lives as long as the page).
@@ -33,11 +34,24 @@ export function Scenery({ geometries, focusRoomId }) {
     const visible = visibleIn(level, focusRoomId)
     return (
       <group key={level} visible={visible}>
-        <SceneryParts geometries={parts} solid={visible} />
+        <Clear>
+          <SceneryParts geometries={parts} solid={visible} />
+        </Clear>
         {tops.length > 0 && <WallTops geometries={tops} down={level === focusLevelOf(focusRoomId)} solid={visible} />}
       </group>
     )
   })
+}
+
+function Clear({ children }) {
+  const ref = useRef()
+  useFrame(() => {
+    const g = ref.current
+    if (!g || g.visible === !reveal.id) return
+    g.visible = !reveal.id
+    markMoving()
+  })
+  return <group ref={ref}>{children}</group>
 }
 
 // A storey's wall tops: at the top of the walls, or down where the folded

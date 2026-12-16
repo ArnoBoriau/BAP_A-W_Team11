@@ -6,6 +6,7 @@
 import { isFinished } from './game'
 
 export function saveHouse(game) {
+  if (new URLSearchParams(location.search).has('preview')) return // a test house isn't kept
   if (!game.moves.length || game.phase !== 'material') return // nothing new placed
   const { houseId: id, version, moves } = game
   fetch('/api/house', {

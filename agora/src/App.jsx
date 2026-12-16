@@ -7,7 +7,8 @@
 //   /                   → launcher to open them
 //
 // The flow, per hall (as in the designer's wireframes):
-//   waiting for the other hall → "Hall B has joined!" + how a round works
+//   the pulse, to draw people in → the meeting: both cameras, the other hall
+//   or the computer → the gesture intro (how to use your hands) → the game
 //   giver:  choose 3 materials → send → "on their way" → see what the other
 //           hall changed → "Now you place what they send"
 //   placer: the house, waiting for materials → "materials have arrived" →
@@ -17,10 +18,11 @@
 // Nobody in the other hall: the computer plays it (state/GameState.jsx).
 
 import { useEffect, useState } from 'react'
-import { PLAYERS, applyPlacement, fits, hallName, isFinished } from './state/game'
+import { PLAYERS, applyPlacement, fits, isFinished } from './state/game'
 import { MATERIALS_BY_ID } from './config/materials'
-import { SURFACES_BY_ID, viewOf } from './config/room'
+import { OUTSIDE_ID, SURFACES_BY_ID, viewOf } from './config/room'
 import { GameSync } from './state/GameState'
+import { PREVIEW, startPreview } from './state/previewFinished'
 import { setPlayer, useGame } from './state/store'
 import { useShallow } from 'zustand/react/shallow'
 import { RoomScene } from './scene/RoomScene'
@@ -33,11 +35,18 @@ import { WaitingScreen } from './ui/WaitingScreen'
 import { ParticlesScreen } from './ui/ParticlesScreen'
 import { DevScreen } from './ui/DevScreen'
 import { Interlude } from './ui/Interlude'
+import { Callout } from './ui/Callout'
+import { HudEffects } from './ui/HudEffects'
+import { useArrivalHold } from './ui/useArrivalHold'
+import { useSettle } from './ui/useSettle'
+import { hudTargets } from './ui/hudTargets'
 import { useInterlude } from './ui/useInterlude'
 import { Notices } from './ui/Notices'
 import { HandInput } from './hands/HandInput'
 import { LoadingScreen } from './ui/LoadingScreen'
 import { HandIntro } from './ui/HandIntro'
+import { ParticleLayer } from './ui/ParticleLayer'
+import { GlitchLines } from './ui/GlitchLines'
 import { PerfMeter } from './ui/PerfMeter'
 import { HandReminder } from './ui/HandReminder'
 
@@ -51,6 +60,7 @@ const PERF = params.has('perf') // the readout of ui/PerfMeter.jsx
 
 // The store knows which player this window is before anything renders.
 if (PLAYERS.includes(player)) setPlayer(player)
+if (PLAYERS.includes(player) && PREVIEW === 'finished') startPreview() // a test: see the end of a game (state/previewFinished.js)
 
 export default function App() {
   if (screen === 'particles') return <ParticlesScreen side={side} />
@@ -66,16 +76,29 @@ export default function App() {
 }
 
 function PlayerScreen({ player }) {
-  const { game, role, playing, toggleFake, preview } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, toggleFake: s.toggleFake, preview: s.preview })))
+  const { game, role, playing, transition, toggleFake, preview, together, meeting, intro, introStep } = useGame(useShallow((s) => ({ game: s.game, role: s.role, playing: s.playing, transition: s.transition, toggleFake: s.toggleFake, preview: s.preview, together: s.together, meeting: s.meeting, intro: s.intro, introStep: s.introStep })))
   const finished = isFinished(game)
   const step = useInterlude(game, player) // 'reveal' | 'switch' | null, after each placement
-  const placing = !finished && role === 'placer' && game.phase === 'place'
+  // A material that comes in while the reveal or the card is on waits for them
+  // to end: it's "on its way" (a moment) and received only then.
+  const arrived = !finished && role === 'placer' && game.phase === 'place' && !step
   // Once the house is finished, both see it. While revealing what the other
   // hall did with your materials, you see the room too.
-  const giving = !finished && role === 'giver' && step !== 'reveal'
+  const sentHold = step === 'sent' // the other hall was quick: "on its way" stays up a moment (useInterlude.js)
+  // (The last move finishes the house: "on its way" still stays its moment, then the reveal, then the house: in that order.)
+  const giving = (!finished || sentHold) && (role === 'giver' || sentHold) && step !== 'reveal'
   // Designing next, but the other hall is still choosing: say so, from the
   // reveal on (not only once it's over).
-  const awaiting = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch'
+  const waitingFor = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch' && !sentHold
+  const held = useArrivalHold((waitingFor && step !== 'reveal') || arrived, arrived, game.round)
+  const placing = arrived && !held
+  const shown = sentHold ? null : step
+  const awaiting = waitingFor || held
+  // Where the two glitch lines are: the design puts them elsewhere on each screen.
+  // None on the screens where the 3D house is shown.
+  const glitchPlace = !together || meeting ? 'lobby' : intro ? `step${introStep}` : shown === 'switch' || sentHold ? 'switch' : null
+  const settleKey = awaiting && !step ? game.round : null
+  const settling = useSettle(settleKey)
 
   // What the placer is trying: one of the materials they got, and a place for
   // it. Local until they apply it, and only for this turn (tied to the round,
@@ -122,19 +145,28 @@ function PlayerScreen({ player }) {
 
   // Where the camera looks: the picked surface; else where the last material
   // went; at the start and once finished: the whole house.
-  const focusId = finished ? null : (selectedId ?? game.lastMove?.surfaceId ?? null)
+  const focusId = finished ? null : step === 'reveal' ? game.lastMove.surfaceId : selectedId
 
   // A floor (or the outside) the player chose with the floor buttons: goes
   // before the focus until the next turn (picking a part keeps it, so you
   // stay where you were looking).
   // n counts the presses, so pressing the same view again glides back to it.
   const [look, setLook] = useState({ round: 0, id: null, n: 0 })
-  const view = look.round === game.round && look.id ? { id: look.id, n: look.n } : null
+  const view = step !== 'reveal' && look.round === game.round && look.id ? { id: look.id, n: look.n } : null
   const currentView = view?.id ?? viewOf(SURFACES_BY_ID[focusId]?.roomId)
   const chooseView = (id) => setLook((l) => ({ round: game.round, id, n: l.n + 1 }))
 
+  const targets = hudTargets(game)
+  const hints = !step && !giving && !finished && !selectedId && currentView === OUTSIDE_ID
+  const anchors = [
+    step === 'reveal' && { surfaceId: game.lastMove.surfaceId, name: 'reveal' },
+    hints && targets.facade && { surfaceId: targets.facade.id, name: 'facade' },
+    hints && targets.upstairs && { surfaceId: targets.upstairs.id, name: 'upstairs' },
+    hints && targets.visited && { surfaceId: targets.visited.id, name: 'visited' },
+  ].filter(Boolean)
+
   useEffect(() => {
-    document.title = hallName(player)
+    document.title = `Player ${player}`
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea')) return
       const key = e.key.toLowerCase()
@@ -156,14 +188,15 @@ function PlayerScreen({ player }) {
   // (not select a part: that waits for the panel). The room stays mounted
   // (paused) while giving, so swapping roles doesn't rebuild the scene; the
   // giver just never sees it.
-  const live = playing && !step
-  const lookable = playing && step !== 'switch'
+  const live = playing && !shown
+  const lookable = playing && shown !== 'switch'
   return (
     <main className="app">
       <div className="viewport" inert={!lookable || giving} hidden={giving}>
+        {(!shown || shown === 'reveal') && <HudEffects bare={!!shown} />}
         <RoomScene
           active={!giving}
-          idle={!playing}
+          idle={!playing && transition !== 'out'} // the intro's particles go to the house: draw it fully
           config={house.config}
           glazing={house.glazing}
           selectedId={step === 'reveal' ? game.lastMove.surfaceId : selectedId}
@@ -172,26 +205,36 @@ function PlayerScreen({ player }) {
           onSelect={placing && live ? selection.chooseSurface : undefined}
           canSelect={canSelect}
           hint={hint}
+          snap={step === 'reveal'}
+          transparent={!shown || shown === 'reveal'}
+          settleKey={settleKey}
+          settling={settling}
+          anchors={anchors}
         />
       </div>
-      {!step && (
+      {!shown && (
         <div className="contents" inert={!live}>
           {giving ? (
-            <GiveScreen />
+            <GiveScreen sent={sentHold} />
           ) : (
             <>
+              {hints && targets.facade && <Callout label="Facade empty" name="facade" run={370} drop={100} scale={1.1} />}
+              {hints && targets.upstairs && <Callout label="Look upstairs" name="upstairs" run={87} drop={148} up scale={1.1} />}
+              {hints && targets.visited && <Callout name="visited" run={116} drop={46} up right stat={{ caption: 'Open facades', value: String(targets.openFacades) }} scale={1.3} />}
               <PlacePanel selection={selection} />
-              <FloorButtons current={currentView} onChange={chooseView} />
+              {!finished && <FloorButtons current={currentView} onChange={chooseView} />}
             </>
           )}
         </div>
       )}
-      <Interlude step={step} />
-      {awaiting && <WaitingBar reveal={step === 'reveal'} />}
+      <Interlude step={shown} />
+      {awaiting && step !== 'reveal' && <WaitingBar arriving={held} />}
       <Notices placing={placing} />
       <WaitingScreen />
       <HandReminder active={live} />
       <HandIntro />
+      <ParticleLayer />
+      {glitchPlace && <GlitchLines place={glitchPlace} />}
       <PresenceTile />
       <HandInput />
       <LoadingScreen />
