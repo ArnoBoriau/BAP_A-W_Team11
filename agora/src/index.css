@@ -2512,6 +2512,7 @@ kbd {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  z-index: 90; /* over the gesture intro and the waiting screen (drawn after it), under the hand */
   display: flex;
   flex-direction: column;
   align-items: center;

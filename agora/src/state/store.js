@@ -46,7 +46,7 @@ const facts = {
   // When it starts to go down again (a finished house, before the next one): Infinity = not.
   houseOut: Infinity,
   // What settle() saw last time, to tell joining from a handover.
-  last: { people: false, together: false, replaced: false },
+  last: { people: false, together: false, replaced: false, here: false },
   // How far "we see you, hold on" is (0…1), written every frame by the
   // PresenceTile and read by the WaitingScreen. Mutated in place, never set:
   // nothing re-renders for it.
@@ -91,18 +91,21 @@ export function settle(state) {
       s = { ...s, computer: false, notice: 'joined' } // a real person stepped up in the other hall
     } else if (!s.computer && !d.replaced && s.last.people && !d.people && d.here) {
       // They walked away mid-game: still together, so no brief.
-      s = { ...s, computer: true, notice: 'left', last: { people: d.people, together: true, replaced: d.replaced } }
+      s = { ...s, computer: true, notice: 'left', last: { ...s.last, people: d.people, together: true, replaced: d.replaced } }
     } else if (s.last.people !== d.people || s.last.together !== d.together || s.last.replaced !== d.replaced) {
       // Joining (not a handover): show who joined and how a round works.
       let brief = s.brief
       if (d.together && !s.last.together) brief = s.computer ? 'computer' : s.last.replaced ? 'arrived' : 'person'
       if (!d.together) brief = null
-      s = { ...s, brief, last: { people: d.people, together: d.together, replaced: d.replaced } }
+      // Someone stepped up in the other hall while this player was already
+      // waiting (not the one who just arrived): tell them with a popup too.
+      const notice = brief === 'person' && s.last.here ? 'joined' : s.notice
+      s = { ...s, brief, notice, last: { ...s.last, people: d.people, together: d.together, replaced: d.replaced } }
     } else {
-      return { ...s, ...d }
+      return { ...s, ...d, last: { ...s.last, here: d.here } }
     }
   }
-  return { ...s, ...derive(s) }
+  return { ...s, ...derive(s), last: { ...s.last, here: derive(s).here } }
 }
 
 // Things GameState.jsx plugs in: sending to the other window and particles screens.
