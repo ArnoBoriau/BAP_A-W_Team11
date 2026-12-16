@@ -100,7 +100,7 @@ export function MaterialInfo({ material, onClose }) {
   const rows = [
     ['Finish', finishOf(material)],
     ['Pattern', `${material.tileSize} m`],
-    ['Section', categories.join(' / ')],
+    ['Category', categories.join(' • ')],
   ]
 
   return (

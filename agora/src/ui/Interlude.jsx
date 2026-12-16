@@ -68,9 +68,9 @@ export function Interlude({ step }) {
       <div className="interlude interlude--reveal" role="status">
         <Logo />
         <h2 className="reveal__title">
-          This is what the other hall changed
+          This is where the other hall placed
           <br />
-          with your material
+          your material
         </h2>
         {Object.entries(NUMBERS).map(([side, lines]) => (
           <p key={side} className={`reveal__numbers reveal__numbers--${side}`} aria-hidden="true">
@@ -105,7 +105,7 @@ function Switch({ next, leaving = false }) {
         <span className="meeting__bar" aria-hidden="true">
           <i data-running="true" />
         </span>
-        <p>Changing interfaces</p>
+        <p>Switching turns</p>
       </div>
     </div>
   )

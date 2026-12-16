@@ -18,7 +18,7 @@
 // Nobody in the other hall: the computer plays it (state/GameState.jsx).
 
 import { useEffect, useState } from 'react'
-import { PLAYERS, applyPlacement, fits, hallName, isFinished } from './state/game'
+import { PLAYERS, applyPlacement, fits, isFinished } from './state/game'
 import { MATERIALS_BY_ID } from './config/materials'
 import { OUTSIDE_ID, SURFACES_BY_ID, viewOf } from './config/room'
 import { GameSync } from './state/GameState'
@@ -167,7 +167,7 @@ function PlayerScreen({ player }) {
   ].filter(Boolean)
 
   useEffect(() => {
-    document.title = hallName(player)
+    document.title = `Player ${player}`
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea')) return
       const key = e.key.toLowerCase()

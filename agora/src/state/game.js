@@ -40,9 +40,6 @@ export const newSeed = () => Math.floor(Math.random() * 2 ** 32)
 // this id (see state/saveHouse.js).
 export const newHouseId = () => crypto.randomUUID()
 
-// What the screens call each side: the players stand in two halls.
-export const hallName = (player) => `Hall ${player}`
-
 // "a material" / "3 materials", for the copy that depends on PICKS.
 export const materialsWord = (n) => (n === 1 ? 'a material' : `${n} materials`)
 

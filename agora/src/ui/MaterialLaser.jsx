@@ -226,10 +226,11 @@ export function MaterialLaser({ materialIds, mode, startedAt }) {
     ['Category', CATEGORIES_BY_ID[first.category]?.label ?? first.category],
     ['Family', first.family],
     ['Color', first.row.color],
-    ['Params', `${fmt(first.tileSize)}   BUMP ${fmt(first.bump)}`],
+    ['Pattern', `${fmt(first.tileSize)} m`],
   ]
   // The type-on HUD: each line a bit later than the one before.
-  const maker = `${first.family} / ${CATEGORIES_BY_ID[first.category]?.label ?? first.category}`
+  const family = first.family.charAt(0).toUpperCase() + first.family.slice(1)
+  const maker = `${CATEGORIES_BY_ID[first.category]?.label ?? first.category} • ${family}`
   const at = incoming ? 0 : HUD_AT
   const type = (text, at, upper = true) => ({ 'data-type': upper ? text.toUpperCase() : text, 'data-at': at })
 

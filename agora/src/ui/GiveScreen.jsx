@@ -229,13 +229,13 @@ function aboutNameSize(label) {
   return { fontSize: rem(px) }
 }
 
-// "Matte, deep relief": what the material's settings say about it, for the
+// "Matte, with a deep relief": what the material's settings say about it, for the
 // detail panel (the catalogue has no maker or description: data/README.md).
 function describe(material) {
   const { roughness = 0.6, metalness = 0 } = material.row
   const finish = material.row.params?.mirror ? 'a mirror' : roughness < 0.2 ? 'glossy' : roughness < 0.45 ? 'satin' : 'matte'
   const bump = material.bump
-  const relief = bump <= 0.05 ? 'smooth' : bump < 0.8 ? 'a light relief' : bump < 1.6 ? 'a relief' : 'a deep relief'
+  const relief = bump <= 0.05 ? 'smooth' : bump < 0.8 ? 'with a light relief' : bump < 1.6 ? 'with a relief' : 'with a deep relief'
   const kind = material.through ? 'See-through glass' : metalness >= 0.5 ? 'Metal' : CATEGORIES_BY_ID[material.category].label
   return `${kind}: ${finish}, ${relief}. The pattern repeats every ${material.tileSize} m.`
 }
@@ -436,7 +436,7 @@ function Sent() {
           <span className="pick__sending-bar">
             <i />
           </span>
-          <p>Sending to other hall</p>
+          <p>Sending to the other hall</p>
         </div>
         </div>
       </div>

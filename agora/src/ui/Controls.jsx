@@ -32,7 +32,7 @@ const ROWS = {
     ['zoom', 'Move closer', 'zoom'], // the hand nearer to the camera (hands/config.js HANDS.zoom)
     ['fist', 'Fist + move', 'drag'],
   ],
-  picker: [['pinch', 'Pinch', 'choose']],
+  picker: [['pinch', 'Pinch', 'select']],
 }
 
 // for: 'house' | 'picker'

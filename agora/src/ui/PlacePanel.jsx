@@ -48,8 +48,8 @@ export function PlacePanel({ selection }) {
       <>
         <Frame current="Design" />
         <header className="place__head place__head--finished">
-          <h1 className="place__title">Together you built this house.</h1>
-          <p className="place__subtitle">The next one waits</p>
+          <h1 className="place__title">Together you built this house</h1>
+          <p className="place__subtitle">A new house starts soon</p>
         </header>
       </>
     )
@@ -169,7 +169,7 @@ export function WaitingBar({ arriving = false }) {
 function Waiting({ arriving }) {
   return (
     <p className="place__waiting" role="status" style={{ backgroundImage: `url("${statusBg}")` }}>
-      {arriving ? 'Your material from the other hall is on the way ...' : 'Waiting for a material from the other hall ...'}
+      {arriving ? 'Your material from the other hall is on the way…' : 'Waiting for a material from the other hall…'}
     </p>
   )
 }

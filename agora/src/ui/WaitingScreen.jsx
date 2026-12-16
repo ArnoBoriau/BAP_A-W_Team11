@@ -126,7 +126,7 @@ export function WaitingScreen() {
   else if (brief === 'arrived') title = 'You joined the other hall'
   else if (brief) title = 'The other hall has joined'
   else if (replaced) {
-    title = 'Someone in the other hall builds alone. Step in?'
+    title = 'Someone in the other hall is building alone. Step in?'
     showRing = !here
     pulsing = !here
   } else if (!computer && link === 'offline' && here) title = 'The other hall is out of reach for now'
@@ -139,12 +139,12 @@ export function WaitingScreen() {
   } else if (!here) {
     // Where it starts (and after a refresh): the lobby, still empty.
     title = 'Waiting for the other hall'
-    line = 'Step in front of the screen, another player is needed at the other end of the hall.'
+    line = 'Step in front of the screen, another player is needed in the other hall.'
     showRing = true
     countdown = true
   } else {
     title = 'Waiting for the other hall'
-    line = 'Another player is needed at the other end of the hall.'
+    line = 'Another player is needed in the other hall.'
     countdown = !computer
   }
 
@@ -199,7 +199,7 @@ export function WaitingScreen() {
             <span className="fallback__bar" aria-hidden="true">
               <i data-running={here} />
             </span>
-            <p>Nobody joins? You play against the computer</p>
+            <p>Nobody joins? You play with the computer</p>
           </div>
         )}
       </div>
