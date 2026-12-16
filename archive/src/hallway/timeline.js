@@ -41,7 +41,7 @@ const FOCUS = [
   [1.5, 'floor-upper'],
   [4.2, 'floor-ground'],
   [9.4, 'outside'],
-  [20.6, 'floor-ground'],
+  [21.8, 'floor-ground'], // when the camera has come down the stairs (walk key 21.8), not while it is still on them
   [28.4, 'outside'],
 ]
 
