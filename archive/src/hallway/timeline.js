@@ -30,7 +30,9 @@ const KEYS = [
   walk(18.8, [-3.3, 5, -0.2], [-1.2, 3.3, -0.3], 54),
   walk(20.6, [-1.8, 4.2, -0.3], [0.4, 2, -0.3], 56),
   walk(21.8, [-0.6, 2.95, -0.3], [2.2, 1.6, -0.3], 58),
+  walk(22.5, [-0.3, 2.65, 0.1], [2.3, 1.5, -0.9], 59), // holds the camera back from the kitchen island: the spline between 21.8 and 23.2 swung out to 0.5 m from it
   walk(23.2, [0, 2.7, -0.3], [2.5, 1.4, -2], 60),
+  walk(23.21, [0, 2.7, -0.3], [2.5, 1.4, -2], 60), // the same again: the way out starts from here, so the spline into 23.2 comes to rest instead of leaning towards the outside view and swinging out at the kitchen island
   [25.4, 0.4, 0.55, 1.25, [0.79, 0, -1.52], 0, 35, 'smooth'],
   [28.2, 1, 0.85, 1.15, HERO, 0, 35, 'smooth'],
   [30.5, -0.35, 1.4, 1.25, HERO, 0, 35, 'smooth'],
