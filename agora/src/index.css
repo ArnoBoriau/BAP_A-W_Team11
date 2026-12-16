@@ -3322,34 +3322,27 @@ button[data-hand-press] {
 }
 
 /* --- the idle reminder (ui/HandReminder.jsx) --------------------------------
-   No gesture for a long while: the intro's hand, small, in the bottom-left
-   corner (free on both screens: the floor buttons sit higher, the actions in
-   the middle and on the right). Never in the way: clicks and the hand's taps
-   go straight through to what's under it. */
+   No gesture for a long while: the intro's hand, small, in the middle of the
+   screen over a darkened backdrop. Clicks and the hand's taps still go
+   straight through to what's under it. */
 .hand-reminder {
   position: absolute;
   left: 0;
   right: 0;
-  margin-inline: auto; /* bottom centre (not a translate: the card's fade-in moves it with a transform) */
-  bottom: var(--edge-y);
+  top: 0;
+  bottom: 0;
+  height: fit-content;
+  margin: auto; /* dead centre (not a translate: the card's fade-in moves it with a transform) */
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 29rem;
-  padding: 1.25rem 2rem 2rem;
+  padding: 2rem;
   background: var(--panel);
   border: 1px solid var(--line-strong);
   border-top: 3px solid var(--accent);
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.7); /* darkens everything behind it; fades with the card */
   pointer-events: none;
-}
-
-.hand-reminder__eyebrow {
-  align-self: flex-start;
-  color: var(--accent-text);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .hand-reminder__hand {

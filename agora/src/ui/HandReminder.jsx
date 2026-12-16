@@ -88,7 +88,6 @@ function Card({ onDone }) {
 
   return (
     <aside ref={root} className="hand-reminder" role="status">
-      <span className="hand-reminder__eyebrow">Try this</span>
       <canvas ref={canvas} className="hand-reminder__hand" aria-hidden="true" />
       <div className="hand-reminder__titles">
         {STEPS.map((step) => (
