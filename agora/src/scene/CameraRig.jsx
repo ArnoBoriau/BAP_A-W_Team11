@@ -38,6 +38,45 @@ function goHome(c, fit, animate) {
   c.rotateTo(c.azimuthAngle + turn, START.polar, animate)
 }
 
+// The reveal ("This is where the other hall placed your material"): a part
+// inside the house is looked at from inside its room, not from outside the
+// house. The camera stands on the room's far side and looks at the part
+// (a wall, a window: straight at it; furniture: from the middle of the room),
+// a little back from the part so it can be seen on what it is placed.
+// Floors keep their view from above, and the outside parts (façades, roof…)
+// their view from outside.
+const INSIDE_POLAR = 1.2 // radians from straight up: nearly at eye level
+const INSIDE_SPAN = 1.0 // how far back, as a share of the room's depth (1 = over its far wall)
+const INSIDE_MIN_DISTANCE = 3
+const INSIDE_MAX_DISTANCE = 10
+const BASE_FOV = 35 // as set on the Canvas (RoomScene)
+const INSIDE_FOV = 60 // a wider lens, so standing in the room still shows the whole part
+function setFov(c, fov) {
+  if (c.camera.fov === fov) return
+  c.camera.fov = fov
+  c.camera.updateProjectionMatrix()
+}
+function insideView(surface, room) {
+  if (!surface.box || surface.roomId === OUTSIDE_ID || surface.kind === 'floor') return null
+  const x = (surface.box.min[0] + surface.box.max[0]) / 2
+  const z = (surface.box.min[2] + surface.box.max[2]) / 2
+  const spanX = room.x[1] - room.x[0]
+  const spanZ = room.z[1] - room.z[0]
+  let azimuth = surface.rotationY
+  let span
+  if (azimuth != null) {
+    span = surface.side === 'East' || surface.side === 'West' ? spanX : spanZ // the room's depth, looking at that wall
+  } else {
+    const dx = (room.x[0] + room.x[1]) / 2 - x
+    const dz = (room.z[0] + room.z[1]) / 2 - z
+    if (Math.hypot(dx, dz) < 0.05) return null // right in the middle: no side to look from
+    azimuth = Math.atan2(dx, dz)
+    span = Math.max(spanX, spanZ)
+  }
+  const distance = Math.min(INSIDE_MAX_DISTANCE, Math.max(INSIDE_MIN_DISTANCE, (INSIDE_SPAN * span) / Math.sin(INSIDE_POLAR)))
+  return { x, z, azimuth, distance }
+}
+
 // view: { id, n } (n: pressed again, so the same view glides back too) or null
 export function CameraRig({ surfaces, selectedId, view, snap = false, settleKey = null, settling = false }) {
   const controls = useRef()
@@ -63,6 +102,7 @@ export function CameraRig({ surfaces, selectedId, view, snap = false, settleKey 
     if (!c || previousAim.current === aim) return
     previousAim.current = aim
     const animate = !snap
+    setFov(c, BASE_FOV)
 
     if (view) {
       const v = VIEWS_BY_ID[view.id]
@@ -78,6 +118,16 @@ export function CameraRig({ surfaces, selectedId, view, snap = false, settleKey 
     }
 
     const room = AREAS_BY_ID[surface.roomId]
+    // `snap` is only on during the reveal (RoomScene): see insideView.
+    const inside = snap ? insideView(surface, room) : null
+    if (inside) {
+      setFov(c, INSIDE_FOV)
+      c.moveTo(inside.x, room.eyeY, inside.z, animate)
+      dollyTo(c, inside.distance, animate)
+      const turn = THREE.MathUtils.euclideanModulo(inside.azimuth - c.azimuthAngle + Math.PI, Math.PI * 2) - Math.PI
+      c.rotateTo(c.azimuthAngle + turn, INSIDE_POLAR, animate)
+      return
+    }
     c.moveTo((room.x[0] + room.x[1]) / 2, room.eyeY, (room.z[0] + room.z[1]) / 2, animate)
     dollyTo(c, roomDistance(room) * fit, animate)
     if (surface.kind === 'floor') {
