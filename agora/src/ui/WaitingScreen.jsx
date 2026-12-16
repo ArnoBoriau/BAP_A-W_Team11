@@ -48,6 +48,7 @@ import ring4 from '../assets/hud/waiting/lobby/ring4.png'
 // The pulse fades out as its particles fade in (about 0.7 s), they turn a
 // moment, flow into the two cameras, and the cameras fade in as they settle.
 const MEET = { cameras: 1.0, shown: 3.0, dissolve: 1.6 }
+const BACK_SECONDS = 1.2 // the line runs back round the pulse in this long, when you step out of view
 
 export function WaitingScreen() {
   const { player, opponent, link, peerOnline, peerHere, here, otherHere, computer, replaced, together, meter, meeting } = useGame(useShallow((s) => ({ player: s.player, opponent: s.opponent, link: s.link, here: s.here, peerOnline: s.peerOnline, peerHere: s.peerHere, otherHere: s.otherHere, computer: s.computer, replaced: s.replaced, together: s.together, meter: s.meter, meeting: s.meeting })))
@@ -94,12 +95,34 @@ export function WaitingScreen() {
     }
   }, [meetings])
 
-  // The "we see you, hold still" ring fills with the dwell timer. Straight
-  // to the DOM every frame, no React render.
+  // The "we see you, hold still" line runs round the pulse while the camera
+  // makes sure you're there, and stays once it has: a full ring. Straight to the
+  // DOM every frame, no React render. Stepping out of view it runs back the way
+  // it came, smoothly (it eases back, it doesn't jump to nothing).
   useEffect(() => {
     let raf
-    const loop = () => {
-      ring.current?.style.setProperty('--progress', meter.progress.toFixed(3))
+    let last = performance.now()
+    let shown = 0 // how far round the line goes (0…1)
+    let from = 0 // where it was when it set off back
+    let back = 1 // 0…1, how far on its way back (1: not going back)
+    const loop = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.1)
+      last = now
+      const target = meter.progress
+      if (back >= 1 && target >= shown - 0.001) {
+        shown = Math.max(shown, target) // in view: it goes with the camera's count
+      } else if (target >= shown && target > 0.001) {
+        back = 1 // back in view on its way back: it takes up the count again
+        shown = Math.max(shown, target)
+      } else if (back >= 1) {
+        back = 0 // out of view: back it goes
+        from = shown
+      }
+      if (back < 1) {
+        back = Math.min(1, back + dt / BACK_SECONDS)
+        shown = from * (1 - back * back * (3 - 2 * back))
+      }
+      ring.current?.style.setProperty('--progress', shown.toFixed(3))
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
@@ -146,6 +169,7 @@ export function WaitingScreen() {
   } else {
     title = 'Waiting for the other hall'
     line = 'Another player is needed in the other hall.'
+    showRing = true // the ring stays full while you're seen: it goes when you step out of view
     countdown = !computer
   }
 
