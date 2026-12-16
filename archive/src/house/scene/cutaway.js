@@ -1,1 +1,12 @@
-export const cutaway = { spread: 0 }
+export const cutaway = { spread: 0, latch: false, pace: 1 }
+export const DECK = 3.5
+
+export function delayOf(level, walls, down, order, hidden) {
+  const s = cutaway.spread * cutaway.pace
+  if (level === 'roof') return down ? 0 : 1.5 * s
+  if (level === 'upper') {
+    if (walls) return down ? (hidden ? 0.1 * s + 0.3 * s * order : 0.4 * s + s * order) : 0.9 * s + s * order
+    return down ? 0.2 * s : 0.6 * s
+  }
+  return down ? 0.5 * s + s * order : s * order
+}

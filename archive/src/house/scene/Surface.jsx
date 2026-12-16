@@ -19,7 +19,7 @@ import { Doors, isLeaf } from './Doors'
 import { outlineEdges } from './plasterMaterial'
 import { BLOCK, raycastIf } from './pointer'
 import { FOOTPRINT, OUTSIDE_ID, focusLevelOf, visibleIn } from '../config/room'
-import { cutaway } from './cutaway'
+import { DECK, cutaway, delayOf } from './cutaway'
 import { handHover } from '../hands/handTracker'
 
 export const CUT_HEIGHT = 0.12 // fraction of wall height left when cut away
@@ -27,6 +27,8 @@ const CUT_THRESHOLD = 0.3 // how far the camera must be "behind" a wall before i
 const SELECT_COLOR = '#0072b6' // agora. blue: reads on the white plaster and on the dark stage
 const HOVER_COLOR = '#6f6c66'
 const FADE_SECONDS = 0.6
+export const HIDDEN = 0.02
+export const FOLD_SECONDS = 1
 const HINT_COLOR = '#0072b6' // agora. blue
 const HINT_STRENGTH = 0.6 // emissive at the top of a pulse
 const HINT_SECONDS = 1.8 // one pulse
@@ -173,9 +175,21 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
     attached.forEach((g, i) => (isLeaf(attachedNames[i]) ? leaves.push({ name: attachedNames[i], geometry: g }) : rest.push(g)))
     return { rest, leaves }
   }, [attached, attachedNames])
-  const base = fold?.base ?? 0
+  const base = fold ? (fold.base ?? 0) : level === 'roof' || level === 'upper' ? DECK : geometry.boundingBox.min.y
   const foldRef = useRef()
-  const waiting = useRef({ target: 1, left: 0 })
+  const waiting = useRef({ target: 1, left: 0, from: 1, t: 1 })
+  const decided = useRef({ focus: null, target: 1 })
+  const [held, setHeld] = useState(visible)
+  const [was, setWas] = useState(visible)
+  if (was !== visible) {
+    setWas(visible)
+    if (visible || !cutaway.spread) setHeld(visible)
+  }
+  useEffect(() => {
+    if (visible || !cutaway.spread) return
+    const timer = setTimeout(() => setHeld(false), (delayOf(level, !!fold, true, 1, true) + FOLD_SECONDS + 0.1) * 1000)
+    return () => clearTimeout(timer)
+  }, [visible])
   const order = useMemo(() => {
     const centre = geometry.boundingBox.getCenter(new THREE.Vector3())
     const right = FOOTPRINT.centre[0] + FOOTPRINT.width / 2
@@ -183,24 +197,37 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
   }, [geometry])
 
   useFrame(({ camera }, delta) => {
-    if (!fold || !foldRef.current) return
-    const target = foldTarget(fold, level, focusRoomId, camera)
+    if (!foldRef.current || (!fold && !cutaway.spread)) return
+    let target = HIDDEN
+    if (visible || !cutaway.spread) {
+      const d = decided.current
+      if (cutaway.latch && d.focus !== focusRoomId) {
+        d.focus = focusRoomId
+        d.target = !fold ? 1 : level === focusLevelOf(focusRoomId) ? CUT_HEIGHT : foldTarget(fold, level, focusRoomId, camera)
+      }
+      target = cutaway.latch ? d.target : fold ? foldTarget(fold, level, focusRoomId, camera) : 1
+    }
     const wait = waiting.current
+    const before = foldRef.current.scale.y
     if (target !== wait.target) {
       wait.target = target
-      wait.left = cutaway.spread * order
+      wait.left = delayOf(level, !!fold, target < 1, order, target === HIDDEN)
+      wait.from = before
+      wait.t = 0
     }
     if (wait.left > 0) {
       wait.left -= delta
       return
     }
-    const before = foldRef.current.scale.y
-    foldRef.current.scale.y = THREE.MathUtils.damp(before, target, 8, delta)
+    if (cutaway.spread) {
+      wait.t = Math.min(1, wait.t + delta / FOLD_SECONDS)
+      foldRef.current.scale.y = wait.from + (target - wait.from) * THREE.MathUtils.smootherstep(wait.t, 0, 1)
+    } else foldRef.current.scale.y = THREE.MathUtils.damp(before, target, 8, delta)
     if (Math.abs(foldRef.current.scale.y - before) > MOVED) markMoving() // it folds: so do its shadows
   })
 
   return (
-    <group ref={groupRef} visible={visible}>
+    <group ref={groupRef} visible={visible || held}>
       <group position-y={base}>
         <group ref={foldRef}>
           <group position-y={-base}>

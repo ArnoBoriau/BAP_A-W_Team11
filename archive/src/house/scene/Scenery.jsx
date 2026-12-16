@@ -6,12 +6,13 @@
 // (Surface.jsx), so they fold down with it. The tops of a storey's walls
 // (WallCore_…) go down too, on the storey in focus, where the walls fold.
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { LEVELS, SCENERY, focusLevelOf, visibleIn } from '../config/room'
-import { CUT_HEIGHT } from './Surface'
+import { CUT_HEIGHT, FOLD_SECONDS, HIDDEN } from './Surface'
+import { DECK, cutaway, delayOf } from './cutaway'
 import { BLOCK, raycastIf } from './pointer'
 import { createPlasterMaterial } from './plasterMaterial'
 import { MOVED, markMoving } from './shadows'
@@ -29,15 +30,65 @@ export function Scenery({ geometries, focusRoomId }) {
       })).filter(({ parts, tops }) => parts.length || tops.length),
     [geometries],
   )
-  return levels.map(({ level, parts, tops }) => {
-    const visible = visibleIn(level, focusRoomId)
-    return (
-      <group key={level} visible={visible}>
-        <SceneryParts geometries={parts} solid={visible} />
-        {tops.length > 0 && <WallTops geometries={tops} down={level === focusLevelOf(focusRoomId)} solid={visible} />}
-      </group>
-    )
+  return levels.map(({ level, parts, tops }) => (
+    <Storey key={level} level={level} parts={parts} tops={tops} focusRoomId={focusRoomId} />
+  ))
+}
+
+function Storey({ level, parts, tops, focusRoomId }) {
+  const visible = visibleIn(level, focusRoomId)
+  const ref = useRef()
+  const tween = useRef({ target: 1, from: 1, t: 1, left: 0 })
+  const [held, setHeld] = useState(visible)
+  const [was, setWas] = useState(visible)
+  const base = useMemo(() => (level === 'roof' || level === 'upper' ? DECK : Math.min(...[...parts, ...tops].map((g) => g.boundingBox.min.y))), [level, parts, tops])
+  if (was !== visible) {
+    setWas(visible)
+    if (visible || !cutaway.spread) setHeld(visible)
+  }
+  useEffect(() => {
+    if (visible || !cutaway.spread) return
+    const timer = setTimeout(() => setHeld(false), (delayOf(level, false, true, 1, true) + FOLD_SECONDS + 0.1) * 1000)
+    return () => clearTimeout(timer)
+  }, [visible])
+
+  useFrame((_, delta) => {
+    const group = ref.current
+    if (!group) return
+    if (!cutaway.spread) {
+      group.scale.y = 1
+      return
+    }
+    const t = tween.current
+    const target = visible ? 1 : HIDDEN
+    if (target !== t.target) {
+      t.target = target
+      t.from = group.scale.y
+      t.t = 0
+      t.left = delayOf(level, false, target < 1, 1, target === HIDDEN)
+    }
+    if (t.left > 0) {
+      t.left -= delta
+      return
+    }
+    if (t.t >= 1) return
+    t.t = Math.min(1, t.t + delta / FOLD_SECONDS)
+    group.scale.y = t.from + (target - t.from) * THREE.MathUtils.smootherstep(t.t, 0, 1)
+    markMoving()
   })
+
+  return (
+    <group visible={visible || held}>
+      <group position-y={base}>
+        <group ref={ref}>
+          <group position-y={-base}>
+            <SceneryParts geometries={parts} solid={visible} />
+            {tops.length > 0 && <WallTops geometries={tops} down={level === focusLevelOf(focusRoomId)} solid={visible} />}
+          </group>
+        </group>
+      </group>
+    </group>
+  )
 }
 
 // A storey's wall tops: at the top of the walls, or down where the folded
