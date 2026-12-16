@@ -58,7 +58,7 @@ export function PlacePanel({ selection }) {
   const placing = game.phase === 'place'
   return (
     <>
-      <Frame current={placing ? 'Design' : 'Materials'} />
+      <Frame current="Design" />
       <Title text={'It’s your\nturn to design'} />
       {placing && <Materials selection={selection} />}
       {placing && (
