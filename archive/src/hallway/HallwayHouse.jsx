@@ -22,6 +22,10 @@ const WIDE_ASPECT = 1.5
 const TALL_CLOSER = 0.7
 const SLIDE = SPAN * 1.4
 const GLIDE = 1.8
+const MIN_DISTANCE = 0.6 // how close and how far the visitor can zoom on the street
+const MAX_DISTANCE = 120 // a tall phone screen starts further back than 45
+const PHONE_TOP_REM = 8.6 // what the buttons cover at the top of a phone, and at the bottom (index.css)
+const PHONE_BOTTOM_REM = 5
 const SLIDE_SITE = 0.65
 const ACTION = CameraControlsImpl.ACTION
 
@@ -164,7 +168,7 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
         r.floor = p.floor
         const v = VIEWS_BY_ID[p.floor]
         c.moveTo((v.x[0] + v.x[1]) / 2, v.eyeY, (v.z[0] + v.z[1]) / 2, true)
-        c.dollyTo(reach * (p.floor === OUTSIDE_ID ? 1 : 0.8), true)
+        c.dollyTo(Math.min(MAX_DISTANCE, reach * (p.floor === OUTSIDE_ID ? 1 : 0.8)), true)
       }
       if (camera.view) camera.clearViewOffset()
       if (Math.abs(camera.fov - 35) > 0.01) {
@@ -207,7 +211,12 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
       camera.lookAt(look)
       camera.rotateZ(roll)
       camera.fov = fov
-      camera.setViewOffset(size.width, size.height, 0, -size.height * BACKDROP_SHIFT, size.width, size.height)
+      // the house sits a little low, clear of the title on the hallway screen; on a
+      // phone, in the middle of the space between the buttons at the top and the
+      // bar at the bottom (index.css), which the picture runs behind
+      const phone = site && tall && size.width <= 700
+      const shift = phone ? (PHONE_TOP_REM - PHONE_BOTTOM_REM) * 8 : size.height * BACKDROP_SHIFT
+      camera.setViewOffset(size.width, size.height, 0, -shift, size.width, size.height)
       camera.updateProjectionMatrix()
       az = view.az
     }
@@ -225,7 +234,7 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
     <>
       {site && (
         <>
-          <CameraControls ref={controls} minDistance={0.6} maxDistance={45} minPolarAngle={0.1} maxPolarAngle={1.5} smoothTime={0.3} mouseButtons={{ left: ACTION.ROTATE, middle: ACTION.NONE, right: ACTION.TRUCK, wheel: ACTION.NONE }} touches={{ one: ACTION.TOUCH_ROTATE, two: ACTION.TOUCH_TRUCK, three: ACTION.NONE }} />
+          <CameraControls ref={controls} minDistance={MIN_DISTANCE} maxDistance={MAX_DISTANCE} minPolarAngle={0.1} maxPolarAngle={1.5} smoothTime={0.3} mouseButtons={{ left: ACTION.ROTATE, middle: ACTION.NONE, right: ACTION.TRUCK, wheel: ACTION.NONE }} touches={{ one: ACTION.TOUCH_ROTATE, two: ACTION.TOUCH_TRUCK, three: ACTION.NONE }} />
           <Zoom controls={controls} />
         </>
       )}
@@ -247,9 +256,19 @@ function Zoom({ controls }) {
       const [a, b] = [...touches.values()]
       return Math.hypot(a.x - b.x, a.y - b.y)
     }
+    // Zooming moves the wanted distance on from the last wanted one, not from where the
+    // camera has got to: the camera glides, so working from where it is made every small
+    // pinch step start over and the zoom hardly moved.
+    let wanted = 0
+    let wantedAt = 0
     const zoom = (factor) => {
       const c = controls.current
-      if (c) c.dollyTo(Math.min(45, Math.max(0.6, c.distance * factor)), true)
+      if (!c) return
+      const now = performance.now()
+      if (!wanted || now - wantedAt > 400) wanted = c.distance
+      wanted = Math.min(MAX_DISTANCE, Math.max(MIN_DISTANCE, wanted * factor))
+      wantedAt = now
+      c.dollyTo(wanted, true)
     }
     const onWheel = (e) => {
       e.preventDefault()

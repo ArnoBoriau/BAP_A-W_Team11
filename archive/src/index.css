@@ -1000,11 +1000,6 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
     flex: 1;
     min-width: 0;
   }
-  /* the house is drawn between the logo and the floors bar, not behind them */
-  .hallway[data-site='true'] .hallway__stage {
-    top: 8.6rem;
-    bottom: calc(max(1.4rem, env(safe-area-inset-bottom)) + 3.2rem + 0.4rem);
-  }
 }
 
 /* A short phone screen (the browser's own bars take a lot): a smaller intro,
