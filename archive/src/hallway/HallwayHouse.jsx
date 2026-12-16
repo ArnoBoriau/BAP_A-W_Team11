@@ -64,6 +64,7 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
     cutaway.spread = CUT_SPREAD
     return () => {
       cutaway.spread = 0
+      cutaway.latch = false
     }
   }, [])
 
@@ -112,6 +113,8 @@ function Stage({ house, count, auto, still, site, floor, onNext, onTitle }) {
       p.onTitle(title)
     }
     want(playing ? focusAt(T) : p.site ? p.floor : OUTSIDE_ID)
+    cutaway.latch = !p.site && playing && T < 12
+    cutaway.pace = playing && T >= 12 ? 0.35 : 1
 
     const [o0, o1] = DOORS.open
     const [c0, c1] = DOORS.close

@@ -16,33 +16,33 @@ const walk = (t, cam, at, fov) => {
 
 const KEYS = [
   [0, -0.35, 1.4, 1.25, HERO, 0, 35, 'smooth'],
-  [5, 0, 1.4, 1.1, HERO, 0, 35, 'smooth'],
-  [7.3, 1.15, 1.5, 0.55, [0.8, 2.2, -1.5], 0.14, 40, 'spline'],
-  [8.8, 0.75, 1.5, 0.5, [0.2, 2.3, 0.5], 0, 42, 'spline'],
-  [10, 0.35, 1.52, 0.4, [-0.5, 2.4, 2.5], -0.12, 44, 'spline'],
-  [12.2, -0.25, 1.5, 0.34, [2, 2.2, 3], 0.1, 44, 'spline'],
-  [14.2, 0.05, 1.5, 0.2, [-1.5, 3.6, 6], -0.06, 38, 'spline'],
-  walk(15.8, [-2.5, 5.4, 10.2], [-2.5, 4.6, 6.5], 34),
-  walk(16.8, [-2.5, 5.3, 8.6], [-2.5, 4.4, 4.8], 36),
-  walk(17.6, [-2.5, 4.9, 6.9], [-2.5, 4.2, 3.5], 34),
-  walk(18.5, [-2.55, 4.5, 4.9], [-2.6, 4.2, 2], 36),
-  walk(19.5, [-2.6, 4.4, 2.6], [-2.6, 4.1, -0.2], 38),
-  walk(20.8, [-3.4, 4.5, -0.3], [-1.2, 3.6, -0.3], 42),
-  walk(22.6, [-1.4, 3.3, -0.3], [0.8, 1.4, -0.3], 46),
-  walk(23.8, [0.2, 2, -0.3], [2.6, 1.5, -0.3], 46),
-  walk(25.2, [1.3, 1.9, -0.6], [1, 1.6, -3.8], 44),
-  [27.4, 0.4, 0.55, 1.25, [0.79, 0, -1.52], 0, 35, 'smooth'],
-  [30.2, 1, 0.85, 1.15, HERO, 0, 35, 'smooth'],
-  [32.5, -0.35, 1.4, 1.25, HERO, 0, 35, 'smooth'],
+  [1.4, -0.1, 1.38, 1.1, HERO, 0, 35, 'spline'],
+  [4, 0.35, 1.3, 0.95, [0.8, 2.5, -1.5], 0, 36, 'spline'],
+  [6.6, 0.75, 1.25, 0.85, [0.6, 2.4, -0.8], 0, 38, 'spline'],
+  [9, 0.55, 1.3, 0.7, [0.8, 2.3, 0.5], 0, 40, 'spline'],
+  [11, 0.3, 1.4, 0.45, [-0.5, 3, 4], 0, 40, 'spline'],
+  [12.4, 0.05, 1.5, 0.2, [-1.5, 3.6, 6], -0.04, 40, 'spline'],
+  walk(13.8, [-2.5, 5.5, 10.2], [-2.5, 4.6, 6.5], 46),
+  walk(14.8, [-2.5, 5.45, 8.4], [-2.5, 4, 4.5], 46),
+  walk(15.6, [-2.5, 5.4, 6.4], [-2.5, 3.9, 2.6], 48),
+  walk(16.5, [-2.5, 5.35, 4.4], [-2.6, 3.9, 0.8], 50),
+  walk(17.5, [-2.6, 5.3, 2.2], [-2.2, 3.7, -0.3], 52),
+  walk(18.8, [-3.3, 5, -0.2], [-1.2, 3.3, -0.3], 54),
+  walk(20.6, [-1.8, 4.2, -0.3], [0.4, 2, -0.3], 56),
+  walk(21.8, [-0.6, 2.95, -0.3], [2.2, 1.6, -0.3], 58),
+  walk(23.2, [0, 2.7, -0.3], [2.5, 1.4, -2], 60),
+  [25.4, 0.4, 0.55, 1.25, [0.79, 0, -1.52], 0, 35, 'smooth'],
+  [28.2, 1, 0.85, 1.15, HERO, 0, 35, 'smooth'],
+  [30.5, -0.35, 1.4, 1.25, HERO, 0, 35, 'smooth'],
 ].map(([t, az, pol, dist, at, roll, fov, ease]) => ({ t, az, pol, dist, at, roll, fov, ease }))
 
 export const END = KEYS[KEYS.length - 1].t
 const FOCUS = [
-  [8, 'floor-upper'],
-  [10.8, 'floor-ground'],
-  [13.6, 'outside'],
-  [25.4, 'floor-ground'],
-  [30.4, 'outside'],
+  [1.5, 'floor-upper'],
+  [4.2, 'floor-ground'],
+  [9.4, 'outside'],
+  [20.6, 'floor-ground'],
+  [28.4, 'outside'],
 ]
 
 export function focusAt(time) {
@@ -51,9 +51,9 @@ export function focusAt(time) {
   return id
 }
 
-export const CUT_SPREAD = 2.2
-export const DOORS = { open: [15, 16.6], close: [30.4, 32.4] }
-export const TITLE_SHOWN = [[0, 5.2], [32.6, 99]]
+export const CUT_SPREAD = 1
+export const DOORS = { open: [13, 14.6], close: [28.4, 30.4] }
+export const TITLE_SHOWN = [[0, 1.4], [30.6, 99]]
 export const SLIDE_SECONDS = 2.2
 export const BACKDROP_SHIFT = 0.08
 
@@ -77,7 +77,7 @@ export function poseAt(time) {
     const after = KEYS[Math.min(i + 2, KEYS.length - 1)]
     for (const k of SCALARS) pose[k] = cardinal(before[k], a[k], b[k], after[k], f)
     for (let k = 0; k < 3; k++) pose.at[k] = cardinal(before.at[k], a.at[k], b.at[k], after.at[k], f)
-    if (t > 19.4 && t < 25.4) {
+    if (t > 17.4 && t < 23.4) {
       pose.at[1] += 0.03 * Math.sin(t * 8)
       pose.roll += 0.006 * Math.sin(t * 4)
     }
