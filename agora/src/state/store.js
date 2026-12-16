@@ -25,6 +25,7 @@ const facts = {
   peerOnline: false, // the other player's window is open
   peerHere: false, // ...and its player stands at the screen
   peerComputer: false, // ...and it plays us with the computer: we've been replaced
+  peerReady: false, // ...and it is playing: past its meeting and gesture intro
   seen: false, // the camera sees this player (PresenceTile)
   faked: false, // P key: pretend someone is here, for testing
   computer: false, // the opponent is the computer (in this window)
@@ -52,6 +53,12 @@ const facts = {
   // nothing re-renders for it.
   meter: { progress: 0 },
 }
+
+// What this window tells the other one about the computer. Once a person is
+// at the other screen it says "no computer" so that window can start its
+// meeting and intro, even though the computer keeps playing here until
+// that person is ready (see settle).
+export const advertisesComputer = (s) => s.computer && !(s.peerOnline && s.peerHere && s.link === 'open')
 
 // What follows from the facts.
 function derive(s) {
@@ -87,8 +94,10 @@ export function settle(state) {
   let s = state
   for (let i = 0; i < 4; i++) {
     const d = derive(s)
-    if (s.computer && s.peerOnline && s.peerHere && s.link === 'open') {
-      s = { ...s, computer: false, notice: 'joined' } // a real person stepped up in the other hall
+    if (s.computer && s.peerOnline && s.peerHere && s.peerReady && s.link === 'open') {
+      // A real person stepped up in the other hall, and is done with their
+      // meeting and intro: until then the computer keeps playing against us.
+      s = { ...s, computer: false, notice: 'joined' }
     } else if (!s.computer && !d.replaced && s.last.people && !d.people && d.here) {
       // They walked away mid-game: still together, so no brief.
       s = { ...s, computer: true, notice: 'left', last: { ...s.last, people: d.people, together: true, replaced: d.replaced } }
@@ -144,8 +153,8 @@ export const useGame = create((set, get) => {
     // Only particles screens use it; the other player's window ignores it.
     preview: (pick) => {
       wire.preview = pick
-      const { player, here, computer } = get()
-      sendOnWire({ from: player, type: 'preview', here, computer, preview: pick })
+      const s = get()
+      sendOnWire({ from: s.player, type: 'preview', here: s.here, computer: advertisesComputer(s), ready: s.playing, preview: pick })
     },
     sendMaterials: (materialIds) => dispatch({ type: 'sendMaterials', player: get().player, materialIds, at: now() }),
     placeMaterial: (materialId, surfaceId) => {

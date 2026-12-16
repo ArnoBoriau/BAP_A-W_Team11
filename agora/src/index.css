@@ -2528,6 +2528,14 @@ kbd {
   animation: notice 0.3s ease-out;
 }
 
+/* During the gesture intro: bottom centre, out of the way of its hand. */
+.notice--intro {
+  top: auto;
+  bottom: 4rem;
+  transform: translateX(-50%);
+  animation-name: notice-intro;
+}
+
 .notice strong {
   font-family: var(--font-display);
   font-size: 1.5rem;
@@ -3135,6 +3143,13 @@ kbd {
     opacity: 0;
     filter: blur(0.6rem);
     translate: 0 -1rem;
+  }
+}
+
+@keyframes notice-intro {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
   }
 }
 

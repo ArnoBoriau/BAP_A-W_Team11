@@ -49,7 +49,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { GAME_CHANNEL, isFinished, newHouseId, newSeed, other } from './game'
 import { saveHouse } from './saveHouse'
 import { computerMove, CHOOSE_MS, FIRST_CHOOSE_MS, PLACE_MS, THINK_MS } from './computer'
-import { connectWire, lastPreview, sendOnWire, useGame } from './store'
+import { advertisesComputer, connectWire, lastPreview, sendOnWire, useGame } from './store'
 import { createTransport } from '../net/transport'
 import { knowsMaterials } from '../net/materials'
 import { HOUSE_S } from '../scene/Room'
@@ -115,7 +115,7 @@ export function GameSync() {
       // everybody gone: no computer, no brief. Else the new house comes up where the old one went down.
       if (lobby) update({ computer: false, brief: null, notice: null, houseOut: Infinity, houseAt: 0 })
       else update({ houseOut: Infinity, houseAt: performance.now() })
-      sendOnWire({ from: player, type: 'reset', here: useGame.getState().here, computer: useGame.getState().computer, seed, houseId, version, lobby, keepRoles: !lobby })
+      sendOnWire({ from: player, type: 'reset', here: useGame.getState().here, computer: advertisesComputer(useGame.getState()), ready: useGame.getState().playing, seed, houseId, version, lobby, keepRoles: !lobby })
     }
     // Everybody has walked away: the game starts again from the waiting screen.
     if (!here && !peerHere && (computer || !fresh)) {
@@ -127,9 +127,9 @@ export function GameSync() {
     let swap
     const timer = setTimeout(() => {
       // the finished house goes down (in both windows), then the next one comes up
-      const { update, player, here, computer } = useGame.getState()
+      const { update, player, here, playing } = useGame.getState()
       update({ houseOut: performance.now() })
-      sendOnWire({ from: player, type: 'down', here, computer })
+      sendOnWire({ from: player, type: 'down', here, computer: advertisesComputer(useGame.getState()), ready: playing })
       swap = setTimeout(() => {
         saveHouse(useGame.getState().game)
         startOver(false)
@@ -153,10 +153,10 @@ export function GameSync() {
     let otherSeenAt = 0
     // What every message says about this window.
     const say = (type, extra) => {
-      const { here, computer } = store()
-      ch.send({ from: player, type, here, computer, ...extra })
+      const s = store()
+      ch.send({ from: player, type, here: s.here, computer: advertisesComputer(s), ready: s.playing, ...extra })
     }
-    const lost = () => update({ peerOnline: false, peerHere: false, peerComputer: false })
+    const lost = () => update({ peerOnline: false, peerHere: false, peerComputer: false, peerReady: false })
 
     const ch = createTransport(GAME_CHANNEL, {
       onMessage: (msg) => {
@@ -183,6 +183,7 @@ export function GameSync() {
         update({
           peerOnline: true,
           peerComputer: !!msg.computer,
+          peerReady: !!msg.ready,
           ...(typeof msg.here === 'boolean' && { peerHere: msg.here }),
         })
         // While the computer plays the other side, the real other window
@@ -208,7 +209,7 @@ export function GameSync() {
         say('state', { game: s.game })
         saveHouse(s.game)
       }
-      if (s.here !== prev.here || s.computer !== prev.computer) say('ping')
+      if (s.here !== prev.here || advertisesComputer(s) !== advertisesComputer(prev) || s.playing !== prev.playing) say('ping')
     })
 
     // Heartbeat, so each window knows whether the other one is still open.
