@@ -34,6 +34,7 @@ export function HallwayHouse({ house, count, auto, still, site, floor, onNext, o
       camera={{ fov: 35, near: 0.05, far: 200, position: [14, 12.5, 17] }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping
+        gl.localClippingEnabled = true // walls slide down and are cut at the floor (house/scene/foldMotion.js)
         gl.setClearColor(0x000000, 0)
       }}
     >

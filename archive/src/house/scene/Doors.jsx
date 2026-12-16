@@ -15,7 +15,8 @@ export const isLeaf = (name) => LEAF.test(name)
 
 const doorOf = (name) => name.replace(/_(Leaf|Handle|Hinge_\w+|Slats)$/, '')
 
-export function Doors({ pieces }) {
+// `material`: the plaster that is cut at the floor while the wall slides down.
+export function Doors({ pieces, material = PLASTER }) {
   const leaves = useMemo(() => {
     const byDoor = new Map()
     for (const piece of pieces) {
@@ -33,10 +34,10 @@ export function Doors({ pieces }) {
     })
   }, [pieces])
 
-  return leaves.map((leaf) => <Leaf key={leaf.key} leaf={leaf} />)
+  return leaves.map((leaf) => <Leaf key={leaf.key} leaf={leaf} material={material} />)
 }
 
-function Leaf({ leaf }) {
+function Leaf({ leaf, material }) {
   const ref = useRef()
   const shown = useRef(0)
   const { hinge, alongX, length, sliding, list } = leaf
@@ -54,7 +55,7 @@ function Leaf({ leaf }) {
   return (
     <group ref={ref} position={hinge}>
       {list.map(({ name, geometry }) => (
-        <mesh key={name} geometry={geometry} material={PLASTER} position={[-hinge[0], 0, -hinge[2]]} castShadow receiveShadow />
+        <mesh key={name} geometry={geometry} material={material} position={[-hinge[0], 0, -hinge[2]]} castShadow receiveShadow />
       ))}
     </group>
   )
