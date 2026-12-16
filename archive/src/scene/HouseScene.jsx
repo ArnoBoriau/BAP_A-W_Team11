@@ -42,6 +42,7 @@ export function HouseScene({ config, glazing, view = OVERVIEW, selectedId, onSel
       camera={{ position: [14, 12.5, 17], fov: LENS.outside, near: 0.05, far: 200 }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping
+        gl.localClippingEnabled = true // walls slide down and are cut at the floor (house/scene/foldMotion.js)
       }}
     >
       <color attach="background" args={[BACKGROUND]} />

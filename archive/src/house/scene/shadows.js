@@ -5,9 +5,9 @@
 //
 //   markShadows()   the house changed (Room.jsx: the model arrived, a material
 //                   went on, another storey is in focus): redraw at the next frame
-//   markMoving()    walls are folding (Surface.jsx, Scenery.jsx), every frame
-//                   while the camera turns: redraw at most MOVING_MS apart (half
-//                   the work, and no visible steps), and once more when they stop
+//   markMoving()    walls are folding (Surface.jsx, Scenery.jsx): redraw at the
+//                   next frame, so the shadows keep up with the walls (drawn only
+//                   30 times a second they moved in visible steps)
 //
 // Both also bump `houseChanges.version`, which tells the mirrors
 // (MirrorProbe.jsx) their reflection is out of date.
@@ -20,11 +20,8 @@
 import { useLayoutEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 
-const MOVING_MS = 1000 / 30 // shadows of folding walls: 30 times a second
-
 let renderer = null
 let moving = false // walls folded since the shadows were last drawn
-let drawnAt = 0
 
 export const houseChanges = { version: 0 }
 
@@ -53,14 +50,10 @@ export function ShadowsOnDemand() {
     }
   }, [gl])
 
-  // Folding walls: redraw now and then; the last fold is drawn too, since
-  // `moving` stays set until a redraw takes it.
+  // Folding walls: redraw every frame they move, the last fold included.
   useFrame(() => {
     if (!moving) return
-    const now = performance.now()
-    if (now - drawnAt < MOVING_MS) return
     gl.shadowMap.needsUpdate = true
-    drawnAt = now
     moving = false
   })
   return null

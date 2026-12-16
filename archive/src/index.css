@@ -328,9 +328,11 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
 .hallway {
   --font-display: 'Michroma', system-ui, sans-serif;
   --font-text: 'JetBrains Mono', ui-monospace, monospace;
-  position: relative;
-  height: 100%;
-  height: 100dvh;
+  /* fixed to the screen, not 100% or 100dvh of the page: on a phone those can
+     be taller than what is left under the browser's own bars, and the bottom
+     buttons would sit out of sight */
+  position: fixed;
+  inset: 0;
   overflow: hidden;
   background: var(--bg);
   color: #ffffff;
@@ -772,6 +774,7 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
 .hallway__intro[data-shown='true'] {
   opacity: 1;
   pointer-events: auto;
+  cursor: pointer; /* a tap anywhere on it closes it, not only "Got it" */
 }
 
 .hallway__intro h2 {
@@ -809,5 +812,209 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   }
   .hallway__intro p {
     font-size: 0.78rem;
+  }
+}
+
+/* The street (#/street, what the QR code opens) on small screens. Upright
+   (a phone or a tablet): the intro goes under the house, the house buttons
+   stay at the bottom. The floors stay on the left, except on a phone (below). */
+@media (max-width: 700px), (max-aspect-ratio: 1/1) {
+  .hallway[data-site='true'] .hallway__intro {
+    top: auto;
+    bottom: max(7.6rem, calc(6.2rem + env(safe-area-inset-bottom))); /* above the house buttons, in the empty space under the house */
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    width: min(28rem, calc(100vw - 2 * var(--edge)));
+    padding: 0.9rem 1.1rem 1rem 1.2rem;
+  }
+  .hallway[data-site='true'] .hallway__intro h2 {
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
+  }
+  .hallway[data-site='true'] .hallway__intro p {
+    margin-bottom: 0.6rem;
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
+  .hallway[data-site='true'] .hallway__controls {
+    bottom: max(1.4rem, env(safe-area-inset-bottom));
+    gap: 1.4em;
+  }
+  .hallway[data-site='true'] .hallway__label {
+    min-width: 14.5em;
+    white-space: nowrap;
+  }
+  .hallway[data-site='true'] .hallway__label strong {
+    font-size: 1.4em;
+  }
+  .hallway[data-site='true'] .hallway__label span {
+    font-size: 0.95em;
+  }
+}
+
+/* A phone on its side: hardly any height. The floors stand in a column on the
+   left again, small, the intro is a small card in the corner and the house
+   buttons are tucked in at the bottom. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .hallway[data-site='true'] .floors {
+    top: 50%;
+    left: calc(var(--edge) + 0.2rem);
+    transform: translateY(-50%);
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .hallway[data-site='true'] .floors__name {
+    display: none;
+  }
+  .hallway[data-site='true'] .floors__button {
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+  .hallway[data-site='true'] .floors__hatch {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+  .hallway[data-site='true'] .floors__frame {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .hallway[data-site='true'] .hallway__intro {
+    top: calc(var(--edge) * 0.6);
+    bottom: auto;
+    left: auto;
+    right: calc(var(--edge) * 0.6);
+    translate: none;
+    width: min(16.5rem, 38vw);
+    padding: 0.7rem 1rem 0.8rem 1.1rem;
+  }
+  .hallway[data-site='true'] .hallway__intro h2 {
+    margin-bottom: 0.3rem;
+    font-size: 0.9rem;
+  }
+  .hallway[data-site='true'] .hallway__intro p {
+    margin-bottom: 0.4rem;
+    font-size: 0.66rem;
+    line-height: 1.4;
+  }
+  .hallway[data-site='true'] .hallway__controls {
+    bottom: 0.7rem;
+    gap: 1.4em;
+  }
+  .hallway[data-site='true'] .hallway__step {
+    width: 3.2em;
+    height: 3.2em;
+  }
+  .hallway[data-site='true'] .hallway__label {
+    min-width: 12em;
+    padding: 0.45em 0.9em 0.5em;
+  }
+  .hallway[data-site='true'] .hallway__label strong {
+    font-size: 1.25em;
+  }
+  .hallway[data-site='true'] .hallway__label span {
+    font-size: 0.9em;
+  }
+}
+
+/* A narrow window on a computer: the floor names would run into the house. */
+@media (max-width: 900px) {
+  .hallway[data-site='true'] .floors__name {
+    display: none;
+  }
+}
+
+/* A phone, upright: the logo in the middle at the top, the buttons that switch
+   houses right under it and the floors a bar at the bottom, all across the whole width. Buttons with cut corners, drawn here
+   (the pictures the other views use would stretch). */
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  .hallway[data-site='true'] .floors {
+    --controls: max(1.4rem, env(safe-area-inset-bottom));
+    top: auto;
+    bottom: var(--controls);
+    left: calc(var(--edge) * 0.6);
+    right: calc(var(--edge) * 0.6);
+    transform: none;
+    flex-direction: row;
+    gap: 0.7rem;
+  }
+  .hallway[data-site='true'] .floors__row {
+    flex: 1;
+    min-width: 0;
+  }
+  .hallway[data-site='true'] .floors__frame,
+  .hallway[data-site='true'] .floors__shape,
+  .hallway[data-site='true'] .floors__hatch {
+    display: none;
+  }
+  .hallway[data-site='true'] .floors__button {
+    --cut: 0.9rem;
+    width: 100%;
+    height: 3.2rem;
+    isolation: isolate;
+    background: none;
+    backdrop-filter: none;
+    clip-path: none;
+  }
+  .hallway[data-site='true'] .floors__button::before,
+  .hallway[data-site='true'] .floors__button::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  .hallway[data-site='true'] .floors__button::before {
+    inset: 0;
+    background: rgba(158, 197, 255, 0.35);
+  }
+  .hallway[data-site='true'] .floors__button::after {
+    --cut: 0.8rem;
+    inset: 1.5px;
+    background: rgba(14, 17, 17, 0.88);
+  }
+  .hallway[data-site='true'] .floors__button[aria-current]::after {
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0 1px, transparent 1px 7px), #0072b6;
+  }
+  .hallway[data-site='true'] .hallway__intro {
+    bottom: calc(max(1.4rem, env(safe-area-inset-bottom)) + 3.2rem + 1rem); /* above the floors bar */
+  }  /* the logo in the middle, the house buttons right under it, as wide as the floors bar */
+  .hallway[data-site='true'] .hallway__logo {
+    left: 50%;
+    translate: -50% 0;
+  }
+  .hallway[data-site='true'] .hallway__controls {
+    top: calc(var(--edge) * 0.6 + 3.7rem);
+    bottom: auto;
+    left: calc(var(--edge) * 0.6);
+    right: calc(var(--edge) * 0.6);
+    translate: none;
+    align-items: stretch;
+    gap: 0.7rem;
+  }
+  .hallway[data-site='true'] .hallway__step {
+    flex: none;
+    width: 4.4rem;
+    height: auto;
+  }
+  .hallway[data-site='true'] .hallway__label {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* A short phone screen (the browser's own bars take a lot): a smaller intro,
+   or only its title, so the house stays in view. */
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .hallway[data-site='true'] .hallway__intro {
+    padding: 0.7rem 1rem 0.8rem 1.1rem;
+  }
+  .hallway[data-site='true'] .hallway__intro p {
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+}
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) and (max-height: 600px) {
+  .hallway[data-site='true'] .hallway__intro p {
+    display: none;
   }
 }

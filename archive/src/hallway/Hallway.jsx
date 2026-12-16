@@ -67,7 +67,7 @@ export function Hallway({ houses, site = false }) {
       )}
       {site && <FloorButtons current={auto ? null : floor} onChange={setFloor} />}
       {site && (
-        <aside className="hallway__intro" data-shown={intro && !auto}>
+        <aside className="hallway__intro" data-shown={intro && !auto} onClick={() => setIntro(false)}>
           <svg className="pop" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true">
             <path className="pop__ring" d="M-6 18.7 L18.7 -6 H306 V131.3 L281.3 156 H-6 Z" />
             <path className="pop__frame" d="M0 20 L20 0 H300 V130 L280 150 H0 Z" />

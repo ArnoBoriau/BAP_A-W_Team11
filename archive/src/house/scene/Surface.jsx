@@ -7,28 +7,29 @@
 // A surface that isn't filled in yet (BLANK) is white plaster (see
 // plasterMaterial.js). Only the part you point at or picked gets an outline.
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { useSurfaceMaterial } from './useSurfaceMaterial'
 import { MirrorProbe } from './MirrorProbe'
-import { MOVED, markMoving } from './shadows'
+import { markMoving } from './shadows'
 import { SceneryParts } from './Scenery'
 import { Doors, isLeaf } from './Doors'
 import { outlineEdges } from './plasterMaterial'
 import { BLOCK, raycastIf } from './pointer'
 import { FOOTPRINT, OUTSIDE_ID, focusLevelOf, visibleIn } from '../config/room'
-import { DECK, cutaway, delayOf } from './cutaway'
+import { cutaway, delayOf } from './cutaway'
+import { CUT_HEIGHT, HIDDEN, clippedPlaster, dropOf, isGone, makeClip, makeFold, stepFold } from './foldMotion'
 import { handHover } from '../hands/handTracker'
 
-export const CUT_HEIGHT = 0.12 // fraction of wall height left when cut away
+export { CUT_HEIGHT, HIDDEN }
 const CUT_THRESHOLD = 0.3 // how far the camera must be "behind" a wall before it folds
+const UNFOLD_THRESHOLD = 0.1 // …and how far back it must turn before the wall stands up again (so a camera hovering at the edge doesn't make it flap)
 const SELECT_COLOR = '#0072b6' // agora. blue: reads on the white plaster and on the dark stage
 const HOVER_COLOR = '#6f6c66'
 const FADE_SECONDS = 0.6
-export const HIDDEN = 0.02
-export const FOLD_SECONDS = 1
+export const FOLD_SECONDS = 1.3 // the longest a fold takes to settle (foldMotion.js), for hiding what has gone down
 const HINT_COLOR = '#0072b6' // agora. blue
 const HINT_STRENGTH = 0.6 // emissive at the top of a pulse
 const HINT_SECONDS = 1.8 // one pulse
@@ -50,19 +51,26 @@ const toCamera = new THREE.Vector3()
 // "Looks from": the direction the camera looks in, not where it stands. So
 // zooming changes nothing: a camera zoomed in close (even inside the house)
 // gets the same cutaway as one far out, for the same angle.
-function foldTarget(fold, level, focusRoomId, camera) {
+function foldTarget(fold, level, focusRoomId, camera, folded = false) {
   if (level !== focusLevelOf(focusRoomId)) return 1
   // Towards the camera = against the way it looks, flat on the floor.
   camera.getWorldDirection(toCamera).negate().setY(0).normalize()
   const facing = toCamera.x * fold.normal[0] + toCamera.z * fold.normal[1]
-  if (fold.owner === focusRoomId) return facing < -CUT_THRESHOLD ? CUT_HEIGHT : 1
-  if (fold.owner === OUTSIDE_ID) return facing > CUT_THRESHOLD ? CUT_HEIGHT : 1
+  const limit = folded ? UNFOLD_THRESHOLD : CUT_THRESHOLD
+  if (fold.owner === focusRoomId) return facing < -limit ? CUT_HEIGHT : 1
+  if (fold.owner === OUTSIDE_ID) return facing > limit ? CUT_HEIGHT : 1
   if (!fold.outer) return CUT_HEIGHT
-  return facing < -CUT_THRESHOLD ? CUT_HEIGHT : 1
+  return facing < -limit ? CUT_HEIGHT : 1
 }
 
 export function Surface({ surface, parts, definition, selected, onSelect, focusRoomId, hint = false }) {
-  const material = useSurfaceMaterial(definition, WORLD_UV)
+  // Where the surface's floor line is: what slides below it is cut off (foldMotion.js).
+  const floorY = useMemo(() => {
+    const lowest = Math.min(...parts.map((p) => Math.min(p.geometry.boundingBox.min.y, p.fold?.base ?? Infinity)))
+    return Number.isFinite(lowest) ? lowest : 0
+  }, [parts])
+  const clip = useMemo(() => makeClip(floorY), [floorY])
+  const material = useSurfaceMaterial(definition, WORLD_UV, undefined, clip)
 
   // A hint (nothing picked for a while, see App.jsx): the empty parts glow
   // softly in agora. blue, all in step, so the missing ones are easy to find.
@@ -147,6 +155,8 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
           key={i}
           groupRef={i === 0 ? firstRef : undefined}
           part={part}
+          floorY={floorY}
+          clip={clip}
           visible={visible[i]}
           focusRoomId={focusRoomId}
           material={material}
@@ -167,7 +177,7 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
 
 // One part: its mesh, its outline, the fading old material, and the scenery
 // that goes with it, all folding together.
-function Part({ groupRef, part, visible, focusRoomId, material, castShadow, userData, handlers, outline, lineColor, lineWidth, outgoing, onFaded }) {
+function Part({ groupRef, part, floorY, clip, visible, focusRoomId, material, castShadow, userData, handlers, outline, lineColor, lineWidth, outgoing, onFaded }) {
   const { geometry, fold, level, attached, attachedNames } = part
   const { rest, leaves } = useMemo(() => {
     const rest = []
@@ -175,9 +185,19 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
     attached.forEach((g, i) => (isLeaf(attachedNames[i]) ? leaves.push({ name: attachedNames[i], geometry: g }) : rest.push(g)))
     return { rest, leaves }
   }, [attached, attachedNames])
-  const base = fold ? (fold.base ?? 0) : level === 'roof' || level === 'upper' ? DECK : geometry.boundingBox.min.y
+  // From the floor line to the top of the part and what hangs on it: how far it slides to be gone.
+  const travel = useMemo(() => Math.max(0.01, Math.max(geometry.boundingBox.max.y, ...attached.map((g) => g.boundingBox.max.y)) - floorY), [geometry, attached, floorY])
+  const plaster = useMemo(() => clippedPlaster(clip), [clip])
   const foldRef = useRef()
-  const waiting = useRef({ target: 1, left: 0, from: 1, t: 1 })
+  const motion = useRef(null)
+  const shell = useRef()
+  const setShell = useCallback(
+    (node) => {
+      shell.current = node
+      if (groupRef) groupRef.current = node
+    },
+    [groupRef],
+  )
   const decided = useRef({ focus: null, target: 1 })
   const [held, setHeld] = useState(visible)
   const [was, setWas] = useState(visible)
@@ -203,51 +223,48 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
       const d = decided.current
       if (cutaway.latch && d.focus !== focusRoomId) {
         d.focus = focusRoomId
-        d.target = !fold ? 1 : level === focusLevelOf(focusRoomId) ? CUT_HEIGHT : foldTarget(fold, level, focusRoomId, camera)
+        d.target = !fold ? 1 : level === focusLevelOf(focusRoomId) ? CUT_HEIGHT : foldTarget(fold, level, focusRoomId, camera, motion.current?.target === CUT_HEIGHT)
       }
-      target = cutaway.latch ? d.target : fold ? foldTarget(fold, level, focusRoomId, camera) : 1
+      target = cutaway.latch ? d.target : fold ? foldTarget(fold, level, focusRoomId, camera, motion.current?.target === CUT_HEIGHT) : 1
     }
-    const wait = waiting.current
-    const before = foldRef.current.scale.y
-    if (target !== wait.target) {
-      wait.target = target
-      wait.left = delayOf(level, !!fold, target < 1, order, target === HIDDEN)
-      wait.from = before
-      wait.t = 0
+    // A piece that is hidden when it first appears starts hidden, it doesn't slide down first.
+    const m = (motion.current ??= makeFold(visible || !cutaway.spread ? 1 : HIDDEN))
+    const delay = delayOf(level, !!fold, target < 1, order, target === HIDDEN)
+    let changed = stepFold(m, target, delay, delta, !!cutaway.spread)
+    if (changed) foldRef.current.position.y = -dropOf(m, travel)
+    // In the hallway a piece is only drawn from when it starts to come back
+    // until it has gone down, not while it waits down there for its turn.
+    if (cutaway.spread && shell.current) {
+      const show = (visible || held) && !isGone(m)
+      if (shell.current.visible !== show) {
+        shell.current.visible = show
+        changed = true
+      }
     }
-    if (wait.left > 0) {
-      wait.left -= delta
-      return
-    }
-    if (cutaway.spread) {
-      wait.t = Math.min(1, wait.t + delta / FOLD_SECONDS)
-      foldRef.current.scale.y = wait.from + (target - wait.from) * THREE.MathUtils.smootherstep(wait.t, 0, 1)
-    } else foldRef.current.scale.y = THREE.MathUtils.damp(before, target, 8, delta)
-    if (Math.abs(foldRef.current.scale.y - before) > MOVED) markMoving() // it folds: so do its shadows
+    if (changed) markMoving() // it folds: so do its shadows
   })
 
   return (
-    <group ref={groupRef} visible={visible || held}>
-      <group position-y={base}>
-        <group ref={foldRef}>
-          <group position-y={-base}>
-            <mesh
-              geometry={geometry}
-              material={material}
-              castShadow={castShadow}
-              receiveShadow
-              userData={userData}
-              raycast={raycastIf(visible)}
-              {...handlers}
-            />
-            {outline && outline.length > 0 && (
-              <Line points={outline} segments color={lineColor} lineWidth={lineWidth} raycast={() => null} />
-            )}
-            {outgoing && <FadeOut key={outgoing.id} definition={outgoing.definition} geometry={geometry} onDone={onFaded} />}
-            <SceneryParts geometries={rest} solid={visible} />
-            {leaves.length > 0 && <Doors pieces={leaves} />}
-          </group>
-        </group>
+    <group
+      ref={setShell}
+      visible={visible || held}
+    >
+      <group ref={foldRef}>
+        <mesh
+          geometry={geometry}
+          material={material}
+          castShadow={castShadow}
+          receiveShadow
+          userData={userData}
+          raycast={raycastIf(visible)}
+          {...handlers}
+        />
+        {outline && outline.length > 0 && (
+          <Line points={outline} segments color={lineColor} lineWidth={lineWidth} clippingPlanes={clip} raycast={() => null} />
+        )}
+        {outgoing && <FadeOut key={outgoing.id} definition={outgoing.definition} geometry={geometry} clip={clip} onDone={onFaded} />}
+        <SceneryParts geometries={rest} solid={visible} material={plaster} />
+        {leaves.length > 0 && <Doors pieces={leaves} material={plaster} />}
       </group>
     </group>
   )
@@ -266,8 +283,8 @@ function probePosition(surface, part) {
 }
 
 // The previous material, drawn over the part and faded to nothing.
-function FadeOut({ definition, geometry, onDone }) {
-  const material = useSurfaceMaterial(definition, WORLD_UV, FADE_MATERIAL)
+function FadeOut({ definition, geometry, clip, onDone }) {
+  const material = useSurfaceMaterial(definition, WORLD_UV, FADE_MATERIAL, clip)
   const meshRef = useRef()
   const progress = useRef(0)
 

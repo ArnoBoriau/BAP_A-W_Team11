@@ -47,6 +47,7 @@ export function MirrorProbe({ material, position, hide }) {
     seen.current = houseChanges.version
     since.current = 0
     const own = hide.current
+    const shown = own?.visible
     const background = scene.background
     if (own) own.visible = false
     scene.background = scene.environment ?? background
@@ -54,7 +55,7 @@ export function MirrorProbe({ material, position, hide }) {
     // the material reads a pre-blurred copy (PMREM); rebuild it from this capture
     fbo.texture.needsPMREMUpdate = true
     scene.background = background
-    if (own) own.visible = true
+    if (own) own.visible = shown // back as it was: a part waiting down for its turn (Surface.jsx) stays hidden
   })
 
   return <primitive object={camera} position={position} />
