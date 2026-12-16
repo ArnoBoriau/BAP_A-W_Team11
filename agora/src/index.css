@@ -4233,6 +4233,10 @@ button[data-hand-press] {
   top: 50%;
   left: 50%;
   translate: -50% -50%;
+  /* The artwork is already pale but see-through, so brightness can't lift it:
+     make it solid white, then stack copies of itself (a drop-shadow with no
+     offset or blur adds its alpha) and a soft blue glow. */
+  filter: brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 5px rgba(140, 180, 255, 0.9));
 }
 
 .hall__rings img:nth-child(1) { width: 12rem; height: 12rem; }
@@ -4261,7 +4265,7 @@ button[data-hand-press] {
 @keyframes hall-ring {
   0%,
   100% {
-    opacity: 0.35;
+    opacity: 0.6;
     scale: 0.94;
   }
   50% {
