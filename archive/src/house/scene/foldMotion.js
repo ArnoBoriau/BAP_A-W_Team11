@@ -64,7 +64,8 @@ export const isGone = (fold) => fold.value <= HIDDEN + 1e-3
 // A clipping plane that cuts away everything below `floorY` (needs
 // renderer.localClippingEnabled). Nothing at rest reaches below the lowest
 // point of what it is made for, so only what has slid down is cut.
-export const makeClip = (floorY) => [new THREE.Plane(new THREE.Vector3(0, 1, 0), -floorY)]
+// A few millimetres below the floor line, so the foot of a standing wall, exactly on it, is never nibbled away.
+export const makeClip = (floorY) => [new THREE.Plane(new THREE.Vector3(0, 1, 0), -(floorY - 0.003))]
 export const CLIPPED = { clipShadows: true }
 
 // White plaster that is cut by the same plane (scenery that slides with a wall).
