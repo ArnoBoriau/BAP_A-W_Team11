@@ -215,6 +215,7 @@ button {
 
 .place__card::before,
 .place__card::after {
+  --cut: 1.125rem; /* set here, not inherited: @property --cut below doesn't inherit */
   content: '';
   position: absolute;
   inset: 0;
@@ -2325,6 +2326,7 @@ kbd {
 
 .hud-button::before,
 .hud-button::after {
+  --cut: 0.875rem; /* set here, not inherited: @property --cut doesn't inherit */
   content: '';
   position: absolute;
   inset: 0;
