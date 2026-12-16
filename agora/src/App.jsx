@@ -40,7 +40,7 @@ import { HudEffects } from './ui/HudEffects'
 import { useArrivalHold } from './ui/useArrivalHold'
 import { useSettle } from './ui/useSettle'
 import { hudTargets } from './ui/hudTargets'
-import { useDesignCard, useInterlude } from './ui/useInterlude'
+import { useInterlude } from './ui/useInterlude'
 import { Notices } from './ui/Notices'
 import { HandInput } from './hands/HandInput'
 import { LoadingScreen } from './ui/LoadingScreen'
@@ -92,8 +92,7 @@ function PlayerScreen({ player }) {
   const waitingFor = !finished && role === 'placer' && game.phase === 'material' && step !== 'switch' && !sentHold
   const held = useArrivalHold((waitingFor && step !== 'reveal') || arrived, arrived, game.round)
   const placing = arrived && !held
-  const card = useDesignCard(placing && !game.lastMove, game.sentAt) // "It's your turn to design", in the first turn once the material is in (later: after the reveal)
-  const shown = sentHold ? null : (step ?? (card ? 'switch' : null))
+  const shown = sentHold ? null : step
   const awaiting = waitingFor || held
   // Where the two glitch lines are: the design puts them elsewhere on each screen.
   // None on the screens where the 3D house is shown.

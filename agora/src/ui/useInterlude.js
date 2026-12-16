@@ -5,8 +5,8 @@
 //   the placer → 'switch' (from the house to the picker)
 // Only local timing: the game itself has already moved on.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { LASER, laserStart } from '../config/laser'
+import { useLayoutEffect, useState } from 'react'
+import { LASER } from '../config/laser'
 import { isFinished } from '../state/game'
 
 export const REVEAL_MS = 10000
@@ -54,31 +54,4 @@ export function useInterlude(game, player) {
   }, [step, state])
 
   return step
-}
-
-// Designing next: once the material has arrived ("Material received", the
-// scanner, has played), the card "It's your turn to design" (Figma 1003:68023)
-// for SWITCH_MS, then the room is yours. Not when a window opens mid-turn.
-export function useDesignCard(placing, sentAt) {
-  const [at, setAt] = useState(null) // when the card comes (performance.now())
-  const [on, setOn] = useState(false)
-  const was = useRef(placing)
-  useEffect(() => {
-    if (placing && !was.current) setAt(laserStart(sentAt) + LASER.in.total * 1000)
-    was.current = placing
-  }, [placing, sentAt])
-  useEffect(() => {
-    if (at === null) return
-    const wait = Math.max(0, at - performance.now())
-    const start = setTimeout(() => setOn(true), wait)
-    const end = setTimeout(() => {
-      setOn(false)
-      setAt(null)
-    }, wait + SWITCH_MS)
-    return () => {
-      clearTimeout(start)
-      clearTimeout(end)
-    }
-  }, [at])
-  return on
 }
