@@ -94,9 +94,10 @@ export function settle(state) {
   let s = state
   for (let i = 0; i < 4; i++) {
     const d = derive(s)
-    if (s.computer && s.peerOnline && s.peerHere && s.peerReady && s.link === 'open') {
-      // A real person stepped up in the other hall, and is done with their
-      // meeting and intro: until then the computer keeps playing against us.
+    if (s.computer && s.peerOnline && s.peerHere && (s.peerReady || !d.playing) && s.link === 'open') {
+      // A real person stepped up in the other hall. If we're already playing,
+      // the computer keeps playing against us until they're done with their
+      // meeting and intro. If we're still in ours too, it steps out right away.
       s = { ...s, computer: false, notice: 'joined' }
     } else if (!s.computer && !d.replaced && s.last.people && !d.people && d.here) {
       // They walked away mid-game: still together, so no brief.
