@@ -4,7 +4,7 @@
 //
 //   the other hall plays with the computer → "Someone in the other hall builds alone. Step in?" (pulse + ring)
 //   nobody here, the other hall is         → "Waiting for you" + "Someone in the other hall is waiting…" (pulse + ring)
-//   nobody here (the start)                → "Waiting for the other hall" + "Step in front of the screen…" (ring), lobby 0 / 2
+//   nobody here (the start, or walked out) → "Step in, the challenge awaits" + "Another player is needed…" (ring), lobby 0 / 2
 //   you're here, the other hall is empty   → "Waiting for the other hall" + "Another player
 //                                            is needed at the other end of the hall."
 //                                            (the computer joins after a while)
@@ -138,10 +138,11 @@ export function WaitingScreen() {
     pulsing = true
   } else if (!here) {
     // Where it starts (and after a refresh): the lobby, still empty.
-    title = 'Waiting for the other hall'
-    line = 'Step in front of the screen, another player is needed in the other hall.'
+    title = 'Step in, the challenge awaits'
+    line = 'Another player is needed in the other hall.'
     showRing = true
     countdown = true
+    pulsing = true // nobody in front of the screen (also: walked out mid-game): the ring beats faster, to be stepped into
   } else {
     title = 'Waiting for the other hall'
     line = 'Another player is needed in the other hall.'
