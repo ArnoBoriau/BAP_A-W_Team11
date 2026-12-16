@@ -6,7 +6,7 @@
 export const LASER = {
   //    sweep: when it starts to move · total: the whole player animation · dir: 1 in (from the top right), -1 out (back to it)
   in: { sweep: 1.5, total: 5.5, dir: 1 },
-  out: { sweep: 0.8, total: 4, dir: -1 },
+  out: { sweep: 3.3, total: 5.5, dir: -1 },
 }
 export const LEAD = 0.25 // it lights up this long before it moves
 export const SWEEP = 1.3 // how long it takes from one side to the other

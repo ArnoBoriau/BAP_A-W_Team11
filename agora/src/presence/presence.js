@@ -11,7 +11,10 @@
 // Being a candidate fills a "dwell" timer. Only after ENTER seconds of that do
 // we flip to present, so a passer-by who glances over never starts the game.
 // Once present, we only drop back after LEAVE seconds without a candidate,
-// so looking away for a moment doesn't pause it.
+// so looking away for a moment doesn't pause it. And once present, a face
+// that can't be seen (a hand over it, a sleeve, a mask) doesn't count against
+// you: with the shoulders still there and close, you're still there. To start
+// it you have to show your face, a person who only shows shoulders doesn't.
 
 const NOSE = 0
 const LS = 5
@@ -22,7 +25,7 @@ export const TUNING = {
   minShoulder: 0.1, // shoulder width as a fraction of frame width (≈ distance)
   maxSpeed: 0.35, // frame widths per second; faster than this = passing by
   enter: 1.5, // seconds of steady presence before we call it "present"
-  leave: 6, // seconds without a candidate before we call it "gone" (looking away for a while is fine)
+  leave: 3, // seconds without a candidate before we call it "gone" (looking away for a moment is fine)
 }
 
 export function createPresence(tuning = TUNING) {
@@ -55,7 +58,9 @@ export function createPresence(tuning = TUNING) {
       state.speed = 0
     }
 
-    state.candidate = !!person && person.size >= t.minShoulder && person.facing && state.speed <= t.maxSpeed
+    // facing, or (once present) the face just isn't visible: a hand over it
+    const faceOk = !!person && (person.facing || (state.present && person.faceHidden))
+    state.candidate = faceOk && person.size >= t.minShoulder && state.speed <= t.maxSpeed
 
     if (state.candidate) {
       state.dwell = Math.min(t.enter, state.dwell + dt)
@@ -86,5 +91,7 @@ function measure(points, minConf) {
   const lo = Math.min(x(LS), x(RS))
   const hi = Math.max(x(LS), x(RS))
   const facing = c(NOSE) >= minConf && x(NOSE) > lo && x(NOSE) < hi
-  return { size: hi - lo, facing, x: (lo + hi) / 2 }
+  // no nose to be seen at all (not one outside the shoulders: that's side-on)
+  const faceHidden = c(NOSE) < minConf
+  return { size: hi - lo, facing, faceHidden, x: (lo + hi) / 2 }
 }

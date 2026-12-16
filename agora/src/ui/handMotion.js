@@ -21,10 +21,10 @@ import { COLOR, KINDS, drawBox } from '../particles/render/tracker'
 
 export const STEPS = [
   { id: 'live', title: 'Move your hand' },
-  { id: 'pinch', title: 'Pinch to choose' },
-  { id: 'drag', title: 'Pinch and move to turn around' },
-  { id: 'zoom', title: 'Come closer to look closer' },
-  { id: 'fist', title: 'Make a fist to move along' },
+  { id: 'pinch', title: 'Pinch to select' },
+  { id: 'drag', title: 'Pinch and move to rotate' },
+  { id: 'zoom', title: 'Move closer to zoom' },
+  { id: 'fist', title: 'Fist and move to drag' },
 ]
 
 // The pace: calm, for people who have never used their hands like this.
@@ -56,7 +56,7 @@ const MOTIONS = {
   zoom: (pose) =>
     gsap
       .timeline()
-      .to(pose, { scale: 1.5, duration: 0.8, ease: 'power2.inOut' })
+      .to(pose, { scale: 1.35, duration: 0.8, ease: 'power2.inOut' })
       .to(pose, { scale: 1, duration: 0.8, ease: 'power2.inOut' }, '+=0.2'),
   fist: (pose) =>
     gsap
@@ -68,7 +68,7 @@ const MOTIONS = {
       .to(pose, { fist: 0, duration: 0.3, ease: 'power2.inOut' }),
 }
 
-const UNIT = 0.22 // one palm length, as a fraction of the canvas height (about 300 px tall at 1080p, as in the design)
+const UNIT = 0.24 // one palm length, as a fraction of the canvas height (the canvas is taller too: the hand is about a quarter bigger than the design's 300 px)
 // The drawn hand reaches further up (fingers) than down (wrist): shift it so it
 // looks centred in the canvas, in palm lengths.
 const LIFT = 0.35
@@ -94,27 +94,41 @@ const GROUPS = {
 const FOCUS = {
   wait: ['tips', 'wrist'],
   live: ['tips', 'wrist'],
+  // The boxes of Figma 1003:63578, round the fingers that matter in each step:
+  // the pinching thumb and index (pinch, pinch and move), the whole hand
+  // coming closer (zoom), the curled fingers (fist).
   pinch: ['pinch'],
   drag: ['pinch'],
   zoom: ['tips', 'wrist'],
-  fist: ['fist', 'wrist'],
+  fist: ['fist'],
 }
 const BLINK = 0.06 // a box flickers on, as the tracker's do
-// A few loose dots round the hand, in palm lengths from its centre: the
-// tracker's noise, kept quiet.
-const DOTS = [[-1.05, -0.55], [-0.6, 0.15], [0.62, -1.6], [0.95, -0.25], [1.25, 0.25], [-0.85, 0.95], [0.45, 1.25], [-0.15, 1.45]]
+// Where the drawn hand's 21 points are on the screen, in CSS px, for a pose
+// on this canvas: the same placing as handDrawer's. The intro's particles
+// form the hand there (introParticles.js).
+export function handOnScreen(canvas, pose) {
+  const r = canvas.getBoundingClientRect()
+  const unit = r.height * UNIT
+  return handPoints(pose).map(([x, y]) => [r.left + r.width / 2 + x * unit, r.top + r.height / 2 + (y + LIFT) * unit])
+}
 
 // The five steps on `tl`, one after the other: each title comes in, the hand
 // shows it, the title goes. `titles`: one element per step, in STEPS order.
 // `dashes`: optional, one element per step, lit (data-on) for the step that plays.
-export function addSteps(tl, titles, pose, dashes = []) {
+// from: the step to start at (0: all five).
+// shown: the first title is already up (it waited for a hand): no fade-in for it.
+export function addSteps(tl, titles, pose, dashes = [], shown = false, onStep = null, from = 0) {
   STEPS.forEach((step, i) => {
+    if (i < from) return // (the reminder starts at "Pinch to select")
     tl.addLabel(step.id, '-=0.1')
     tl.set(pose, { focus: step.id }, step.id)
+    if (onStep) tl.call(onStep, [i], step.id)
     dashes.forEach((dash, j) => tl.set(dash, { attr: { 'data-on': String(j === i) } }, step.id))
-    tl.fromTo(titles[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, step.id)
-    tl.add(MOTIONS[step.id](pose).timeScale(SPEED), `${step.id}+=${READ}`)
-    tl.to(titles[i], { opacity: 0, y: -12, duration: 0.3, ease: 'power1.in' }, `>${HOLD}`)
+    if (shown && i === 0) tl.set(titles[i], { opacity: 1, y: 0 }, step.id)
+    else tl.fromTo(titles[i], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, step.id)
+    tl.add(MOTIONS[step.id](pose).timeScale(SPEED), `${step.id}+=${shown && i === 0 ? 0 : READ}`)
+    // the last title goes slowest: the hand turns to particles right after it
+    tl.to(titles[i], { opacity: 0, y: -12, duration: i === STEPS.length - 1 ? 0.7 : 0.45, ease: 'sine.inOut' }, `>${HOLD}`)
   })
   return tl
 }
@@ -177,15 +191,6 @@ export function handDrawer(getCanvas, pose) {
       const coming = wanted.includes(g) && shown[g] < 0.6
       if (shown[g] > 0.01 && !(coming && Math.floor(time / BLINK) % 2)) drawFocus(ctx, pts, GROUPS[g], unit, u, shown[g], time)
     }
-
-    // The dots, round the palm.
-    const centre = [0, 5, 9, 17].reduce((sum, i) => [sum[0] + points[i][0] / 4, sum[1] + points[i][1] / 4], [0, 0])
-    const dot = 3 * u
-    DOTS.forEach(([dx, dy], i) => {
-      const [x, y] = toPx([centre[0] + dx, centre[1] + dy])
-      ctx.fillStyle = `rgba(${COLOR}, ${0.3 + 0.3 * Math.sin(time * 1.3 + i * 1.7) ** 2})`
-      ctx.fillRect(x - dot / 2, y - dot / 2, dot, dot)
-    })
   }
 }
 
@@ -243,10 +248,9 @@ function drawMarks(ctx, pts, marks, u) {
   for (const i of marks) drawBox(ctx, pts[i][0] - size / 2, pts[i][1] - size / 2, size, size, KINDS.small, u)
 }
 
-// A focus group at `alpha`: the tracker's box (large: with its label and a
-// score that flickers a little, as it does on the particles screen) round its
+// A focus group at `alpha`: a box (corner squares, as in the design) round its
 // points, at least `min` palm lengths, and small boxes on its marks.
-function drawFocus(ctx, pts, { box, marks, min, kind, label }, unit, u, alpha, time) {
+function drawFocus(ctx, pts, { box, marks, min }, unit, u, alpha) {
   const xs = box.map((i) => pts[i][0])
   const ys = box.map((i) => pts[i][1])
   const pad = unit * 0.14
@@ -255,9 +259,16 @@ function drawFocus(ctx, pts, { box, marks, min, kind, label }, unit, u, alpha, t
   const cy = (Math.min(...ys) + Math.max(...ys)) / 2
   const hw = half(Math.min(...xs), Math.max(...xs))
   const hh = half(Math.min(...ys), Math.max(...ys))
-  const score = (0.95 + 0.04 * Math.abs(Math.sin(time * 0.9))).toFixed(2)
   ctx.globalAlpha = alpha
-  drawBox(ctx, cx - hw, cy - hh, hw * 2, hh * 2, KINDS[kind], u, label ? `${label} ${score}` : null)
+  // As in the design (Figma "Steps hand movements" 1003:63578): a plain white
+  // box with a small square on each corner, no label.
+  const [x, y, w, h] = [cx - hw, cy - hh, hw * 2, hh * 2]
+  const corner = Math.max(6 * u, Math.min(w, h) * 0.07)
+  ctx.lineWidth = 1.5 * u
+  ctx.strokeStyle = `rgba(${COLOR}, 0.95)`
+  ctx.fillStyle = `rgba(${COLOR}, 1)`
+  ctx.strokeRect(x, y, w, h)
+  for (const [px, py] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) ctx.fillRect(px - corner / 2, py - corner / 2, corner, corner)
   drawMarks(ctx, pts, marks, u)
   ctx.globalAlpha = 1
 }

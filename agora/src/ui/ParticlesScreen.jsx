@@ -27,7 +27,7 @@ export function ParticlesScreen({ side }) {
   const [bare, setBare] = useState(true) // the caption (top left) is hidden; h shows it, for testing
 
   useEffect(() => {
-    document.title = `Particles · Hall ${side}`
+    document.title = `Particles · Player ${side}`
     const renderer = createRenderer(canvas.current)
     let clock = 0
     let game = null // the newest game state seen (both player windows send theirs)
@@ -101,8 +101,7 @@ export function ParticlesScreen({ side }) {
       <canvas ref={canvas} />
       <section className="particles__trace" aria-live="polite">
         <p className="particles__hall">
-          Hall {side}
-          {status ? ` · ${status}` : ''}
+          {status ?? ''}
         </p>
         {trace && (
           <>

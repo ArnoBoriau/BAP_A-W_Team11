@@ -21,7 +21,7 @@ import { handInput, onHandEvent } from '../hands/handTracker'
 import { STEPS, addSteps, handDrawer, restPose } from './handMotion'
 
 const IDLE_TEST = Number(new URLSearchParams(location.search).get('idle'))
-const IDLE_MS = IDLE_TEST > 0 ? IDLE_TEST * 1000 : 90_000 // no gesture this long: the reminder
+const IDLE_MS = IDLE_TEST > 0 ? IDLE_TEST * 1000 : 15000 // no gesture this long: the reminder
 
 export function HandReminder({ active }) {
   const game = useGame((s) => s.game)
@@ -70,13 +70,13 @@ function Card({ onDone }) {
   })
 
   useLayoutEffect(() => {
-    const pose = restPose()
+    const pose = { ...restPose(), live: 0, focus: STEPS[1].id } // not your own hand: it's the reminder, starting at "Pinch to select"
     const draw = handDrawer(() => canvas.current, pose)
     const ctx = gsap.context((self) => {
       const titles = self.selector('.hand-reminder__title')
       const tl = gsap.timeline({ onComplete: () => finish.current() })
       tl.from(root.current, { opacity: 0, y: 24, duration: 0.5, ease: 'power2.out' })
-      addSteps(tl, titles, pose)
+      addSteps(tl, titles, pose, [], false, null, 1)
       tl.to(root.current, { opacity: 0, y: 24, duration: 0.5, ease: 'power1.in' }, '-=0.1')
     }, root)
     gsap.ticker.add(draw)
@@ -88,7 +88,6 @@ function Card({ onDone }) {
 
   return (
     <aside ref={root} className="hand-reminder" role="status">
-      <span className="hand-reminder__eyebrow">Try this</span>
       <canvas ref={canvas} className="hand-reminder__hand" aria-hidden="true" />
       <div className="hand-reminder__titles">
         {STEPS.map((step) => (

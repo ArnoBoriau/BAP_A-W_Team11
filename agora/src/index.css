@@ -3,16 +3,19 @@
    The 3D canvas isn't affected, so clicking surfaces stays exact. */
 /* The root size follows the screen: 16px on a 1920 × 1080 screen (1rem =
    1/120 of the width, or 1/67.5 of the height, whichever is smaller), 32px on
-   a 4K TV. So the layout is the same on both, just sharper on 4K. Never under
-   14px, so a laptop window stays readable. */
+   a 4K TV. So the layout is the same on both, just sharper on 4K. No minimum:
+   the screens are laid out on a 120 × 67.5 rem frame, a floor would push them
+   past the edges of a small window. */
 html {
-  font-size: max(14px, min(0.8333vw, 1.4815vh));
+  font-size: min(0.8333vw, 1.4815vh);
 }
 
 :root {
-  /* The screen edge everything lines up on: 48 px all round at 1080p. */
-  --edge-x: 3rem;
-  --edge-y: 3rem;
+  /* The screen edge everything lines up on: 48 px all round at 1080p. On a screen
+     that isn't 16:9 the 120 × 67.5 rem frame the design is drawn on sits in the
+     middle, with bars above/below or left/right: the edge is the frame's. */
+  --edge-x: calc(3rem + max(0px, (100vw - 120rem) / 2));
+  --edge-y: calc(3rem + max(0px, (100vh - 67.5rem) / 2));
   /* A@W's black box with our concept's palette (same tokens as BAP11_blog):
      near-black, off-white text, thin rules, and one blue for what needs attention.
      The type is the designers' (Figma, BAP - Design): Michroma for titles, in
@@ -94,6 +97,7 @@ button {
 .viewport {
   position: absolute;
   inset: 0;
+  background: var(--bg);
 }
 
 /* --- placer: the screen over the room (ui/PlacePanel.jsx) ------------------ */
@@ -129,15 +133,11 @@ button {
 .place__head {
   position: absolute;
   left: 3.375rem;
-  bottom: 1.75rem;
+  bottom: 2.64rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   pointer-events: none;
-}
-
-.place__head .hud-dashes {
-  margin: 0 0 0.5rem 0.03rem;
 }
 
 .place__title {
@@ -151,20 +151,26 @@ button {
   line-height: 1.144;
 }
 
-.place__code {
-  display: flex;
+/* The finished house: bottom centre, "Together you built this house." with
+   "The next one waits" as the smaller title under it. */
+.place__head--finished {
+  left: 0;
+  right: 0;
   align-items: center;
-  gap: 1.5625rem;
-  margin-top: 0.6875rem;
-  color: #8798ad;
-  font-family: var(--font-text);
-  font-size: 0.5rem;
-  letter-spacing: 0.12em;
+  gap: 0.75rem;
+  text-align: center;
 }
 
-.place__code img {
-  width: 15.05rem;
-  height: 0.625rem;
+.place__head--finished .place__title {
+  max-width: none;
+}
+
+.place__subtitle {
+  margin: 0;
+  color: #cfd8e6;
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
 }
 
 /* A half-width window: a smaller title. */
@@ -179,7 +185,7 @@ button {
 .place__materials {
   position: absolute;
   top: 50%;
-  right: var(--edge-x);
+  right: calc(var(--edge-x) + 0.3125rem); /* the design's 53 px from the edge (Figma 1008:75172) */
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
@@ -191,15 +197,15 @@ button {
    edge (::before) round the dark (::after); the one you place gets the
    agora. blue edge, like the picker's chosen card. */
 .place__card {
-  --cut: 1.5rem;
+  --cut: 1.125rem; /* 18 px */
   --edge: rgba(255, 255, 255, 0.16);
   position: relative;
   isolation: isolate;
-  width: 14.125rem;
+  width: 15.4375rem; /* 247 px */
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  padding: 1.25rem 1.1875rem; /* a 188 × 149 px texture in a 226 px card */
+  gap: 1.25rem;
+  padding: 1.3125rem 1.3125rem 1.375rem; /* a 205 × 161 px texture in a 247 px card (Figma 1008:75173) */
   border: none;
   background: none;
   color: #ffffff;
@@ -209,6 +215,7 @@ button {
 
 .place__card::before,
 .place__card::after {
+  --cut: 1.125rem; /* set here, not inherited: @property --cut below doesn't inherit */
   content: '';
   position: absolute;
   inset: 0;
@@ -221,7 +228,7 @@ button {
 }
 
 .place__card::after {
-  --cut: 1.4375rem; /* the same cut, 1 px in */
+  --cut: 1.0625rem; /* the same cut, 1 px in */
   inset: 1px;
   background: rgba(7, 10, 12, 0.92);
 }
@@ -231,34 +238,216 @@ button.place__card {
 }
 
 .place__card[data-chosen='true'] {
-  --edge: linear-gradient(rgba(158, 197, 255, 0.8), rgba(158, 197, 255, 0.8)), #0072b6;
+  --edge: #9ec5ff;
 }
 
 .place__card[data-chosen='true']::after {
+  --cut: 1rem;
   inset: 2px;
+  background: #0e1111;
 }
 
+/* The texture: square, in a thin white frame. */
 .place__swatch {
-  height: 9.3125rem;
-  clip-path: polygon(0.75rem 0, 100% 0, 100% calc(100% - 0.75rem), calc(100% - 0.75rem) 100%, 0 100%, 0 0.75rem);
+  box-sizing: border-box;
+  height: 10.0625rem; /* 161 px */
+  border: 1.2px solid #ffffff;
 }
 
 .place__text {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.4375rem;
+  line-height: normal;
 }
 
 .place__material {
   overflow-wrap: anywhere;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
 }
 
 .place__note {
-  color: #8798ad;
-  font-size: 0.875rem;
+  color: #9aa8b8;
+  font-size: 0.75rem;
+}
+
+.place__item {
+  position: relative;
+}
+
+.place__expand {
+  position: absolute;
+  top: 1.8125rem; /* 8 px inside the texture's top right corner */
+  right: 1.8125rem;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.place__expand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.5px;
+  stroke-linejoin: miter;
+}
+
+.place__expand path {
+  vector-effect: non-scaling-stroke;
+}
+
+.place__expand-box {
+  fill: #0e1111;
+}
+
+.info {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(14, 17, 17, 0.85);
+}
+
+.info__backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: default;
+}
+
+.info__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64.25rem;
+  height: 40rem;
+  transform: translate(-50%, calc(-50% - 0.75rem));
+  color: #ffffff;
+  font-family: var(--font-text);
+}
+
+.info__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.info__title {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.info__swatch {
+  position: absolute;
+  top: 10.45625rem;
+  left: 6.0875rem;
+  width: 18.7rem;
+  height: 21.45625rem;
+  clip-path: polygon(0 0, 18.2875rem 0.8625rem, 18.7rem 21.45625rem, 0 20.46875rem);
+}
+
+.info__line,
+.info__text {
+  position: absolute;
+  left: 30.1875rem;
+  width: 26.875rem;
+  margin: 0;
+  white-space: pre;
+}
+
+.info__line {
+  top: 13.03rem;
+  font-size: 1.375rem;
+}
+
+.info__text {
+  top: 16.16rem;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.info__rows {
+  position: absolute;
+  top: 23.71875rem;
+  left: 30.1875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1875rem;
+  width: 26.875rem;
+  margin: 0;
+}
+
+.info__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.125rem;
+  border-bottom: 0.0625rem solid rgba(158, 197, 255, 0.4);
+}
+
+.info__row dt {
+  color: #9ec5ff;
+  font-size: 0.9375rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.info__row dd {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.info__close {
+  position: absolute;
+  top: 2.5rem;
+  right: 3.3125rem;
+  width: 18rem;
+  height: 8.625rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #ffffff;
+  font-family: var(--font-text);
+  cursor: pointer;
+}
+
+.info__close svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.info__close-text {
+  position: absolute;
+  top: 1rem;
+  left: 2.875rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.333;
+  letter-spacing: 0.25rem;
+  text-transform: uppercase;
 }
 
 /* Bottom centre: Confirm, or the dark bar while the material is on its way. */
@@ -266,38 +455,36 @@ button.place__card {
   position: absolute;
   bottom: var(--edge-y);
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
 }
 
-/* Waiting on the other side: the status bar moves to the middle of the
-   screen, bigger, so it's the first thing you see. */
 .place__action--waiting {
-  top: 50%;
-  bottom: auto;
-  transform: translate(-50%, -50%);
+  bottom: 2.773rem;
   pointer-events: none;
-  transition: top 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: notice-fade 0.4s ease-out;
+  filter: drop-shadow(0 0 0.3rem rgba(0, 114, 182, 0.4));
+  animation: notice-fade 0.4s ease-out, waiting-pulse 1.8s ease-in-out 0.4s infinite;
 }
 
-/* During the reveal: lower, so the placement in the middle stays in view. */
-.place__action--waiting[data-reveal='true'] {
-  top: 78%;
+@keyframes waiting-pulse {
+  50% {
+    scale: 1.035;
+    filter: drop-shadow(0 0 1.4rem rgba(0, 114, 182, 0.95));
+  }
 }
 
-.place__action--waiting .place__waiting {
-  gap: 1rem;
-  padding: 2rem 2.75rem;
-  font-size: 2rem;
+.place__waiting::after {
+  content: '';
+  position: absolute;
+  inset: 0.2rem;
+  background: linear-gradient(100deg, transparent 38%, rgba(158, 197, 255, 0.28) 50%, transparent 62%) 150% 0 / 250% 100% no-repeat;
+  animation: waiting-sweep 2.4s linear infinite;
+  pointer-events: none;
 }
 
-.place__action--waiting .place__waiting .waiting__dots {
-  gap: 0.375rem;
-}
-
-.place__action--waiting .place__waiting .waiting__dots i {
-  width: 0.375rem;
-  height: 0.375rem;
+@keyframes waiting-sweep {
+  to {
+    background-position: -50% 0;
+  }
 }
 
 /* While the material is on its way: the status bar (Figma 788:1242), cut
@@ -308,33 +495,13 @@ button.place__card {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 1.5625rem 1.875rem;
+  padding: 1.75rem 2rem;
   background: center / 100% 100% no-repeat;
   font-family: var(--font-text);
-  font-size: 1.5625rem;
+  font-size: 1.625rem;
   font-weight: 700;
   letter-spacing: -0.05em;
   white-space: nowrap;
-}
-
-.place__waiting .waiting__dots {
-  --me: #ffffff;
-  height: auto;
-  gap: 0.3125rem;
-}
-
-.place__waiting .waiting__dots i {
-  width: 0.3125rem;
-  height: 0.3125rem;
-}
-
-.place__ruler {
-  position: absolute;
-  top: calc(100% + 0.625rem);
-  left: 50%;
-  width: 40.5625rem;
-  height: 0.4375rem;
-  transform: translateX(-50%);
 }
 
 /* Bottom left: how to move around. A key, then what it does. */
@@ -435,33 +602,11 @@ button.place__card {
    square buttons, uppercase labels). Big enough for a pinch. */
 .floors {
   position: absolute;
-  top: 50%;
-  left: 3.375rem;
-  transform: translateY(-50%);
+  top: 24.5625rem;
+  left: 3.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1.71875rem; /* 27.5 px */
-}
-
-/* "LEVEL 3" and the ruler along the left (Figma 788:1349, 788:1350). */
-.floors__level {
-  position: absolute;
-  top: -2.05rem;
-  left: -0.875rem;
-  color: #8798ad;
-  font-family: var(--font-text);
-  font-size: 0.5rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.floors__rail {
-  position: absolute;
-  top: -0.75rem;
-  left: -0.875rem;
-  width: 0.5rem;
-  height: 21.5rem;
+  gap: 1.71875rem;
 }
 
 .floors__row {
@@ -534,8 +679,7 @@ button.place__card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-top: 1.25rem;
-  color: #ffffff;
+  color: rgba(158, 197, 255, 0.75);
   /* No backing: a tight dark edge keeps the names readable over a white wall. */
   --edge: rgba(14, 17, 17, 0.8);
   text-shadow:
@@ -555,21 +699,155 @@ button.place__card {
   font-weight: 700;
 }
 
-.floors__name small {
-  margin: 0.375rem 0 0.625rem;
-  color: #a9b8ca;
-  font-size: 0.5rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
+.fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.floors__name .hud-dashes {
-  margin-left: 0.03rem;
+.fx__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 103.2375rem;
+  height: 45.6915rem;
+  border-radius: 50%;
+  background: rgba(0, 114, 182, 0.25);
+  filter: blur(7.8rem);
+  transform: translate(-50%, -50%);
 }
 
-/* The placer's controls (ui/Controls.jsx; Figma 788:1245, 788:1389): a dark
-   panel with cut corners (its picture, as a background), in a thin frame and
-   corner brackets, "CONTROLS" and "4 GESTURES" over it. Bottom right. */
+.fx__lines {
+  position: absolute;
+  inset: 0;
+  background-position: 0 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  animation: fx-shimmer 5s steps(1) infinite;
+}
+
+@keyframes fx-shimmer {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  18% {
+    opacity: 0.8;
+    transform: translate(0.0625rem, -0.125rem);
+  }
+  34% {
+    opacity: 1;
+    transform: translate(-0.0625rem, 0.0625rem);
+  }
+  52% {
+    opacity: 0.7;
+    transform: translate(0, 0.125rem);
+  }
+  71% {
+    opacity: 0.95;
+    transform: translate(0.0625rem, 0);
+  }
+  86% {
+    opacity: 0.8;
+    transform: translate(-0.0625rem, -0.0625rem);
+  }
+}
+
+.fx__axes {
+  position: absolute;
+  top: 11.8rem;
+  left: 20.2988rem;
+  width: 72.9375rem;
+  height: 42.8125rem;
+}
+
+.fx__readout {
+  position: absolute;
+  top: 9.6025rem;
+  left: 20.2388rem;
+  margin: 0;
+  color: rgba(103, 169, 208, 0.8);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.hud-nav {
+  position: absolute;
+  top: 2.36rem;
+  left: calc(50% - 13.174rem);
+  display: flex;
+  width: 26.25rem;
+  height: 3.875rem;
+  color: #ffffff;
+  font-family: var(--font-text);
+  pointer-events: none;
+}
+
+.hud-nav__frame {
+  position: absolute;
+  top: -0.5375rem;
+  left: -0.475rem;
+  width: 27.375rem;
+  height: 5rem;
+}
+
+.hud-nav__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hud-nav__tab {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.hud-nav__tab:nth-of-type(1) {
+  width: 7.5rem;
+}
+
+.hud-nav__tab:nth-of-type(2) {
+  width: 10.5rem;
+}
+
+.hud-nav__tab:nth-of-type(3) {
+  width: 8.25rem;
+}
+
+.hud-nav__tab[data-current] {
+  background: rgba(197, 197, 197, 0.2);
+}
+
+.hud-nav__tab:nth-of-type(1) {
+  clip-path: polygon(0.75rem 0, 100% 0, 100% 100%, 0 100%, 0 0.75rem);
+}
+
+.hud-nav__tab:nth-of-type(3) {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.75rem), calc(100% - 0.75rem) 100%, 0 100%);
+}
+
+.hud-nav__hatch {
+  position: absolute;
+  z-index: -1;
+  top: 0.1875rem;
+  left: 0.25rem;
+  width: calc(100% - 0.5rem);
+  height: calc(100% - 0.375rem);
+}
+
+/* The placer's controls (ui/Controls.jsx; Figma 240:5203): a dark panel with
+   cut corners (its picture, as a background), in a thin frame. Bottom right. */
 .hud-controls {
   position: absolute;
   right: 3.3125rem;
@@ -581,40 +859,12 @@ button.place__card {
   pointer-events: none;
 }
 
-.hud-controls__brackets,
 .hud-controls__frame {
   position: absolute;
-}
-
-.hud-controls__brackets {
-  top: -1rem;
-  left: -1rem;
-  width: 23.1875rem;
-  height: 20.75rem;
-}
-
-.hud-controls__frame {
   top: -0.5rem;
   left: -0.5rem;
   width: 22.1875rem;
   height: 19.75rem;
-}
-
-.hud-controls__caption {
-  position: absolute;
-  bottom: calc(100% + 1.5rem);
-  left: 0;
-  color: #9ec5ff;
-  font-size: 0.5rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.hud-controls__caption--count {
-  left: auto;
-  right: 0;
-  color: #8798ad;
-  letter-spacing: 0.12em;
 }
 
 .hud-controls__panel {
@@ -665,29 +915,6 @@ button.place__card {
 
 .hud-controls__row dd::before {
   content: '• ';
-}
-
-.hud-controls__row .hud-dashes {
-  position: absolute;
-  left: 3.75rem;
-  bottom: -0.0156rem;
-}
-
-.hud-controls__rule {
-  position: absolute;
-  top: -0.5rem;
-  left: 0;
-  width: 18.4375rem;
-  height: 1px;
-}
-
-.hud-controls__number {
-  position: absolute;
-  top: 0;
-  right: 0.5rem;
-  color: #6f8197;
-  font-size: 0.4375rem;
-  letter-spacing: 0.1em;
 }
 
 /* Controls' "picker" variant: in a row, not over the screen (not used now). */
@@ -804,10 +1031,23 @@ a:focus-visible {
   gap: 0.8125rem;
   pointer-events: none;
   /* back to the corner once the meeting's screen has started to fade */
-  transition-property: top, right, gap;
-  transition-duration: 0.9s;
-  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  transition-delay: 0.6s;
+  transition-property: top, right, gap, opacity;
+  transition-duration: 1.4s, 1.4s, 1.4s, 0.6s;
+  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1), cubic-bezier(0.65, 0, 0.35, 1), cubic-bezier(0.65, 0, 0.35, 1), ease;
+  transition-delay: 0.3s, 0.3s, 0.3s, 0s;
+}
+
+/* While the start's particles make the cameras or take them apart
+   (ui/introParticles.js): gone at once, back a moment later. */
+.tile[data-dissolved='true'] {
+  opacity: 0;
+  transition-duration: 0.9s, 0.9s, 0.9s, 0.35s;
+}
+
+/* Waiting for the other hall: no cameras yet, they come with the meeting.
+   (They keep tracking, only the picture is hidden.) */
+.tile[data-waiting='true'] {
+  opacity: 0;
 }
 
 .tile__cam {
@@ -827,7 +1067,7 @@ a:focus-visible {
     0 var(--cut)
   );
   transition-property: width, height, border-color, border-width, --cut;
-  transition-duration: 0.9s;
+  transition-duration: 1.4s;
   transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
   transition-delay: inherit;
 }
@@ -900,17 +1140,11 @@ a:focus-visible {
   bottom: 0;
 }
 
-/* The viewfinder around both cameras: corner brackets 12 px out, captions
-   over them. Gone in the meeting, where the cameras leave the corner. */
+/* The viewfinder around both cameras: corner brackets 12 px out. */
 .tile__viewfinder {
   position: absolute;
   inset: -0.75rem;
   transition: opacity 0.4s ease 0.9s;
-}
-
-.tile[data-meeting='true'] .tile__viewfinder {
-  opacity: 0;
-  transition-delay: 0s;
 }
 
 .tile__bracket {
@@ -944,30 +1178,6 @@ a:focus-visible {
   border-width: 0 1.6px 1.6px 0;
 }
 
-/* "CAM 01 · YOU" over each camera, "● LIVE" over the right edge. */
-.tile__caption {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 0.75rem;
-  color: #8798ad;
-  font-family: var(--font-text);
-  font-size: 0.5rem;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.tile__caption--remote {
-  left: calc(0.75rem + 15.3125rem + 0.8125rem);
-}
-
-.tile__caption--live {
-  left: auto;
-  right: 0.75rem;
-  color: #7cffb2;
-}
-
 @media (max-width: 640px) {
   .tile__cam {
     height: 6.5rem;
@@ -996,10 +1206,12 @@ a:focus-visible {
   top: calc(50% - 20.85rem);
   right: calc(50% - 46.125rem);
   gap: 8.125rem;
+  transition-duration: 0.9s, 0.9s, 0.9s, 0.6s; /* going to the middle: as fast as it was */
   transition-delay: 0s;
 }
 
 .tile[data-meeting='true'] .tile__cam {
+  transition-duration: 0.9s;
   --cut: 2.25rem;
   width: 42.0625rem;
   height: 27.9375rem;
@@ -1205,8 +1417,8 @@ kbd {
      middle, fine scanlines and dots, on the app's own black (nothing of the
      room shows through). */
   background:
-    url('./assets/hud/waiting/glow.svg') center / 116.515rem 75.268rem no-repeat,
-    url('./assets/hud/waiting/effects.svg') -0.672rem 0 / 120.6675rem 67.5625rem no-repeat,
+    url('./assets/hud/waiting/glow.svg') center / max(116.515rem, 100%) max(75.268rem, 100%) no-repeat,
+    url('./assets/hud/waiting/effects.svg') 0 0 / 100% 100% no-repeat,
     var(--bg);
   transition:
     opacity 0.8s ease,
@@ -1217,10 +1429,22 @@ kbd {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  /* hold "Both here" for a beat, then fade out */
+  /* The gesture intro fades its backdrop in over this screen (1 s,
+     HandIntro.jsx IN.backdrop): only once that's opaque does this one go. */
   transition:
-    opacity 0.8s ease 0.9s,
-    visibility 0s linear 1.7s;
+    opacity 0.3s ease 1.1s,
+    visibility 0s linear 1.4s;
+}
+
+/* The meeting's title and bar go first, as the cameras turn to particles. */
+.meeting__text {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.5s ease;
+}
+
+.waiting[data-open='false'] .meeting__text {
+  opacity: 0;
 }
 
 /* The particles behind the waiting scenes (ui/ParticleBackdrop.jsx).
@@ -1256,11 +1480,11 @@ kbd {
   width: 0;
   height: 0;
   pointer-events: none;
-  --beat: 3.6s;
+  --beat: 2.8s;
 }
 
 .waiting[data-pulsing='true'] .pulse {
-  --beat: 1.8s;
+  --beat: 1.4s;
 }
 
 .pulse img {
@@ -1290,8 +1514,8 @@ kbd {
     scale: 1;
   }
   50% {
-    opacity: 0.35;
-    scale: 1.04;
+    opacity: 0.15;
+    scale: 1.08;
   }
 }
 
@@ -1299,11 +1523,44 @@ kbd {
   0%,
   100% {
     opacity: 0;
-    scale: 0.9;
+    scale: 0.8;
+    filter: brightness(1);
   }
   50% {
     opacity: 1;
-    scale: 1;
+    scale: 1.06;
+    filter: brightness(1.5) drop-shadow(0 0 2.5rem rgba(0, 114, 182, 0.9));
+  }
+}
+
+/* Ripples leaving the target with every beat. */
+.pulse::before,
+.pulse::after {
+  content: '';
+  position: absolute;
+  left: -15rem;
+  top: -15rem;
+  width: 30rem;
+  height: 30rem;
+  border: 0.125rem solid #4da6dc;
+  border-radius: 50%;
+  box-shadow: 0 0 2rem rgba(77, 166, 220, 0.6), inset 0 0 2rem rgba(77, 166, 220, 0.4);
+  opacity: 0;
+  animation: pulse-ripple var(--beat) ease-out infinite;
+}
+
+.pulse::after {
+  animation-delay: calc(var(--beat) / 2);
+}
+
+@keyframes pulse-ripple {
+  0% {
+    opacity: 0.9;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
   }
 }
 
@@ -1352,7 +1609,9 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .pulse__calm,
   .pulse__lit,
-  .pulse__turn {
+  .pulse__turn,
+  .pulse::before,
+  .pulse::after {
     animation-duration: 8s;
   }
 }
@@ -1376,9 +1635,9 @@ kbd {
 .waiting .waiting__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 5rem;
+  font-size: 3.8rem;
   font-weight: 400;
-  letter-spacing: -0.15rem;
+  letter-spacing: -0.114rem;
   line-height: 1.144;
   text-transform: none;
 }
@@ -1387,9 +1646,9 @@ kbd {
   margin: 0;
   color: #c0d9ff;
   font-family: var(--font-text);
-  font-size: 1.5625rem;
+  font-size: 1.125rem;
   font-weight: 500;
-  letter-spacing: -0.078rem;
+  letter-spacing: -0.056rem;
 }
 
 .waiting__card {
@@ -1418,6 +1677,34 @@ kbd {
   pointer-events: none;
 }
 
+/* The lobby: fades out as the meeting's particles take over. */
+.scene {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.7s ease;
+}
+
+.waiting[data-meeting='true'] .scene {
+  opacity: 0;
+}
+
+/* The meeting's backdrop (Figma "effects background"): little markers and
+   lines, fading in behind the cameras. */
+.meeting__backdrop {
+  position: absolute;
+  left: 1.563%;
+  top: 1.355%;
+  width: 96.77%;
+  height: 84.57%;
+  animation: meeting-backdrop 1.6s ease-out 1.6s both;
+}
+
+@keyframes meeting-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+
 .waiting .meeting__title {
   position: absolute;
   top: calc(50% + 13.15rem);
@@ -1428,13 +1715,13 @@ kbd {
   transform: translateX(-50%);
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: 5rem;
+  font-size: 3.8rem;
   font-weight: 400;
   line-height: 1.144;
-  letter-spacing: -0.15rem;
+  letter-spacing: -0.114rem;
   text-align: center;
   text-transform: none;
-  animation: meeting-in 0.6s ease-out 0.5s both;
+  animation: meeting-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 2.3s both;
 }
 
 .meeting__start {
@@ -1446,7 +1733,7 @@ kbd {
   align-items: center;
   gap: 0.875rem;
   transform: translateX(-50%);
-  animation: meeting-in 0.6s ease-out 0.7s both;
+  animation: meeting-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 2.7s both;
 }
 
 .meeting__bar {
@@ -1465,7 +1752,7 @@ kbd {
   background: #4da6dc;
   transform: scaleX(0);
   transform-origin: left;
-  animation: meeting-fill var(--brief) linear forwards paused;
+  animation: meeting-fill calc(var(--brief) - 3s) linear 3s forwards paused;
 }
 
 .meeting__bar i[data-running='true'] {
@@ -1480,6 +1767,15 @@ kbd {
   font-weight: 500;
   letter-spacing: -0.0625rem;
   white-space: nowrap;
+}
+
+/* "Switching turns" (ui/Interlude.jsx) lasts only SWITCH_MS. The meeting's
+   bar fills from 3 s on, for (--brief - 3 s): here that is half a second at
+   the very end. Its text comes in at 0.2 s (see .interlude--switch below), and
+   the bar runs out from there over the rest of the screen. */
+.interlude--switch .meeting__bar i {
+  animation-delay: 0.2s;
+  animation-duration: calc(var(--brief) - 0.2s);
 }
 
 @keyframes meeting-in {
@@ -1591,6 +1887,15 @@ kbd {
   font-family: var(--font-text);
 }
 
+.pick__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120rem;
+  height: 67.5rem;
+  translate: -50% -50%;
+}
+
 .pick__backdrop,
 .pick__preview {
   position: absolute;
@@ -1602,6 +1907,22 @@ kbd {
   position: absolute;
   display: block;
   max-width: none;
+}
+
+.pick__rule {
+  background: #9ec5ff;
+}
+
+/* The little number columns down both sides: 7 px type, the design's grey. */
+.pick__numbers {
+  margin: 0;
+  color: #8798ad;
+  font-family: var(--font-text);
+  font-size: 0.4423rem;
+  line-height: 1.0319rem;
+  letter-spacing: 0.0265rem;
+  white-space: pre;
+  opacity: 0.85;
 }
 
 /* The design's vignette: dark towards the edges. */
@@ -1806,31 +2127,64 @@ kbd {
 .pick__sent {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  text-align: center;
   animation: pick-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.pick__sent-eyebrow {
-  color: #9ec5ff;
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+/* the design's title: 76 px, the same tight letters as the picker's */
+.pick__sent-title {
+  position: absolute;
+  font-size: 4.75rem;
+  letter-spacing: -0.475rem;
+  text-align: center;
+  white-space: nowrap;
 }
 
-.pick__sent .pick__lead {
+/* the bar and its line, as on the waiting screen */
+.pick__sending {
+  position: absolute;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.875rem;
+  white-space: nowrap;
 }
 
-.pick__sent .waiting__dots {
-  --me: #9ec5ff;
+.pick__sending-bar {
+  position: relative;
+  width: 100%;
+  height: 0.235rem;
+  overflow: hidden;
+  border-radius: 6rem;
+  background: #d0e3ff;
+}
+
+.pick__sending-bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #4da6dc;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation:
+    sending-fill 1.6s cubic-bezier(0.22, 1, 0.36, 1) var(--wait) both,
+    sending-creep 90s linear calc(var(--wait) + 1.6s) both;
+}
+
+.pick__sending p {
+  margin: 0;
+  color: #d8e8ff;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.0625rem;
+}
+
+@keyframes sending-fill {
+  to { transform: scaleX(0.35); }
+}
+
+@keyframes sending-creep {
+  from { transform: scaleX(0.35); }
+  to { transform: scaleX(0.92); }
 }
 
 /* A new choice fades in: calm, not a flash. The text also rises a little;
@@ -1880,6 +2234,8 @@ kbd {
   margin: 0;
   font-size: 1.5625rem;
   font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
   text-transform: uppercase;
 }
 
@@ -1891,10 +2247,18 @@ kbd {
 
 .pick__about-meta {
   color: #8798ad;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pick__about-text {
   color: #d6e2f2;
+  /* never more than the panel holds: three lines, then an ellipsis */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* The meters start where the design's do, after the space of its icon. */
@@ -1904,6 +2268,13 @@ kbd {
   align-items: center;
   gap: 0.625rem;
   padding-left: 1.6569rem;
+}
+
+.pick__meter-icon {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .pick__meter-label {
@@ -1938,13 +2309,12 @@ kbd {
   --cut: 0.875rem;
   position: relative;
   isolation: isolate;
-  min-width: 20rem;
-  height: 5.1875rem;
+  height: 5.1875rem; /* 83 px; as wide as its content: 30 px, the text, 20 px, the arrow, 30 px (Figma 1003:66348) */
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1.25rem;
-  padding: 0 2.5rem;
+  padding: 0 1.875rem;
   border: none;
   background: none;
   color: #ffffff;
@@ -1956,6 +2326,7 @@ kbd {
 
 .hud-button::before,
 .hud-button::after {
+  --cut: 0.875rem; /* set here, not inherited: @property --cut doesn't inherit */
   content: '';
   position: absolute;
   inset: 0;
@@ -2155,6 +2526,7 @@ kbd {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  z-index: 90; /* over the gesture intro and the waiting screen (drawn after it), under the hand */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2168,6 +2540,14 @@ kbd {
   text-align: center;
   pointer-events: none;
   animation: notice 0.3s ease-out;
+}
+
+/* During the gesture intro: bottom centre, out of the way of its hand. */
+.notice--intro {
+  top: auto;
+  bottom: 4rem;
+  transform: translateX(-50%);
+  animation-name: notice-intro;
 }
 
 .notice strong {
@@ -2187,13 +2567,51 @@ kbd {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  color: #ffffff;
+  font-family: var(--font-text);
+  pointer-events: none;
+}
+
+/* The two streaks every screen has (ui/GlitchLines.jsx): over everything, under the cameras. */
+.glitch-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The dark under scan lines, behind everything (going out it darkens in over the picker). */
+.laser__veil {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(ellipse 50% 50% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
     repeating-linear-gradient(180deg, rgba(158, 197, 255, 0.07) 0 0.075rem, transparent 0.075rem 0.25rem),
     rgba(14, 17, 17, 0.93);
-  color: #ffffff;
-  font-family: var(--font-text);
-  pointer-events: none;
+}
+
+/* Going out: the picker's slab turning into the frame (drawn by MaterialLaser.jsx;
+   its places are px of the design's frame, as rem). */
+.laser__morph {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120rem;
+  height: 67.5rem;
+  translate: -50% -50%; /* the same frame as the picker's (.pick__stage) on any screen */
+}
+
+.laser__morph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.laser__morph-fill {
+  position: absolute;
 }
 
 /* Bands of light across the screen. */
@@ -2216,6 +2634,13 @@ kbd {
 }
 
 /* Torn strips of cyan and red (ui/glitch.js). */
+.laser__drift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .laser__glitch {
   position: absolute;
   inset: 0;
@@ -2223,212 +2648,138 @@ kbd {
   height: 100%;
 }
 
-/* --- the HUD around it --- */
-
-/* Top left: the material's settings, in a row. */
-.laser__props {
-  position: absolute;
-  top: 2.5rem;
-  left: 12.375rem;
-  display: flex;
-  gap: 2.5rem;
-  font-size: 0.625rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.laser__props b {
-  margin-left: 0.5rem;
-  color: var(--hud-blue);
-  font-weight: 700;
-}
-
-/* Top middle: what happened, which material, the time. */
-.laser__head {
-  position: absolute;
-  top: 3.1875rem;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.375rem;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
-.laser__title {
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 400;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-}
-
-.laser__subtitle {
-  color: var(--hud-blue);
-  font-size: 0.5625rem;
-  letter-spacing: 0.1em;
-  text-transform: lowercase;
-}
-
-.laser__subtitle::first-letter {
-  text-transform: uppercase;
-}
-
-.laser__clock {
-  position: absolute;
-  top: 3.8125rem;
-  left: calc(50% + 14.375rem);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.5625rem;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Left: the material's name and specs, typed in. */
 .laser__specs {
   position: absolute;
-  top: 9.375rem;
-  left: 4.4375rem;
+  right: calc(100% + 9.925rem);
+  bottom: calc(100% - 2.356rem);
+  width: max-content;
+  max-width: 22rem;
+}
+
+.laser__specs::before,
+.laser__specs dl::before {
+  content: '';
+  position: absolute;
+  top: 0.25rem;
+  bottom: -0.25rem;
+  left: -1rem;
+  width: 0.125rem;
+  background: var(--accent);
+}
+
+.laser__specs dl::before {
+  top: -1.75rem;
 }
 
 .laser__name {
-  min-height: 2.6875rem;
-  margin: 0 0 0.75rem;
+  position: relative;
+  max-width: 18rem;
+  min-height: 2.5rem;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 1.875rem;
+  font-size: 2rem;
   line-height: normal;
+  letter-spacing: -0.02em;
   text-transform: none;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+}
+
+.laser__line::before {
+  content: attr(data-full);
+  visibility: hidden;
+}
+
+.laser__size {
+  visibility: hidden;
+}
+
+.laser__name span[data-type],
+.laser__line span {
+  position: absolute;
+  inset: 0;
+}
+
+.laser__line {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 1.3125rem;
+  margin: 1.1875rem 0 0;
+  overflow-wrap: break-word;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: normal;
+  letter-spacing: 0.02em;
 }
 
 .laser__specs dl {
+  position: absolute;
+  top: 100%;
+  left: 0;
   display: grid;
-  gap: 0.8125rem;
-  margin: 0;
-}
-
-.laser__specs dl div {
-  display: grid;
-  grid-template-columns: 5.5625rem auto;
-  align-items: baseline;
+  gap: 1.1875rem;
+  margin: 1.75rem 0 0;
 }
 
 .laser__specs dt {
-  color: var(--hud-blue);
-  font-size: 0.625rem;
+  margin-bottom: 0.0625rem;
+  color: #8798ad;
+  font-size: 0.75rem;
+  line-height: normal;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .laser__specs dd {
-  min-height: 1.0625rem;
+  min-height: 1.25rem;
   margin: 0;
-  font-size: 0.8125rem;
+  color: #e4f0ff;
+  font-size: 0.9375rem;
   font-weight: 700;
+  line-height: normal;
+  letter-spacing: 0.06em;
   white-space: pre;
 }
 
-/* Bottom left: the round, big and faint, and what this is. */
-.laser__caption {
+.laser__trace {
   position: absolute;
-  left: 4.4375rem;
-  top: calc(50% + 2.0625rem);
-  bottom: 4rem;
-  display: flex;
-  flex-direction: column;
-}
-
-.laser__round {
-  flex: 1;
-  color: rgba(255, 255, 255, 0.18);
-  font-family: var(--font-display);
-  font-size: 4rem;
-  line-height: normal;
-}
-
-.laser__caption strong {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-}
-
-.laser__caption strong span:first-child {
-  color: var(--hud-blue);
-}
-
-.laser__caption small {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.5625rem;
-  line-height: 0.875rem;
-}
-
-/* Bottom right: the radar. */
-.laser__radar {
-  position: absolute;
-  right: 3.75rem;
-  bottom: 5rem;
-  width: 18.75rem;
-  height: 18.75rem;
+  top: 1.6875rem;
+  left: -8.331rem;
+  width: 6.331rem;
+  height: 1.375rem;
   overflow: visible;
+  fill: var(--hud-blue);
 }
 
-.laser__radar-line {
+.laser__trace path {
   fill: none;
-  stroke: rgba(158, 197, 255, 0.45);
-  stroke-width: 1;
-}
-
-.laser__radar-line--strong {
-  stroke: var(--hud-blue);
+  stroke: rgba(158, 197, 255, 0.85);
   stroke-width: 1.5;
-  filter: drop-shadow(0 0 4px #0072b6);
 }
 
-.laser__radar-line--dots {
-  stroke: var(--hud-blue);
-  stroke-dasharray: 1 3;
-  transform-origin: 150px 150px;
-  animation: laser-spin 12s linear infinite;
-}
-
-.laser__radar-ping {
-  fill: none;
-  stroke: var(--hud-blue);
-  stroke-width: 1.5;
-  transform-origin: 150px 150px;
-  animation: laser-ping 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
-}
-
-@keyframes laser-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes laser-ping {
-  from {
-    opacity: 0.9;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(4.5);
-  }
+.laser__title {
+  position: absolute;
+  top: 53rem;
+  left: 0;
+  width: 100%;
+  font-family: var(--font-display);
+  font-size: 3.125rem;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* --- the centre piece --- */
 
-/* The solid frame, 375 px, where the material lands. Everything else of the
-   centre piece is placed from its top-left corner. */
+
 .laser__stage {
   position: absolute;
-  top: calc(50% - 11.725rem);
-  left: calc(50% - 12.2rem);
-  width: 23.45rem;
-  height: 23.45rem;
+  top: calc(50% - 14.5625rem);
+  left: calc(50% - 12.375rem);
+  width: 24.75rem;
+  height: 24.75rem;
 }
 
 .laser__pixels,
@@ -2437,6 +2788,7 @@ kbd {
   inset: 0;
   width: 100%;
   height: 100%;
+  clip-path: polygon(2.875rem 0, 100% 0, 100% 21.875rem, 21.875rem 100%, 0 100%, 0 2.875rem);
 }
 
 .laser__pixels {
@@ -2461,105 +2813,53 @@ kbd {
   overflow: visible;
 }
 
-/* 1.5 px of the 375 (in the viewBox's 100). Not a non-scaling stroke: that
-   would measure the dashes in px, and the line draws itself in by them. */
-.laser__frame rect {
+.laser__frame path {
   fill: none;
   stroke: rgba(255, 255, 255, 0.9);
-  stroke-width: 0.4;
+  stroke-width: 1.496;
   stroke-dasharray: 1;
 }
 
-/* The scanner window: 363 × 361 px, moved by MaterialLaser.jsx. Its dashes
-   (5 px on, 3.4 off, as in the design) keep running, the way the material comes. */
 .laser__window {
-  --dash: rgba(255, 255, 255, 0.85);
-  --period: 0.525rem;
   position: absolute;
   inset: 0 auto auto 0;
-  width: 96.82%;
-  height: 96.28%;
-  background:
-    linear-gradient(90deg, var(--dash) 60%, transparent 0) 0 0 / var(--period) 1.25px repeat-x,
-    linear-gradient(90deg, var(--dash) 60%, transparent 0) 0 100% / var(--period) 1.25px repeat-x,
-    linear-gradient(180deg, var(--dash) 60%, transparent 0) 0 0 / 1.25px var(--period) repeat-y,
-    linear-gradient(180deg, var(--dash) 60%, transparent 0) 100% 0 / 1.25px var(--period) repeat-y;
+  width: 100%;
+  height: 100%;
+}
+
+.laser__window svg {
+  position: absolute;
+  top: -2rem;
+  left: -2rem;
+  width: 28.75rem;
+  height: 28.75rem;
+  overflow: visible;
+}
+
+.laser__window path {
+  fill: none;
+}
+
+.laser__window-faint {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.056;
+}
+
+.laser__window-dash {
+  stroke: rgba(158, 197, 255, 0.8);
+  stroke-width: 1.232;
+  stroke-dasharray: 5.016 3.344;
   animation: laser-ants 0.5s linear infinite;
 }
 
-.laser--out .laser__window {
+.laser--out .laser__window-dash {
   animation-direction: reverse;
 }
 
 @keyframes laser-ants {
   to {
-    background-position:
-      calc(-1 * var(--period)) 0,
-      var(--period) 100%,
-      0 var(--period),
-      100% calc(-1 * var(--period));
+    stroke-dashoffset: -8.36;
   }
-}
-
-/* The window's tag: a recognition box's label, as the particles screen
-   draws it (particles/render/tracker.js), on its top-left corner. */
-.laser__tag {
-  position: absolute;
-  bottom: 100%;
-  left: -1px;
-  padding: 0.125rem 0.5rem 0.1875rem 0.25rem;
-  background: #0e1111;
-  color: rgba(225, 238, 255, 0.9);
-  font-family: var(--font-text);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* The axis numbers around it. */
-.laser__tick {
-  position: absolute;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.625rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.laser__tick[data-live] {
-  color: var(--hud-blue);
-}
-
-/* Right of it: how far it is. */
-.laser__readout {
-  position: absolute;
-  top: 3.725rem;
-  left: 39.7875rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  white-space: nowrap;
-}
-
-.laser__readout span {
-  color: var(--hud-blue);
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.laser__percent {
-  min-width: 7.125rem;
-  font-family: var(--font-display);
-  font-size: 1.875rem;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.laser__readout .laser__loaded {
-  color: #7cffb2;
-  opacity: 0;
 }
 
 @keyframes notice {
@@ -2575,23 +2875,6 @@ kbd {
   pointer-events: none;
 }
 
-/* What the other hall did with your material: the room, with the title
-   above and a bar below that runs out. */
-.interlude--reveal {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 7.5rem 19.75rem 2.125rem 3.375rem; /* under the logo, lined up with it */
-}
-
-/* The material, next to the line that says where it went. */
-.interlude__swatch {
-  flex: none;
-  width: 6rem;
-  height: 6rem;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
 .interlude__title {
   margin: 0;
   font-size: 2.25rem;
@@ -2605,36 +2888,221 @@ kbd {
 .interlude--reveal::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 20rem;
-  background: linear-gradient(rgba(14, 17, 17, 0.85), transparent);
+  top: 5.701rem;
+  left: -6.526rem;
+  width: 75.36rem;
+  height: 12.67rem;
+  border-radius: 50%;
+  background: #0e1111;
+  filter: blur(7.8rem);
   pointer-events: none;
 }
 
-.interlude__top {
-  position: relative;
-  /* clear of the camera tiles, top right */
-  max-width: 72rem;
+.reveal__title {
+  position: absolute;
+  top: 8.225rem;
+  left: 3.375rem;
+  max-width: 68.3rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 3.25rem;
+  font-weight: 400;
+  line-height: 1.1437;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  text-shadow: 0 0 1.5rem rgba(14, 17, 17, 0.75), 0 0 0.4rem rgba(14, 17, 17, 0.55);
+}
+
+.reveal__numbers {
+  position: absolute;
+  top: 17.68rem;
+  margin: 0;
+  color: rgba(135, 152, 173, 0.85);
+  font-family: var(--font-text);
+  font-size: 0.4423rem;
+  line-height: 1.0319rem;
+  letter-spacing: 0.06em;
+  white-space: pre;
+}
+
+.reveal__numbers--left {
+  left: 2.95rem;
+}
+
+.reveal__numbers--right {
+  right: 4.175rem;
+}
+
+.callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: translate;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+  transform: scale(var(--scale, 1.4));
+  transform-origin: 0 0;
+}
+
+.callout__target {
+  position: absolute;
+  top: -1.03125rem;
+  left: -1.03125rem;
+  width: 2.0625rem;
+  height: 2.0625rem;
+  overflow: visible;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.6px;
+  filter: drop-shadow(0 0 0.2rem rgba(14, 17, 17, 0.9)) drop-shadow(0 0 0.5rem rgba(14, 17, 17, 0.6));
+  animation: notice-fade 0.4s ease-out 0.5s backwards;
+}
+
+.callout__target circle {
+  fill: #ffffff;
+  stroke: none;
+}
+
+.callout__line {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.95);
+  stroke-width: 1.2px;
+  filter: drop-shadow(0 0 0.2rem rgba(14, 17, 17, 0.9)) drop-shadow(0 0 0.5rem rgba(14, 17, 17, 0.6));
+}
+
+.callout__line path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  animation: reveal-draw 0.9s ease-in-out 0.9s backwards;
+}
+
+@keyframes reveal-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes reveal-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.callout__tag {
+  position: absolute;
+  isolation: isolate;
+  width: 11.5688rem;
+  height: 2.9188rem;
+  margin: 0;
+  padding: 0.925rem 0 0 1.8188rem;
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3125rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  animation: reveal-wipe 0.5s ease-out 1.7s backwards;
+}
+
+.callout__tag[data-stat] {
   display: flex;
-  align-items: center;
-  gap: 1.5rem;
+  flex-direction: column;
+  padding: 0.5rem 0 0 1.0313rem;
 }
 
-.interlude__bar {
-  position: relative;
-  align-self: center;
-  width: 18rem;
-  height: 4px;
-  background: var(--line-strong);
+.callout__tag small {
+  color: #9ec5ff;
+  font-size: 0.5625rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
-.interlude__bar::after {
+.callout__tag strong {
+  margin-top: 0.1875rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.callout__tag svg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #0072b6;
+}
+
+.callout__tag path {
+  fill: #02070d;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.reveal__timer {
+  position: absolute;
+  isolation: isolate;
+  right: 0;
+  bottom: 4.2625rem;
+  left: 0;
+}
+
+.reveal__timer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: -4.2625rem;
+  left: 0;
+  height: 19rem;
+  background: linear-gradient(
+    to top,
+    rgba(14, 17, 17, 0.9),
+    rgba(14, 17, 17, 0.72) 30%,
+    rgba(14, 17, 17, 0.35) 62%,
+    rgba(14, 17, 17, 0.1) 85%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.reveal__bar {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  width: 42.28rem;
+  height: 0.2375rem;
+  margin-left: -21.14rem;
+  background: #d0e3ff;
+}
+
+.reveal__bar::after {
   content: '';
   display: block;
   height: 100%;
-  background: var(--accent-text);
+  background: #4da6dc;
   transform-origin: left;
   animation: fill var(--duration) linear forwards;
+}
+
+.reveal__timer p {
+  margin: 0;
+  color: #d8e8ff;
+  font-family: var(--font-text);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.625rem;
+  letter-spacing: -0.05em;
+  text-align: center;
+  text-shadow: 0 0 0.6rem rgba(14, 17, 17, 0.9);
 }
 
 @keyframes fill {
@@ -2655,25 +3123,53 @@ kbd {
 
 .interlude__title--big {
   position: relative;
-  max-width: 94.7rem;
-  font-size: 5rem;
-  letter-spacing: -0.15rem;
+  max-width: 76rem; /* two lines, as in the design: "…choose a / material for the other hall" */
+  font-size: 4.75rem; /* as the design's other big titles (the picker's Sent) */
+  letter-spacing: -0.475rem;
   text-align: center;
+  text-wrap: balance;
 }
 
 .interlude--switch .meeting__start {
   animation-delay: 0.2s;
 }
 
-@keyframes notice-fade {
-  from {
+/* Over: no cut. The words dissolve first (blurring apart, rising), then the
+   drifting pixels and the dark under them fade into what comes next. */
+.interlude--switch[data-leaving='true'] {
+  animation: switch-let-go 0.6s 0.3s ease-in forwards;
+}
+
+.interlude--switch[data-leaving='true'] .interlude__title,
+.interlude--switch[data-leaving='true'] .meeting__start,
+.interlude--switch[data-leaving='true'] .logo {
+  animation: switch-words-go 0.45s ease-in forwards;
+}
+
+@keyframes switch-let-go {
+  to {
     opacity: 0;
   }
 }
 
-@media (max-width: 900px) {
-  .interlude--reveal {
-    padding: 12.5rem 1rem 1.5rem;
+@keyframes switch-words-go {
+  to {
+    opacity: 0;
+    filter: blur(0.6rem);
+    translate: 0 -1rem;
+  }
+}
+
+@keyframes notice-intro {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+  }
+}
+
+@keyframes notice-fade {
+  from {
+    opacity: 0;
   }
 }
 
@@ -2760,31 +3256,59 @@ button[data-hand-press] {
 .hand-intro {
   position: absolute;
   inset: 0;
+}
+
+/* The start's particles (ui/ParticleLayer.jsx): over the waiting screen and
+   the intro, under the camera tiles; see-through. */
+.particle-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hand-intro__content {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2vh;
-  /* The picker's backdrop (assets/hud/picker): the blue glow, fine scanlines
-     and dots, on the page's near-black. */
+}
+
+.hand-intro__backdrop {
+  position: absolute;
+  inset: 0;
+  /* The design's backdrop (Figma 1003:63578), the waiting screen's: the blue
+     glow, fine scanlines and dots, on the page's near-black; the little
+     markers (effects background) sit over it. */
   background:
-    url('./assets/hud/picker/glow.svg') center / 134.4875rem 76.9413rem no-repeat,
-    url('./assets/hud/picker/fx-lines.svg') center / 120rem 67.5625rem no-repeat,
-    url('./assets/hud/picker/fx-dots.svg') center / 119.875rem 67.25rem no-repeat,
+    url('./assets/hud/waiting/glow.svg') center / max(116.515rem, 100%) max(75.268rem, 100%) no-repeat,
+    url('./assets/hud/waiting/effects.svg') 0 0 / 100% 100% no-repeat,
     var(--bg);
+}
+
+.hand-intro__markers {
+  position: absolute;
+  left: 1.55%;
+  top: 1.346%;
+  width: 96.77%;
+  height: 84.57%;
 }
 
 /* The hand and its title, together in the middle of the screen. */
 .hand-intro__hand {
-  width: min(60rem, 90vw);
-  height: 44vh;
+  width: min(68rem, 92vw);
+  height: 58vh;
 }
 
 /* Pulled up into the canvas's empty bottom, close under the wrist (the
    canvas keeps that room for the zoom step, when the hand grows). */
 .hand-intro__titles {
   display: grid;
-  margin-top: -7vh;
+  margin-top: -10vh;
 }
 
 /* As in the design: Michroma, big, not in capitals. */
@@ -2793,9 +3317,9 @@ button[data-hand-press] {
   margin: 0;
   justify-self: center;
   font-family: var(--font-display);
-  font-size: 5rem;
+  font-size: 3.8rem;
   font-weight: 400;
-  letter-spacing: -0.15rem;
+  letter-spacing: -0.114rem;
   line-height: 1.144;
   text-align: center;
   opacity: 0;
@@ -2828,49 +3352,44 @@ button[data-hand-press] {
 }
 
 /* --- the idle reminder (ui/HandReminder.jsx) --------------------------------
-   No gesture for a long while: the intro's hand, small, in the bottom-left
-   corner (free on both screens: the floor buttons sit higher, the actions in
-   the middle and on the right). Never in the way: clicks and the hand's taps
-   go straight through to what's under it. */
+   No gesture for a long while: the intro's hand, small, in the middle of the
+   screen over a darkened backdrop. Clicks and the hand's taps still go
+   straight through to what's under it. */
 .hand-reminder {
   position: absolute;
-  left: var(--edge-x);
-  bottom: var(--edge-y);
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  height: fit-content;
+  margin: auto; /* dead centre (not a translate: the card's fade-in moves it with a transform) */
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 22rem;
-  padding: 1rem 1.5rem 1.5rem;
+  width: 29rem;
+  padding: 2rem;
   background: var(--panel);
   border: 1px solid var(--line-strong);
   border-top: 3px solid var(--accent);
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.7); /* darkens everything behind it; fades with the card */
   pointer-events: none;
-}
-
-.hand-reminder__eyebrow {
-  align-self: flex-start;
-  color: var(--accent-text);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .hand-reminder__hand {
   width: 100%;
-  height: 14rem;
+  height: 18.5rem;
 }
 
 .hand-reminder__titles {
   display: grid;
-  margin-top: -2.5rem;
+  margin-top: -3.25rem;
 }
 
 .hand-reminder__title {
   grid-area: 1 / 1;
   margin: 0;
   justify-self: center;
-  font-size: 1.375rem;
+  font-size: 1.75rem;
   font-weight: 400;
   line-height: 1.3;
   letter-spacing: -0.03em;
@@ -3649,4 +4168,233 @@ button[data-hand-press] {
 .db__log .db__ghost {
   padding: 0 6px;
   font-size: 11px;
+}
+
+/* --- waiting screen: the lobby, the other hall and the computer's countdown
+   (Figma, BAP - Design, "Pulse" 1003:63512). Placed on the 1920 × 1080 design
+   in % of the screen, sizes in rem (16 px at 1080p). ------------------------- */
+.lobby,
+.hall__card {
+  position: absolute;
+  color: #fff;
+  font-family: var(--font-text);
+}
+
+.lobby__frame,
+.hall__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lobby::before,
+.lobby::after,
+.hall__card::before,
+.hall__card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #0072b6;
+}
+
+.lobby::before,
+.hall__card::before {
+  width: 100%;
+  height: 0.375rem;
+}
+
+.lobby::after,
+.hall__card::after {
+  width: 0.75rem;
+  height: 100%;
+}
+
+.lobby {
+  left: 10.54%;
+  top: 22.59%;
+  width: 15.875rem;
+  height: 7.625rem;
+}
+
+.lobby p,
+.hall__card p {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.lobby__label {
+  left: 2.0625rem;
+  top: 1.25rem;
+  color: #9ec5ff;
+  font-size: 1.125rem;
+  letter-spacing: 0.1125rem;
+  text-transform: uppercase;
+}
+
+.lobby__count {
+  left: 1.875rem;
+  top: 2.75rem;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lobby__count span {
+  color: #9ec5ff;
+}
+
+.lobby__count span:first-of-type {
+  font-weight: 400;
+}
+
+.hall__rings {
+  position: absolute;
+  left: 77.81%;
+  top: 16.11%;
+  width: 12rem;
+  height: 12rem;
+}
+
+.hall__rings img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  /* The artwork is already pale but see-through, so brightness can't lift it:
+     make it solid white, then stack copies of itself (a drop-shadow with no
+     offset or blur adds its alpha) and a soft blue glow. */
+  filter: brightness(0) invert(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 #fff) drop-shadow(0 0 5px rgba(140, 180, 255, 0.9));
+}
+
+.hall__rings img:nth-child(1) { width: 12rem; height: 12rem; }
+.hall__rings img:nth-child(2) { width: 7.75rem; height: 7.75rem; }
+.hall__rings img:nth-child(3) { width: 3.75rem; height: 3.75rem; }
+.hall__rings img:nth-child(4) { width: 0.875rem; height: 0.875rem; }
+
+.hall__rings,
+.hall__stem {
+  transition: opacity 0.6s ease;
+}
+
+.hall[data-empty='false'] .hall__rings,
+.hall[data-empty='false'] .hall__stem {
+  opacity: 0;
+}
+
+.hall[data-empty='true'] .hall__rings img {
+  animation: hall-ring 2.4s ease-in-out infinite;
+}
+
+.hall[data-empty='true'] .hall__rings img:nth-child(3) { animation-delay: 0.25s; }
+.hall[data-empty='true'] .hall__rings img:nth-child(2) { animation-delay: 0.5s; }
+.hall[data-empty='true'] .hall__rings img:nth-child(1) { animation-delay: 0.75s; }
+
+@keyframes hall-ring {
+  0%,
+  100% {
+    opacity: 0.6;
+    scale: 0.94;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall[data-empty='true'] .hall__rings img {
+    animation: none;
+  }
+}
+
+.hall__stem {
+  position: absolute;
+  left: 82.78%;
+  top: 33.89%;
+  width: 0.0875rem;
+  height: 2.625rem;
+  background: #ffffffe6;
+}
+
+.hall__card {
+  left: 72.81%;
+  top: 37.78%;
+  width: 24rem;
+  height: 7.244rem;
+}
+
+.hall__card::before {
+  height: 0.356rem;
+}
+
+.hall__card::after {
+  width: 0.7125rem;
+}
+
+.hall__label {
+  left: 1.959rem;
+  top: 1.1875rem;
+  color: #9ec5ff;
+  font-size: 1.069rem;
+  letter-spacing: 0.107rem;
+  text-transform: uppercase;
+}
+
+.hall__value {
+  left: 1.959rem;
+  top: 2.8rem;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* The bar runs out as the computer's wait does (FALLBACK_MS). */
+.fallback {
+  position: absolute;
+  left: 50%;
+  top: 91.5%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  white-space: nowrap;
+}
+
+.fallback__bar {
+  width: 42.28rem;
+  height: 0.235rem;
+  border-radius: 6rem;
+  background: #d0e3ff;
+  overflow: hidden;
+}
+
+.fallback__bar i {
+  display: block;
+  height: 100%;
+  background: #4da6dc;
+  border-radius: inherit;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* Empty until someone stands at the screen; then it runs, as the wait does. */
+.fallback__bar i[data-running='true'] {
+  animation: fallback var(--fallback) linear forwards;
+}
+
+.fallback p {
+  margin: 0;
+  color: #d8e8ff;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.0625rem;
+}
+
+@keyframes fallback {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }

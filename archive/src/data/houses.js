@@ -2,13 +2,13 @@
 // know about one:
 //   { number, shown, finished, startedAt, updatedAt, moves: [move] }
 //   number   the database's: every game saved takes the next one, tests and
-//            hidden houses too, so there are gaps. Its link (#/34): never changes.
+//            hidden houses too, so there are gaps. Never changes.
 //   shown    what people read, "House 6": its place on the street, counting
 //            only the houses in it (1, 2, 3…, no gaps). Hiding a house moves the
 //            ones after it down one.
 // A house is its moves; what it looks like after some of them is houseAt().
 
-import { AREAS_BY_ID, DEFAULT_ROOM_CONFIG, SURFACES_BY_ID } from '../house/config/room'
+import { DEFAULT_ROOM_CONFIG, SURFACES_BY_ID } from '../house/config/room'
 import { MATERIALS_BY_ID } from '../house/config/materials'
 import { supabase } from './supabase'
 
@@ -75,23 +75,6 @@ export function houseAt(house, step) {
     else config[surfaceId] = materialId
   }
   return { config, glazing }
-}
-
-export const colorOf = (move) => MATERIALS_BY_ID[move.materialId].row.color
-
-// "Kitchen, north wall" / "Kitchen floor" / "Roof"
-export function placeOf(move) {
-  const { label, roomId } = SURFACES_BY_ID[move.surfaceId]
-  const room = AREAS_BY_ID[roomId].label
-  if (roomId === 'outside' || label.toLowerCase().startsWith(room.toLowerCase())) return label
-  return `${room}, ${label.toLowerCase()}`
-}
-
-// "Hall A chose, Hall B placed"
-export function whoOf(move) {
-  const name = (hall) => (move.computer === hall ? 'the computer' : `Hall ${hall}`)
-  const text = `${name(move.giver)} chose, ${name(move.placer)} placed`
-  return text[0].toUpperCase() + text.slice(1)
 }
 
 export const dateOf = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })

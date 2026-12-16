@@ -19,12 +19,10 @@
 // key changes, so sending what you picked doesn't restart it.
 
 import { SURFACES_BY_ID } from '../config/room'
-import { hallName, isFinished, other } from '../state/game'
+import { PICKS, isFinished, materialsWord } from '../state/game'
 import { fromPocMaterial, fromPocMove } from './adapters'
 
 export function sideView(side, game, preview) {
-  const me = hallName(side)
-  const them = hallName(other(side))
   const last = game.lastMove
   const placed = last
     ? {
@@ -44,19 +42,19 @@ export function sideView(side, game, preview) {
   })
 
   if (game.phase === 'material') {
-    if (giving && pick?.materialId) return { ...material(pick.materialId), status: `${me} is choosing materials` }
-    return { ...placed, status: giving ? `${me} picks materials` : `Waiting for materials from ${them}` }
+    if (giving && pick?.materialId) return { ...material(pick.materialId), status: `You are choosing ${materialsWord(PICKS)}` }
+    return { ...placed, status: giving ? `You are choosing ${materialsWord(PICKS)}` : `Waiting for ${materialsWord(PICKS)} from the other hall` }
   }
 
   // place phase: the materials are on their way to the placer
   const laser = { swoosh: `${game.houseId}|${game.round}`, mode: giving ? 'out' : 'in' }
-  if (giving) return { ...material(game.materialIds[0], true), ...laser, status: `Sent to ${them}` }
+  if (giving) return { ...material(game.materialIds[0], true), ...laser, status: 'Sent to the other hall' }
   const chosen = game.materialIds.includes(pick?.materialId) ? pick.materialId : game.materialIds[0]
   const surface = pick?.surfaceId && SURFACES_BY_ID[pick.surfaceId]
   if (surface) {
     const move = fromPocMove({ round: game.round, materialId: chosen, surfaceId: surface.id }, surface)
     // the same key as when it's placed there: placing it doesn't restart the field
-    return { key: `placed|${game.round}|${surface.id}|${chosen}`, move, ...laser, status: `${me} is trying a place` }
+    return { key: `placed|${game.round}|${surface.id}|${chosen}`, move, ...laser, status: 'You are trying a spot' }
   }
-  return { ...material(chosen, true), ...laser, status: pick?.materialId ? `${me} is trying a material` : `Received from ${them}` }
+  return { ...material(chosen, true), ...laser, status: pick?.materialId ? 'You are trying a material' : 'Received from the other hall' }
 }

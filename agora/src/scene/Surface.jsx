@@ -18,6 +18,7 @@ import { SceneryParts } from './Scenery'
 import { outlineEdges } from './plasterMaterial'
 import { BLOCK, raycastIf } from './pointer'
 import { OUTSIDE_ID, focusLevelOf, visibleIn } from '../config/room'
+import { reveal } from './reveal'
 import { handHover } from '../hands/handTracker'
 
 export const CUT_HEIGHT = 0.12 // fraction of wall height left when cut away
@@ -140,6 +141,8 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
     <group>
       {parts.map((part, i) => (
         <Part
+          surfaceId={surface.id}
+          kind={surface.kind}
           key={i}
           groupRef={i === 0 ? firstRef : undefined}
           part={part}
@@ -163,21 +166,57 @@ export function Surface({ surface, parts, definition, selected, onSelect, focusR
 
 // One part: its mesh, its outline, the fading old material, and the scenery
 // that goes with it, all folding together.
-function Part({ groupRef, part, visible, focusRoomId, material, castShadow, userData, handlers, outline, lineColor, lineWidth, outgoing, onFaded }) {
+function Part({ groupRef, surfaceId, kind, part, visible, focusRoomId, material, castShadow, userData, handlers, outline, lineColor, lineWidth, outgoing, onFaded }) {
   const { geometry, fold, level, attached } = part
   const base = fold?.base ?? 0
   const foldRef = useRef()
+  const self = useRef()
+  const hung = useRef()
+  const hidden = useRef(false)
+  const hitBox = useMemo(() => {
+    if (kind !== 'furniture') return null
+    if (!geometry.boundingBox) geometry.computeBoundingBox()
+    return geometry.boundingBox.clone().expandByScalar(0.05)
+  }, [kind, geometry])
 
   useFrame(({ camera }, delta) => {
+    if (hitBox && self.current) {
+      let hide = false
+      if (reveal.id && reveal.id !== surfaceId) {
+        for (const aim of [reveal.point, ...reveal.points]) {
+          const ray = reveal.ray.set(camera.position, reveal.direction.copy(aim).sub(camera.position))
+          const length = reveal.direction.length()
+          ray.direction.normalize()
+          const hit = ray.intersectBox(hitBox, reveal.hit)
+          if (hit && hit.distanceTo(camera.position) < length) hide = true
+        }
+      }
+      if (hide !== hidden.current) {
+        hidden.current = hide
+        markMoving()
+      }
+      self.current.visible = visible && !hide
+    }
+    if (hung.current) hung.current.visible = !(reveal.hang && reveal.keep.has(surfaceId))
     if (!fold || !foldRef.current) return
-    const target = foldTarget(fold, level, focusRoomId, camera)
+    const target = reveal.keep.has(surfaceId)
+      ? 1
+      : reveal.id && level === focusLevelOf(focusRoomId)
+        ? CUT_HEIGHT
+        : foldTarget(fold, level, focusRoomId, camera)
     const before = foldRef.current.scale.y
     foldRef.current.scale.y = THREE.MathUtils.damp(before, target, 8, delta)
     if (Math.abs(foldRef.current.scale.y - before) > MOVED) markMoving() // it folds: so do its shadows
   })
 
   return (
-    <group ref={groupRef} visible={visible}>
+    <group
+      ref={(g) => {
+        self.current = g
+        if (groupRef) groupRef.current = g
+      }}
+      visible={visible}
+    >
       <group position-y={base}>
         <group ref={foldRef}>
           <group position-y={-base}>
@@ -194,7 +233,9 @@ function Part({ groupRef, part, visible, focusRoomId, material, castShadow, user
               <Line points={outline} segments color={lineColor} lineWidth={lineWidth} raycast={() => null} />
             )}
             {outgoing && <FadeOut key={outgoing.id} definition={outgoing.definition} geometry={geometry} onDone={onFaded} />}
-            <SceneryParts geometries={attached} solid={visible} />
+            <group ref={hung}>
+              <SceneryParts geometries={attached} solid={visible} />
+            </group>
           </group>
         </group>
       </group>

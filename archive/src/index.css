@@ -77,9 +77,8 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
 .street[data-touring='true'] .street__tour { opacity: 1; }
 .street__head { transition: opacity 1.2s ease; }
 .street[data-inside='true'] .street__head { opacity: 0; } /* walking through a house: only the house and its rooms */
-/* The room the walk is in (the street's tour, and a house's walk). */
-.street__room,
-.visit__room {
+/* The room the walk is in (the street's tour). */
+.street__room {
   position: absolute;
   left: var(--edge);
   bottom: 7.5rem;
@@ -91,32 +90,7 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   transition: opacity 0.8s ease, transform 0.8s ease;
   pointer-events: none;
 }
-.street__room[data-shown='true'],
-.visit__room[data-shown='true'] { opacity: 1; transform: none; }
-.visit__room { bottom: calc(var(--edge) + 4.5rem); }
-
-/* Visiting a house: the house, and beside it a panel from top to bottom. */
-.visit { display: flex; height: 100%; height: 100dvh; overflow: hidden; }
-.visit__stage { position: relative; flex: 1; min-width: 0; touch-action: none; }
-.visit__back { position: absolute; top: var(--edge); left: var(--edge); }
-
-/* Something small to press, on the house: a rounded pill on a dark glass. */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2.5rem;
-  padding: 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 100rem;
-  background: rgba(14, 17, 17, 0.55);
-  backdrop-filter: blur(0.75rem);
-  color: var(--text-soft);
-  font-size: 0.875rem;
-  white-space: nowrap;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-.chip:hover { color: var(--text); border-color: rgba(237, 234, 228, 0.45); }
+.street__room[data-shown='true'] { opacity: 1; transform: none; }
 
 /* The floors (house/ui/FloorButtons.jsx, a copy from agora: styled only
    here): up, the house, down, one above the other halfway down the left of
@@ -135,100 +109,13 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   backdrop-filter: blur(0.75rem);
   transition: opacity 0.6s ease;
 }
-.visit[data-walking='true'] .floors { opacity: 0.35; }
 .floors__button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 100rem; background: none; color: var(--text-soft); transition: background 0.15s ease, color 0.15s ease; }
 .floors__button[aria-current] { background: var(--accent); color: #fff; }
 .floors__button:not([aria-current]):hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
 .floors__icon { width: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 
-/* The panel: the house's name and facts, the walk, then its history, which
-   scrolls on its own. */
-.panel {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  width: clamp(21rem, 27vw, 26rem);
-  border-left: 1px solid var(--line);
-  background: #121515;
-}
-.panel__head { display: flex; flex-direction: column; gap: 0.25rem; padding: var(--edge) var(--edge) 1.5rem; border-bottom: 1px solid var(--line); }
-.panel__others { display: flex; justify-content: space-between; margin-bottom: 1.25rem; }
-.panel__others .chip { min-height: 2.25rem; padding: 0 0.875rem; }
-.panel__head h1 { font-size: clamp(1.75rem, 2.4vw, 2.5rem); }
-.panel__date { color: var(--muted); font-size: 0.875rem; }
-.panel__stats { display: flex; gap: 1.5rem; margin: 1.25rem 0 0; }
-.panel__stats div { display: flex; flex-direction: column-reverse; }
-.panel__stats dt { color: var(--muted); font-size: 0.75rem; }
-.panel__stats dd { margin: 0; color: var(--text); font: 600 1.125rem/1.3 var(--font-display); white-space: nowrap; }
-
-/* On the house, bottom left: the walk, like a video's play button. */
-.walk {
-  position: absolute;
-  left: var(--edge);
-  bottom: var(--edge);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  height: 3.125rem;
-  padding: 0 1.375rem 0 0.375rem;
-  border: 0;
-  border-radius: 100rem;
-  background: var(--accent);
-  color: #fff;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
-  transition: background 0.15s ease;
-}
-.walk:hover { background: #0a84cf; }
-.walk svg { box-sizing: content-box; width: 1rem; padding: 0.6875rem; border-radius: 50%; background: rgba(255, 255, 255, 0.18); fill: currentColor; }
-.walk[aria-pressed='true'] { background: rgba(20, 23, 23, 0.72); backdrop-filter: blur(0.75rem); box-shadow: inset 0 0 0 1px var(--line); }
-.walk[aria-pressed='true']:hover { background: rgba(40, 44, 44, 0.8); }
-.walk[aria-pressed='true'] svg { background: rgba(255, 255, 255, 0.1); }
-
-/* Its history: every material placed, first to last. */
-.history { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.history__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.125rem var(--edge) 0.5rem; }
-.history__head h2 { margin: 0; font: 600 1.0625rem/1.2 var(--font-display); }
-.history__hint { color: var(--muted); font-size: 0.8125rem; }
-.history__leave { padding: 0; border: 0; background: none; color: var(--accent-text); font-size: 0.875rem; }
-.history__leave:hover { text-decoration: underline; text-underline-offset: 0.25em; }
-.history__note { margin: 0 var(--edge) 0.75rem; padding: 0.75rem 1rem; border-radius: 0.625rem; background: rgba(255, 255, 255, 0.05); color: var(--muted); font-size: 0.875rem; }
-.history__note strong { display: block; color: var(--text); font-weight: 600; }
-.history ol { flex: 1; min-height: 0; overflow-y: auto; padding: 0 calc(var(--edge) - 0.75rem) var(--edge); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.15) transparent; }
-.history__item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.375rem 0.75rem;
-  border: 0;
-  border-radius: 0.625rem;
-  background: none;
-  text-align: left;
-  transition: background 0.15s ease;
-}
-.history__item:hover { background: rgba(255, 255, 255, 0.05); }
-.history__item[aria-current] { background: rgba(0, 114, 182, 0.22); box-shadow: inset 0 0 0 1px rgba(158, 197, 255, 0.35); }
-.history__number { flex: none; width: 1.25rem; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; text-align: right; }
-.history__swatch { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 0.375rem; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
-.history__text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
-.history__what { color: var(--text); font-size: 0.875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.history__where { color: var(--muted); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.history__who { margin-top: 0.125rem; color: var(--accent-text); font-size: 0.75rem; }
-.history__when { flex: none; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-
-/* A phone, upright: the house on top, the panel under it, the whole of it
-   scrolling. */
+/* A phone, upright. */
 @media (max-width: 600px) and (orientation: portrait) {
-  .visit { flex-direction: column; }
-  .visit__stage { flex: none; height: 52dvh; }
-  .panel { flex: 1; width: auto; min-height: 0; overflow-y: auto; border-left: 0; border-top: 1px solid var(--line); }
-  .panel__head { padding-top: 1rem; }
-  .panel__others { position: absolute; top: var(--edge); right: var(--edge); margin: 0; gap: 0.5rem; }
-  .panel__others > span { display: none; }
-  .history { flex: none; }
-  .history ol { overflow: visible; }
   .street__foot { gap: 0; justify-content: space-between; }
   .street__house { min-width: 0; }
 }
@@ -240,12 +127,6 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   .street__tour { display: none; }
   .street__foot { padding-bottom: 0.5rem; }
   .street__name { font-size: 1.125rem; }
-  .panel { width: 18rem; }
-  .panel__head { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-  .panel__others { margin-bottom: 0.5rem; }
-  .panel__head h1 { font-size: 1.375rem; }
-  .walk { height: 2.75rem; }
-  .walk svg { padding: 0.5625rem; }
 }
 
 /* The QR code to this site (ui/ArchiveQr.jsx), over everything; clicks and drags
@@ -255,12 +136,766 @@ h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; text-
   right: var(--edge);
   bottom: var(--edge);
   z-index: 10;
-  width: min(16rem, 50vw);
-  aspect-ratio: 1;
-  padding: 0.75rem;
-  background: #ffffff;
-  image-rendering: pixelated;
+  box-sizing: border-box;
+  width: min(17rem, 54vw);
+  padding: 0.8rem;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  isolation: isolate;
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
+
+.pop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pop__frame {
+  fill: #0e1111;
+  stroke: #d1e3ff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.pop__ring {
+  fill: none;
+  stroke: #9ec5ff;
+  stroke-opacity: 0.5;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.archive-qr img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  background: #ffffff;
+  image-rendering: pixelated;
+}
+
+.archive-qr__title,
+.archive-qr__hint {
+  margin: 0;
+  text-align: center;
+}
+
+.archive-qr__title {
+  color: #ffffff;
+  font-family: 'Michroma', system-ui, sans-serif;
+  font-size: 16cqw;
+  line-height: 1.1;
+}
+
+.archive-qr__hint {
+  color: #dcebff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8cqw;
+}
 .archive-qr[data-shown='false'] { opacity: 0; }
+
+:root {
+  --qr: clamp(6rem, 9vw, 16rem);
+}
+
+.hallway {
+  --font-display: 'Michroma', system-ui, sans-serif;
+  --font-text: 'JetBrains Mono', ui-monospace, monospace;
+  /* fixed to the screen, not 100% or 100dvh of the page: on a phone those can
+     be taller than what is left under the browser's own bars, and the bottom
+     buttons would sit out of sight */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: max(11px, min(0.8333vw, 1.4815vh));
+}
+
+.hallway__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hallway__backdrop > * {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.hallway__vignette {
+  inset: 0;
+  opacity: 0.6;
+  background: radial-gradient(60em 33.75em at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.hallway__band {
+  left: 0;
+  top: 27.78%;
+  width: 100%;
+  height: 15.74%;
+  background: linear-gradient(rgba(158, 197, 255, 0), rgba(158, 197, 255, 0.1), rgba(158, 197, 255, 0));
+}
+
+.hallway__fx {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hallway__glow {
+  left: -6%;
+  top: -7%;
+  width: 112%;
+  height: 114%;
+}
+
+.hallway__effects,
+.hallway__glitch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hallway__effects {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  animation: hallway-shimmer 5s steps(1) infinite;
+}
+
+@keyframes hallway-shimmer {
+  0% { opacity: 1; transform: translate(0, 0); }
+  18% { opacity: 0.8; transform: translate(0.0625em, -0.125em); }
+  34% { opacity: 1; transform: translate(-0.0625em, 0.0625em); }
+  52% { opacity: 0.7; transform: translate(0, 0.125em); }
+  71% { opacity: 0.95; transform: translate(0.0625em, 0); }
+  86% { opacity: 0.8; transform: translate(-0.0625em, -0.0625em); }
+}
+
+.hallway__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.hallway__stage canvas {
+  display: block;
+}
+
+.hallway__logo {
+  position: absolute;
+  left: calc(var(--edge) * 0.6);
+  top: calc(var(--edge) * 0.6);
+  margin: 0;
+  padding: 0.3em 0.75em 0.5em;
+  isolation: isolate;
+  font-family: var(--font-display);
+  font-size: 2.5em;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.hallway__head {
+  transition: opacity 0.9s ease 0.15s;
+}
+
+.hallway[data-title='false'] .hallway__head {
+  opacity: 0;
+  transition-duration: 0.25s;
+  transition-delay: 0s;
+}
+
+.hallway__word span {
+  color: var(--accent);
+}
+
+.hallway__head {
+  position: absolute;
+  top: 6.5%;
+  left: 0;
+  right: 0;
+  padding: 0 1em;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hallway__head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: min(4.9em, 6.4vw);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.hallway__head p {
+  margin: 1.4em 0 0;
+  color: #dcebff;
+  font-size: 1.5em;
+  line-height: 1.25;
+}
+
+.hallway__controls {
+  position: absolute;
+  left: 50%;
+  bottom: 2.6em;
+  translate: -50% 0;
+  display: none;
+  align-items: center;
+  gap: 2.25em;
+}
+
+.hallway__step {
+  --cut: 0.875em;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 5.2em;
+  height: 4em;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #ffffff;
+  transition: filter 0.15s;
+}
+
+.hallway__step::before,
+.hallway__step::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+.hallway__step::before {
+  background: linear-gradient(rgba(158, 197, 255, 0.8), rgba(158, 197, 255, 0.8)), #0072b6;
+}
+
+.hallway__step::after {
+  --cut: 0.8em;
+  inset: 0.125em;
+  background: #0072b6;
+}
+
+.hallway__step:hover {
+  filter: brightness(1.15);
+}
+
+.hallway__step svg {
+  width: 1.6em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: square;
+}
+
+.hallway__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 17em;
+  margin: 0;
+  text-align: center;
+}
+
+.hallway__label strong {
+  font-family: var(--font-display);
+  font-size: 1.5em;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+}
+
+.hallway__label span {
+  color: #9ec5ff;
+  font-size: 1.0625em;
+}
+
+.archive-qr[data-hallway='true'] {
+  width: calc(var(--qr) + 1.6rem);
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  .archive-qr[data-hallway='true'] {
+    display: none;
+  }
+  .hallway__controls {
+    display: flex;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .hallway__head {
+    top: 12%;
+  }
+  .hallway__head h1 {
+    font-size: min(5.125em, 7.6vw);
+  }
+  .hallway__head p {
+    font-size: min(1.5em, 3.4vw);
+  }
+  .hallway__stage {
+    inset: 0;
+  }
+  .hallway__logo {
+    left: 0.2em;
+    top: 0.2em;
+    font-size: 2em;
+  }
+  .hallway__controls {
+    bottom: 3em;
+    gap: 1.2em;
+  }
+  .hallway__label {
+    min-width: 12em;
+  }
+}
+
+.hallway[data-site='true'] .hallway__controls {
+  display: flex;
+}
+
+.hallway[data-site='true'] .hallway__stage {
+  touch-action: none;
+}
+
+.hallway .hud-dashes {
+  --step: 0.5rem;
+  display: block;
+  width: calc(var(--dashes) * var(--step) - var(--step) + 0.35rem);
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(158, 197, 255, 0.85) 0.35rem, transparent 0) 0 0 / var(--step) 100% repeat-x;
+}
+
+.hallway .floors {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--edge) + 0.5rem);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  transition: opacity 0.6s ease;
+}
+
+.hallway[data-auto='true'] .floors {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hallway .floors__level,
+.hallway .floors__rail {
+  display: none;
+}
+
+.hallway .floors__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.hallway .floors__frame {
+  position: absolute;
+  top: -0.35rem;
+  left: -0.35rem;
+  width: 4.4rem;
+  height: 4.4rem;
+}
+
+.hallway .floors__button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.7rem;
+  height: 3.7rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: rgba(14, 17, 17, 0.72);
+  backdrop-filter: blur(0.5rem);
+  color: #ffffff;
+  clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%);
+  transition: filter 0.15s;
+}
+
+.hallway .floors__button[aria-current] {
+  background: rgba(14, 17, 17, 0.72);
+  color: #ffffff;
+}
+
+.hallway .floors__button:not([aria-current]):hover {
+  background: rgba(14, 17, 17, 0.72);
+  filter: brightness(1.8);
+}
+
+.hallway .floors__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hallway .floors__hatch {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 3.3rem;
+  height: 3.3rem;
+}
+
+.hallway .floors__icon {
+  position: relative;
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hallway .floors__name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: rgba(158, 197, 255, 0.75);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.hallway .floors__name small {
+  font-size: 0.8em;
+}
+
+.hallway .floors__row[data-current='true'] .floors__name {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .hallway .floors__name {
+    display: none;
+  }
+  .hallway .floors {
+    left: calc(var(--edge) + 0.3rem);
+  }
+}
+
+.hallway[data-site='true'] .hallway__step {
+  width: 4em;
+  height: 4em;
+}
+
+.hallway[data-site='true'] .hallway__controls {
+  gap: 2.2em;
+  transition: opacity 0.6s ease;
+}
+
+.hallway[data-site='true'][data-auto='true'] .hallway__controls {
+  opacity: 0.35;
+}
+
+.hallway[data-site='true'] .hallway__label {
+  position: relative;
+  isolation: isolate;
+  min-width: 13em;
+  padding: 0.7em 1.2em 0.8em;
+  gap: 0.3em;
+}
+
+.hallway[data-site='true'] .hallway__label strong {
+  font-size: 1.6em;
+  letter-spacing: 0;
+  color: #ffffff;
+}
+
+.hallway[data-site='true'] .hallway__label span {
+  color: #dcebff;
+  font-size: 1.1em;
+  font-weight: 500;
+}
+
+.hallway__intro {
+  position: absolute;
+  top: calc(var(--edge) * 0.6);
+  right: calc(var(--edge) * 0.6);
+  z-index: 2;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: min(25rem, calc(100vw - 2 * var(--edge)));
+  padding: 1.2rem 1.5rem 1.3rem 1.6rem;
+  color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.hallway__intro[data-shown='true'] {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer; /* a tap anywhere on it closes it, not only "Got it" */
+}
+
+.hallway__intro h2 {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.hallway__intro p {
+  margin: 0 0 0.9rem;
+  color: #dcebff;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.hallway__intro button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #9ec5ff;
+  font-family: var(--font-text);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (max-width: 700px) {
+  .hallway__intro {
+    top: 4.6rem;
+    right: auto;
+    left: calc(var(--edge) * 0.6);
+    padding: 1rem 1.2rem 1.1rem;
+  }
+  .hallway__intro p {
+    font-size: 0.78rem;
+  }
+}
+
+/* The street (#/street, what the QR code opens) on small screens. Upright
+   (a phone or a tablet): the intro goes under the house, the house buttons
+   stay at the bottom. The floors stay on the left, except on a phone (below). */
+@media (max-width: 700px), (max-aspect-ratio: 1/1) {
+  .hallway[data-site='true'] .hallway__intro {
+    top: auto;
+    bottom: max(7.6rem, calc(6.2rem + env(safe-area-inset-bottom))); /* above the house buttons, in the empty space under the house */
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    width: min(28rem, calc(100vw - 2 * var(--edge)));
+    padding: 0.9rem 1.1rem 1rem 1.2rem;
+  }
+  .hallway[data-site='true'] .hallway__intro h2 {
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
+  }
+  .hallway[data-site='true'] .hallway__intro p {
+    margin-bottom: 0.6rem;
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
+  .hallway[data-site='true'] .hallway__controls {
+    bottom: max(1.4rem, env(safe-area-inset-bottom));
+    gap: 1.4em;
+  }
+  .hallway[data-site='true'] .hallway__label {
+    min-width: 14.5em;
+    white-space: nowrap;
+  }
+  .hallway[data-site='true'] .hallway__label strong {
+    font-size: 1.4em;
+  }
+  .hallway[data-site='true'] .hallway__label span {
+    font-size: 0.95em;
+  }
+}
+
+/* A phone on its side: hardly any height. The floors stand in a column on the
+   left again, small, the intro is a small card in the corner and the house
+   buttons are tucked in at the bottom. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .hallway[data-site='true'] .floors {
+    top: 50%;
+    left: calc(var(--edge) + 0.2rem);
+    transform: translateY(-50%);
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .hallway[data-site='true'] .floors__name {
+    display: none;
+  }
+  .hallway[data-site='true'] .floors__button {
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+  .hallway[data-site='true'] .floors__hatch {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+  .hallway[data-site='true'] .floors__frame {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .hallway[data-site='true'] .hallway__intro {
+    top: calc(var(--edge) * 0.6);
+    bottom: auto;
+    left: auto;
+    right: calc(var(--edge) * 0.6);
+    translate: none;
+    width: min(16.5rem, 38vw);
+    padding: 0.7rem 1rem 0.8rem 1.1rem;
+  }
+  .hallway[data-site='true'] .hallway__intro h2 {
+    margin-bottom: 0.3rem;
+    font-size: 0.9rem;
+  }
+  .hallway[data-site='true'] .hallway__intro p {
+    margin-bottom: 0.4rem;
+    font-size: 0.66rem;
+    line-height: 1.4;
+  }
+  .hallway[data-site='true'] .hallway__controls {
+    bottom: 0.7rem;
+    gap: 1.4em;
+  }
+  .hallway[data-site='true'] .hallway__step {
+    width: 3.2em;
+    height: 3.2em;
+  }
+  .hallway[data-site='true'] .hallway__label {
+    min-width: 12em;
+    padding: 0.45em 0.9em 0.5em;
+  }
+  .hallway[data-site='true'] .hallway__label strong {
+    font-size: 1.25em;
+  }
+  .hallway[data-site='true'] .hallway__label span {
+    font-size: 0.9em;
+  }
+}
+
+/* A narrow window on a computer: the floor names would run into the house. */
+@media (max-width: 900px) {
+  .hallway[data-site='true'] .floors__name {
+    display: none;
+  }
+}
+
+/* A phone, upright: the logo in the middle at the top, the buttons that switch
+   houses right under it and the floors a bar at the bottom, all across the whole width. Buttons with cut corners, drawn here
+   (the pictures the other views use would stretch). */
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  .hallway[data-site='true'] .floors {
+    --controls: max(1.4rem, env(safe-area-inset-bottom));
+    top: auto;
+    bottom: var(--controls);
+    left: calc(var(--edge) * 0.6);
+    right: calc(var(--edge) * 0.6);
+    transform: none;
+    flex-direction: row;
+    gap: 0.7rem;
+  }
+  .hallway[data-site='true'] .floors__row {
+    flex: 1;
+    min-width: 0;
+  }
+  .hallway[data-site='true'] .floors__frame,
+  .hallway[data-site='true'] .floors__shape,
+  .hallway[data-site='true'] .floors__hatch {
+    display: none;
+  }
+  .hallway[data-site='true'] .floors__button {
+    --cut: 0.9rem;
+    width: 100%;
+    height: 3.2rem;
+    isolation: isolate;
+    background: none;
+    backdrop-filter: none;
+    clip-path: none;
+  }
+  .hallway[data-site='true'] .floors__button::before,
+  .hallway[data-site='true'] .floors__button::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  .hallway[data-site='true'] .floors__button::before {
+    inset: 0;
+    background: rgba(158, 197, 255, 0.35);
+  }
+  .hallway[data-site='true'] .floors__button::after {
+    --cut: 0.8rem;
+    inset: 1.5px;
+    background: rgba(14, 17, 17, 0.88);
+  }
+  .hallway[data-site='true'] .floors__button[aria-current]::after {
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0 1px, transparent 1px 7px), #0072b6;
+  }
+  .hallway[data-site='true'] .hallway__intro {
+    bottom: calc(max(1.4rem, env(safe-area-inset-bottom)) + 3.2rem + 1rem); /* above the floors bar */
+  }  /* the logo in the middle, the house buttons right under it, as wide as the floors bar */
+  .hallway[data-site='true'] .hallway__logo {
+    left: 50%;
+    translate: -50% 0;
+  }
+  .hallway[data-site='true'] .hallway__controls {
+    top: calc(var(--edge) * 0.6 + 3.7rem);
+    bottom: auto;
+    left: calc(var(--edge) * 0.6);
+    right: calc(var(--edge) * 0.6);
+    translate: none;
+    align-items: stretch;
+    gap: 0.7rem;
+  }
+  .hallway[data-site='true'] .hallway__step {
+    flex: none;
+    width: 4.4rem;
+    height: auto;
+  }
+  .hallway[data-site='true'] .hallway__label {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* A short phone screen (the browser's own bars take a lot): a smaller intro,
+   or only its title, so the house stays in view. */
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .hallway[data-site='true'] .hallway__intro {
+    padding: 0.7rem 1rem 0.8rem 1.1rem;
+  }
+  .hallway[data-site='true'] .hallway__intro p {
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+}
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) and (max-height: 600px) {
+  .hallway[data-site='true'] .hallway__intro p {
+    display: none;
+  }
+}

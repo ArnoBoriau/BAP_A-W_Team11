@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" width="420" height="62" viewBox="0 0 420 62" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.9149 0H420V50.5538L408.085 62H0V11.4462L11.9149 0Z" fill="black" fill-opacity="0.35"/>
+<mask id="navmask" fill="white">
+<path d="M11.9149 0H420V50.5538L408.085 62H0V11.4462L11.9149 0Z"/>
+</mask>
+<path d="M11.9149 0H420V50.5538L408.085 62H0V11.4462L11.9149 0Z" stroke-width="3" stroke="#9EC5FF" stroke-opacity="0.6" mask="url(#navmask)"/>
+</svg>

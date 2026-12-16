@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { HANDS } from './config'
 import { handInput, onHandEvent, startHandTracking } from './handTracker'
+import { useGame } from '../state/store'
 
 const CALIBRATE = new URLSearchParams(location.search).has('calibrate')
 
@@ -17,6 +18,9 @@ export function HandInput() {
   const calibrateRef = useRef()
   const [status, setStatus] = useState(handInput.status)
   const [present, setPresent] = useState(false)
+  // No cursor while the waiting screen and the meeting are up: the hand only
+  // starts to answer once the gesture intro begins.
+  const early = useGame((s) => !s.together || !!s.brief)
 
   useEffect(() => startHandTracking(), [])
 
@@ -62,7 +66,7 @@ export function HandInput() {
 
   return (
     <>
-      <div ref={cursorRef} className="hand-cursor" hidden={!present} aria-hidden="true" />
+      <div ref={cursorRef} className="hand-cursor" hidden={!present || early} aria-hidden="true" />
       {message && <p className="hand-status">{message}</p>}
       {CALIBRATE && <p ref={calibrateRef} className="hand-status hand-status--calibrate" />}
     </>

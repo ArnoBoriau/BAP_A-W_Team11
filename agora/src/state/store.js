@@ -25,19 +25,40 @@ const facts = {
   peerOnline: false, // the other player's window is open
   peerHere: false, // ...and its player stands at the screen
   peerComputer: false, // ...and it plays us with the computer: we've been replaced
+  peerReady: false, // ...and it is playing: past its meeting and gesture intro
   seen: false, // the camera sees this player (PresenceTile)
   faked: false, // P key: pretend someone is here, for testing
   computer: false, // the opponent is the computer (in this window)
   brief: null, // null | 'person' | 'computer' | 'arrived': shown before playing
   notice: null, // null | 'left' | 'joined': a handover mid-game
-  intro: false, // the gesture intro is playing (HandIntro.jsx)
+  intro: false, // the gesture intro is still to come or playing (HandIntro.jsx)
+  introStep: 0, // …and which of its steps it is on (0…4): the glitch lines are somewhere else on each
+  // The start's particle transitions (ui/introParticles.js): 'meet' while the
+  // pulse's particles form the meeting's cameras, 'in' while the cameras turn
+  // back into particles (the tiles hide for both), 'out' while the particles
+  // go to the game (the house renders at full speed).
+  transition: null,
+  // When the particle ring under the house starts to fade in (performance.now()),
+  // or null: not yet (scene/ParticleRing.jsx).
+  ringAt: null,
+  // When the house starts to come up out of its platform (performance.now()):
+  // 0 = it's there, Infinity = not yet (scene/Room.jsx).
+  houseAt: 0,
+  // When it starts to go down again (a finished house, before the next one): Infinity = not.
+  houseOut: Infinity,
   // What settle() saw last time, to tell joining from a handover.
-  last: { people: false, together: false, replaced: false },
+  last: { people: false, together: false, replaced: false, here: false },
   // How far "we see you, hold on" is (0…1), written every frame by the
   // PresenceTile and read by the WaitingScreen. Mutated in place, never set:
   // nothing re-renders for it.
   meter: { progress: 0 },
 }
+
+// What this window tells the other one about the computer. Once a person is
+// at the other screen it says "no computer" so that window can start its
+// meeting and intro, even though the computer keeps playing here until
+// that person is ready (see settle).
+export const advertisesComputer = (s) => s.computer && !(s.peerOnline && s.peerHere && s.link === 'open')
 
 // What follows from the facts.
 function derive(s) {
@@ -54,8 +75,9 @@ function derive(s) {
     replaced,
     people,
     together, // both players are here (or the computer)
-    playing: together && !s.brief, // and the brief is over: the game takes input
-    meeting: !!s.brief && !s.intro, // the brief shows: both cameras big in the middle
+    // and the meeting and the gesture intro after it are over: the game takes input
+    playing: together && !s.brief && !s.intro,
+    meeting: !!s.brief, // the brief shows: both cameras big in the middle
     // "the other player", whether that's a person or the computer
     otherOnline: s.computer || s.peerOnline,
     otherHere: s.computer || s.peerHere,
@@ -72,22 +94,28 @@ export function settle(state) {
   let s = state
   for (let i = 0; i < 4; i++) {
     const d = derive(s)
-    if (s.computer && s.peerOnline && s.peerHere && s.link === 'open') {
-      s = { ...s, computer: false, notice: 'joined' } // a real person stepped up in the other hall
+    if (s.computer && s.peerOnline && s.peerHere && (s.peerReady || !d.playing) && s.link === 'open') {
+      // A real person stepped up in the other hall. If we're already playing,
+      // the computer keeps playing against us until they're done with their
+      // meeting and intro. If we're still in ours too, it steps out right away.
+      s = { ...s, computer: false, notice: 'joined' }
     } else if (!s.computer && !d.replaced && s.last.people && !d.people && d.here) {
       // They walked away mid-game: still together, so no brief.
-      s = { ...s, computer: true, notice: 'left', last: { people: d.people, together: true, replaced: d.replaced } }
+      s = { ...s, computer: true, notice: 'left', last: { ...s.last, people: d.people, together: true, replaced: d.replaced } }
     } else if (s.last.people !== d.people || s.last.together !== d.together || s.last.replaced !== d.replaced) {
       // Joining (not a handover): show who joined and how a round works.
       let brief = s.brief
       if (d.together && !s.last.together) brief = s.computer ? 'computer' : s.last.replaced ? 'arrived' : 'person'
       if (!d.together) brief = null
-      s = { ...s, brief, last: { people: d.people, together: d.together, replaced: d.replaced } }
+      // Someone stepped up in the other hall while this player was already
+      // waiting (not the one who just arrived): tell them with a popup too.
+      const notice = brief === 'person' && s.last.here ? 'joined' : s.notice
+      s = { ...s, brief, notice, last: { ...s.last, people: d.people, together: d.together, replaced: d.replaced } }
     } else {
-      return { ...s, ...d }
+      return { ...s, ...d, last: { ...s.last, here: d.here } }
     }
   }
-  return { ...s, ...derive(s) }
+  return { ...s, ...derive(s), last: { ...s.last, here: derive(s).here } }
 }
 
 // Things GameState.jsx plugs in: sending to the other window and particles screens.
@@ -117,14 +145,17 @@ export const useGame = create((set, get) => {
     dispatch,
     setSeen: (seen) => update({ seen }),
     setIntro: (intro) => update({ intro }),
+    setTransition: (transition) => update({ transition }),
+    setRing: (ringAt) => update({ ringAt }),
+    setHouse: (houseAt) => update({ houseAt }),
     toggleFake: () => update((s) => ({ faked: !s.faked })),
     // What this player picked but didn't send yet: { round, materialId, surfaceId }
     // (the giver: the material they clicked last; the placer: the one they use).
     // Only particles screens use it; the other player's window ignores it.
     preview: (pick) => {
       wire.preview = pick
-      const { player, here, computer } = get()
-      sendOnWire({ from: player, type: 'preview', here, computer, preview: pick })
+      const s = get()
+      sendOnWire({ from: s.player, type: 'preview', here: s.here, computer: advertisesComputer(s), ready: s.playing, preview: pick })
     },
     sendMaterials: (materialIds) => dispatch({ type: 'sendMaterials', player: get().player, materialIds, at: now() }),
     placeMaterial: (materialId, surfaceId) => {

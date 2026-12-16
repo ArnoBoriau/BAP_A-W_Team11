@@ -33,6 +33,3 @@ export const viewFrom = (x, aspect) => {
   const mix = (key) => WIDE[key].map((v, i) => v + (TALL[key][i] - v) * tall + (i ? 0 : x))
   return { position: mix('position'), target: mix('target') }
 }
-
-// Which house you were at (its number), to come back to after a visit.
-export const place = { number: null }

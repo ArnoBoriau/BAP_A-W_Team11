@@ -1,6 +1,6 @@
 // The front page: every house in a row along a street at night, the newest at
 // the end, next to an empty plot for the next one. Walk along it with scroll,
-// drag, swipe or ← →; click a house to visit it.
+// drag, swipe or ← →.
 // A house built while you watch comes up out of the ground on the empty plot. If
 // you're at the end of the street, you walk along to it.
 // Left alone for a while, the street shows itself: house after house, the
@@ -19,9 +19,9 @@ import { DPR, HANDHELD } from '../device'
 import { dateOf, timeOf } from '../data/houses'
 import { useIdle } from '../useIdle'
 import { FOOTPRINT } from '../house/config/room'
-import { Reflections } from '../scene/HouseScene'
+import { Reflections } from '../scene/Reflections'
 import { Opened } from '../scene/Opened'
-import { FAR_PAVEMENT_Z, IN_SIGHT, LOT, PAVEMENT, PLOT, ROAD, houseX, place, viewFrom } from './layout'
+import { FAR_PAVEMENT_Z, IN_SIGHT, LOT, PAVEMENT, PLOT, ROAD, houseX, viewFrom } from './layout'
 import { Between } from './Between'
 import { StreetHouse } from './StreetHouse'
 import { WALK_SECONDS, walkAt } from './walkthrough'
@@ -31,7 +31,6 @@ const WHEEL = 0.02 // metres per pixel scrolled
 const DRAG = 0.04 // metres per pixel dragged
 const SWIPE = 0.6 // of the screen's width: a swipe that long is one house
 const FLICK = 30 // px: any swipe longer than this goes at least to the next house
-const CLICK = 6 // px: moved less than this, it's a click
 const GLIDE = 4 // higher = the camera follows faster
 const SHADOW_REACH = LOT * 2.4
 
@@ -45,15 +44,11 @@ const LENS = { street: 35, inside: 62 } // field of view, degrees: wider in the 
 const EASE_IN = 0.7 // higher = it goes from the walk back to the street view faster
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
-const visit = (house) => (location.hash = `#/${house.number}`)
 
 export function Street({ houses }) {
   const last = houses.length - 1
-  // The house you're at; to begin with the one you just visited, or the newest.
-  const [focus, setFocus] = useState(() => {
-    const index = houses.findIndex((h) => h.number === place.number)
-    return index < 0 ? last : index
-  })
+  // The house you're at; to begin with the newest.
+  const [focus, setFocus] = useState(last)
   // Where the camera is going (metres along the street). Not React state: it
   // changes with every pixel you scroll.
   const walk = useRef(null)
@@ -81,10 +76,6 @@ export function Street({ houses }) {
     if (wasEnd.current !== last && focus === last) walk.current.to = houseX(last)
     wasEnd.current = last
   }, [last, focus])
-
-  useEffect(() => {
-    place.number = houses[focus].number
-  }, [houses, focus])
 
   // The tour: the pixels take the street away, and there's only the house
   // you're at; in through its front door, through it and out, pixels, the next
@@ -203,14 +194,7 @@ export function Street({ houses }) {
           {!inside && <Ground x={houseX(focus)} />}
           <Reflections />
           {houses.slice(first, focus + after + 1).map((h, i) => (
-            <Plot
-              key={h.number}
-              x={houseX(first + i)}
-              onClick={(e) => {
-                e.stopPropagation()
-                if (e.delta < CLICK) visit(h)
-              }}
-            >
+            <Plot key={h.number} x={houseX(first + i)}>
               {/* its own Suspense: a house coming in doesn't blank the street */}
               <Suspense fallback={null}>
                 <StreetHouse house={h} open={inside && first + i === focus} rising={!known.has(h.number) && !still.matches} />
@@ -248,12 +232,12 @@ export function Street({ houses }) {
         <button type="button" className="quiet street__step" disabled={focus === 0} onClick={() => walkTo(houseX(focus - 1))} aria-label="Previous house">
           ←
         </button>
-        <a className="street__house" href={`#/${house.number}`}>
+        <div className="street__house">
           <span className="street__name">House {house.shown}</span>
           <span className="street__meta">
             {dateOf(house.startedAt)}, {timeOf(house.startedAt)}
           </span>
-        </a>
+        </div>
         <button type="button" className="quiet street__step" disabled={focus === last} onClick={() => walkTo(houseX(focus + 1))} aria-label="Next house">
           →
         </button>
@@ -340,23 +324,10 @@ function Walker({ walk, onRoom }) {
 }
 
 // A piece of ground with a house on it, or only its outline.
-function Plot({ x, empty, children, onClick }) {
-  useEffect(() => () => void (document.body.style.cursor = ''), [])
+function Plot({ x, empty, children }) {
   return (
     <group position-x={x}>
       {children}
-      {/* one box to click, rather than every triangle of the house */}
-      {children && (
-        <mesh
-          position={[FOOTPRINT.centre[0], 3.3, FOOTPRINT.centre[1]]}
-          visible={false}
-          onClick={onClick}
-          onPointerOver={() => (document.body.style.cursor = 'pointer')}
-          onPointerOut={() => (document.body.style.cursor = '')}
-        >
-          <boxGeometry args={[PLOT.width, 7, PLOT.depth]} />
-        </mesh>
-      )}
       <mesh position={[FOOTPRINT.centre[0], -PLOT.height / 2, FOOTPRINT.centre[1]]} receiveShadow>
         <boxGeometry args={[PLOT.width, PLOT.height, PLOT.depth]} />
         <meshStandardMaterial color="#1d1d1b" roughness={0.9} />
